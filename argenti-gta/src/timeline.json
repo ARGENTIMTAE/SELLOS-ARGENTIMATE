@@ -1,0 +1,12 @@
+{
+  "fps": 30,
+  "durationInFrames": 420,
+  "bpm": 100,
+  "runStart": 42,
+  "runEnd": 298,
+  "swingToBack": [30, 72],
+  "swingToFront": [296, 336],
+  "pickups": [96, 136, 176, 214, 252],
+  "missionBanner": [316, 392],
+  "endCard": 352
+}
