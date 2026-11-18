@@ -190,7 +190,7 @@ def riser(dur):
     x = np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.5 * rng.standard_normal(n) * (tt / dur)
     return lowpass(x, 3000) * (tt / dur) ** 2
 
-add(whoosh(1.1), f2s(T["swingToBack"][0]), -0.3, 0.55)
+add(whoosh(1.1), f2s(T["swingToBack"][0]), -0.3, 0.22)
 for i, pf in enumerate(T["pickups"]):
     add(chime(), f2s(pf), 0.15 * (-1) ** i, 0.9)
     add(coin(), f2s(pf) + int(0.05 * SR), 0, 0.8)
@@ -200,10 +200,10 @@ fs = T["runStart"] + 6
 while fs < T["runEnd"] - 4:
     add(step(), f2s(fs), 0.15 if (fs // 8) % 2 else -0.15, 0.35)
     fs += 8
-add(whoosh(0.9), f2s(T["swingToFront"][0]), 0.3, 0.5)
+add(whoosh(0.9), f2s(T["swingToFront"][0]), 0.3, 0.2)
 add(riser(1.2), f2s(T["missionBanner"][0]) - int(1.2 * SR), 0, 0.12)
 add(jingle(), f2s(T["missionBanner"][0]), 0, 0.55)
-add(impact(), f2s(T["endCard"]), 0, 0.5)
+add(impact(), f2s(T["endCard"]), 0, 0.35)
 
 # duck music under jingle & fade out end
 duck = np.ones(N)
