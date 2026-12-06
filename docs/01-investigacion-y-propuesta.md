@@ -150,8 +150,28 @@ El texto base es muy lindo, pero tiene ~150 palabras: dicho con calma dura **má
 
 ## 5. Dirección de arte
 
+### Decisión del cliente: animado, con la estética del mate tal como es
+
+*(06/12, en respuesta a la Etapa 1)* El corto es **animado**, pero el punto de partida estético es **el mate real**, no al revés. En la práctica:
+
+1. **El mate manda.** Cada escena se diseña a partir de su mate: la paleta, los materiales y la luz del escenario salen de la foto original. Ver `docs/paleta-del-mate.png`: son colores **medidos** de las fotos, no inventados.
+   - Esc. 1 y 6 → **Imperial Suela**: miel `#af6b33`, suela `#834c21`, crema `#d8c3a9`.
+   - Esc. 2 → **Imperial Negro + termo**: negro `#101012`, acero `#a8a39e`, más el ámbar del patio.
+   - Esc. 3 → **Borravino**: bordó `#2b1117` y `#4c3337`, alpaca `#cbc5bf`, contra el azul noche `#00307a`.
+   - Esc. 4 → **Torpedo + caja**: chocolate `#351c16`, raso negro, kraft.
+   - Lo que une todo: el azul de marca (`#004aad`), crema `#f6efe3`, dorado `#c9a45c` y verde `#4f6b4a`.
+2. **Puente de estilo para que no se vea "pegado".** El mundo animado no es una acuarela plana, sino **ilustración pintada con volumen y luz realista**. La luz es suave y lateral, como la de estudio de las fotos, con sombras de contacto y profundidad de campo. El mate real queda **en el plano de foco** y el escenario pintado se suaviza hacia atrás, como un objeto real dentro de un diorama pintado.
+3. **Materiales como lenguaje.** Las texturas del mundo dialogan con las del producto: madera de mesa con veta, lino, papel kraft y cuero en objetos que la marca no vende (una silla, un cinto). **El producto en sí no se dibuja nunca.**
+4. **El mate tal cual: sin corrección de color, sin grano de papel y sin luces que pasen por encima.** Toda la textura, el color y la luz animada viven **en el escenario, alrededor y detrás** del producto. Esto resuelve la pregunta 6 de la sección 6.
+5. **Qué se anima cerca del mate** (siempre en capas aparte, por delante o por detrás, sin tocar la foto):
+   - vapor que sube desde la boca del mate;
+   - el chorro de agua de la pava, que termina en el borde de la virola;
+   - polvo en el haz de sol;
+   - bokeh de la guirnalda;
+   - cámara lenta acercándose (*push-in*) o con *parallax* alrededor de la foto.
+
 ### Lenguaje visual
-- **Técnica:** ilustración pintada a mano, acuarela y gouache, con **grano de papel visible** y bordes con pincelada viva. Animación **2.5D**: cada plano se pinta separado en capas (fondo, medio, personajes y primer plano) para mover la cámara en profundidad (*parallax*) sin "rehacer" el dibujo.
+- **Técnica:** ilustración pintada (gouache con veladuras de acuarela), con **volumen y luz realista** para conversar con la foto del producto. El grano de papel va solo en el mundo pintado, nunca sobre el mate. Animación **2.5D**: cada plano se pinta separado en capas (fondo, medio, personajes y primer plano) para mover la cámara en profundidad (*parallax*) sin "rehacer" el dibujo.
 - **Movimiento:** casi todo es cámara y ambiente: travellings lentos, *push-in*, vapor, polvo en el sol, cortinas, luces de la guirnalda, nieve tras el vidrio. Los personajes hacen **gestos mínimos** (parpadeo, sonrisa, una mano que se apoya). **Nada de saltos, brillos mágicos ni expresiones exageradas.**
 - **Personajes:** proporciones naturales y rostros simplificados (ojos y boca con pocos trazos), en el estilo de un libro álbum para adultos o de la animación 2D de autor. **Sin rostros hiperrealistas.**
 - **Decoración navideña escasa y verdadera:** un arbolito chico, una guirnalda, un pan dulce. El resto es casa.
@@ -183,7 +203,7 @@ El texto base es muy lindo, pero tiene ~150 palabras: dicho con calma dura **má
 3. **Qué se le hace a la foto:** solo una **máscara de recorte del fondo blanco**, sin pintar ni reconstruir el producto. Movimiento de cámara sobre la foto (zoom, desplazamiento, profundidad), sombra de contacto **pintada en el escenario, debajo** del producto, y luz ambiental y desenfoque **en el escenario, alrededor**.
 4. **Qué NO se le hace a la foto:** generación o "mejora" por IA, *upscaling* generativo, cambiar de color el cuero o la virola, deformarla o agregarle reflejos inventados encima.
 5. **Control:** guardé las fotos originales con su **hash SHA-256** (`recursos/productos-originales/FUENTES.md`). En cada entrega puedo mostrar el producto **con y sin** efectos alrededor, para que verifiques que no se tocó.
-6. **Una decisión que es tuya:** ¿aceptás un **leve ajuste de luz global** (por ejemplo, una temperatura cálida muy sutil sobre todo el cuadro, producto incluido) para que la foto se funda con la escena? Mi propuesta es **no tocar el producto** y adaptar el escenario a la foto. Lo probamos en la Etapa 3 y lo decidís viendo las dos versiones.
+6. **Decidido (06/12):** el mate va **tal como es**. No hay ajuste de luz ni de color sobre el producto: es el escenario el que se adapta a la foto (ver sección 5, «Decisión del cliente»).
 
 **Asignación de productos (propuesta):**
 
