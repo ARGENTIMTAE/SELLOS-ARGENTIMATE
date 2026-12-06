@@ -8,7 +8,7 @@
   .layer{position:absolute;inset:0;}
   svg{position:absolute;inset:0;width:1080px;height:1920px;}
   /* corrección SOLO del mundo pintado (el producto es un <img> aparte y no la recibe) */
-  .cam > svg, #bg2 > svg, #table2 > svg{filter:contrast(1.12) saturate(1.12) brightness(0.98);}
+  .cam > svg, #bg2 > svg, #table2 > svg{filter:contrast(1.1) saturate(1.42) brightness(1.02);}
   canvas{position:absolute;inset:0;}
   /* el producto: imagen original, sin filtros ni mezcla */
   .producto{position:absolute;image-rendering:auto;}
@@ -27,9 +27,9 @@
       <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="4" seed="11" result="t2"/>
       <feColorMatrix in="t2" type="saturate" values="0" result="g0"/>
       <feComponentTransfer in="g0" result="g">
-        <feFuncR type="linear" slope="0.2" intercept="0.87"/>
-        <feFuncG type="linear" slope="0.2" intercept="0.87"/>
-        <feFuncB type="linear" slope="0.2" intercept="0.87"/>
+        <feFuncR type="linear" slope="0.3" intercept="0.82"/>
+        <feFuncG type="linear" slope="0.3" intercept="0.82"/>
+        <feFuncB type="linear" slope="0.3" intercept="0.82"/>
         <feFuncA type="linear" slope="0" intercept="1"/>
       </feComponentTransfer>
       <feBlend in="d" in2="g" mode="multiply" result="m"/>
@@ -41,7 +41,7 @@
       <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="3" result="t2"/>
       <feColorMatrix in="t2" type="saturate" values="0" result="g0"/>
       <feComponentTransfer in="g0" result="g">
-        <feFuncR type="linear" slope="0.14" intercept="0.91"/><feFuncG type="linear" slope="0.14" intercept="0.91"/><feFuncB type="linear" slope="0.14" intercept="0.91"/><feFuncA type="linear" slope="0" intercept="1"/>
+        <feFuncR type="linear" slope="0.2" intercept="0.88"/><feFuncG type="linear" slope="0.2" intercept="0.88"/><feFuncB type="linear" slope="0.2" intercept="0.88"/><feFuncA type="linear" slope="0" intercept="1"/>
       </feComponentTransfer>
       <feBlend in="d" in2="g" mode="multiply" result="m"/>
       <feComposite in="m" in2="d" operator="in"/>
@@ -53,11 +53,11 @@
     <!-- grano de papel (solo mundo pintado) -->
     <filter id="paper" x="0" y="0" width="100%" height="100%">
       <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="5" result="n"/>
-      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.36  0 0 0 0 0.25  0 0 0 0.24 -0.05"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.36  0 0 0 0 0.25  0 0 0 0.34 -0.08"/>
     </filter>
     <filter id="paperLarge" x="0" y="0" width="100%" height="100%">
       <feTurbulence type="fractalNoise" baseFrequency="0.006" numOctaves="3" seed="21" result="n"/>
-      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.38  0 0 0 0 0.25  0 0 0 0.16 -0.06"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.38  0 0 0 0 0.25  0 0 0 0.22 -0.08"/>
     </filter>
     <linearGradient id="beam" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#fff3cf" stop-opacity="0.38"/>
@@ -262,7 +262,7 @@
     <rect width="1080" height="1920" filter="url(#paper)"/>
    </svg>
    <!-- PRODUCTO REAL: Imperial Suela (foto original recortada; sin filtros) -->
-   <img class="producto" id="mate2" src="imperial_suela_1.png">
+   <img class="producto" id="mate2" src="imperial_suela_ilustrado.png">
    <canvas id="steam2" width="1080" height="1920"></canvas>
   </div>
  </div>
@@ -417,7 +417,7 @@ function gradeVignette(ctx,warm){
 }
 
 // ---------- geometría del producto ----------
-const MATE={w:377,h:528,scale:1.24};
+const MATE={w:754,h:1056,scale:0.62};  // versión ilustrada (2x)
 function placeMate(){ const m=$('mate2'); const W=MATE.w*MATE.scale, H=MATE.h*MATE.scale;
   m.style.width=W+'px'; m.style.height=H+'px'; m.style.left=(560-W/2)+'px'; m.style.top=(1620-H)+'px'; return {W,H,top:1620-H}; }
 const geo=placeMate();

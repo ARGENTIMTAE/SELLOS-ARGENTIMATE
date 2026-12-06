@@ -196,6 +196,8 @@ El texto base es muy lindo, pero tiene ~150 palabras: dicho con calma dura **má
 
 ## 6. Regla fundamental: el producto real y cómo lo vamos a respetar
 
+> **Actualización (06/12, decisión del cliente):** los mates también van **animados/ilustrados, parecidos a los reales, con colores más vivos y algo más de textura**. Para no inventar nada, la versión ilustrada **se deriva de la foto original** (`herramientas/ilustrar_producto.py`): conserva silueta, proporciones, virola con su guarda, costuras y colores; solo cambia el acabado (colores planos tipo gouache, línea de tinta, textura de pincel). No se redibuja de memoria ni con IA generativa. Archivos en `recursos/productos-ilustrados/`. Los puntos 3–6 de abajo quedan reemplazados por esta decisión.
+
 **Principio de producción: en este corto ningún producto de ArgentiMate se dibuja ni se genera, nunca, a ninguna escala.**
 
 1. **Dos capas que no se mezclan.** El mundo ilustrado (personajes, casas, luz) y los productos (fotos originales) se trabajan por separado y solo se juntan en la composición final.
