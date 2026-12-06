@@ -1,7 +1,7 @@
 # ARGENTIMATE · «Hay muchas formas de vivir la Navidad»
 ## Etapas 4 a 6: producción, montaje y entrega
 
-*06/12/2026 · 9:16 · 1080×1920 · 24 fps · 59 s · H.264 + AAC · −14 LUFS*
+*06/12/2026 · 9:16 · 1080×1920 · 24 fps · 59 s · H.264 + AAC · ≈ −12 LUFS*
 
 ### Entregable
 - **`produccion/final/argentimate_navidad_9x16.mp4`**: el corto completo, para Reels, TikTok e Historias.
