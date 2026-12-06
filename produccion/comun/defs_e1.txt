@@ -1,0 +1,69 @@
+
+    <!-- gouache: bordes vivos + variación de pigmento -->
+    <filter id="wc" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="3" seed="4" result="t1"/>
+      <feDisplacementMap in="SourceGraphic" in2="t1" scale="9" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="4" seed="11" result="t2"/>
+      <feColorMatrix in="t2" type="saturate" values="0" result="g0"/>
+      <feComponentTransfer in="g0" result="g">
+        <feFuncR type="linear" slope="0.3" intercept="0.82"/>
+        <feFuncG type="linear" slope="0.3" intercept="0.82"/>
+        <feFuncB type="linear" slope="0.3" intercept="0.82"/>
+        <feFuncA type="linear" slope="0" intercept="1"/>
+      </feComponentTransfer>
+      <feBlend in="d" in2="g" mode="multiply" result="m"/>
+      <feComposite in="m" in2="d" operator="in"/>
+    </filter>
+    <filter id="wcSoft" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed="7" result="t1"/>
+      <feDisplacementMap in="SourceGraphic" in2="t1" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="3" result="t2"/>
+      <feColorMatrix in="t2" type="saturate" values="0" result="g0"/>
+      <feComponentTransfer in="g0" result="g">
+        <feFuncR type="linear" slope="0.2" intercept="0.88"/><feFuncG type="linear" slope="0.2" intercept="0.88"/><feFuncB type="linear" slope="0.2" intercept="0.88"/><feFuncA type="linear" slope="0" intercept="1"/>
+      </feComponentTransfer>
+      <feBlend in="d" in2="g" mode="multiply" result="m"/>
+      <feComposite in="m" in2="d" operator="in"/>
+    </filter>
+    <filter id="blurBg" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="22"/></filter>
+    <filter id="blur6"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="blur14" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="blur30" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter>
+    <!-- grano de papel (solo mundo pintado) -->
+    <filter id="paper" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="5" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.36  0 0 0 0 0.25  0 0 0 0.34 -0.08"/>
+    </filter>
+    <filter id="paperLarge" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006" numOctaves="3" seed="21" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.38  0 0 0 0 0.25  0 0 0 0.22 -0.08"/>
+    </filter>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff3cf" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#ffe2a3" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f7dfa8"/>
+    </linearGradient>
+    <linearGradient id="wall1" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0" stop-color="#f2e3c6"/><stop offset="1" stop-color="#d9bf97"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c08a52"/><stop offset="1" stop-color="#8a5a30"/>
+    </linearGradient>
+    <linearGradient id="tableTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b98450"/><stop offset="0.55" stop-color="#9a6538"/><stop offset="1" stop-color="#7a4a26"/>
+    </linearGradient>
+    <radialGradient id="sunPatch" cx="0.45" cy="0.4" r="0.6">
+      <stop offset="0" stop-color="#ffe7b0" stop-opacity="0.75"/><stop offset="1" stop-color="#ffe7b0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shirt" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#c3d6e6"/><stop offset="0.6" stop-color="#a6bfd6"/><stop offset="1" stop-color="#8aa6c0"/>
+    </linearGradient>
+    <linearGradient id="skinL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e3ad84"/><stop offset="0.55" stop-color="#c98e64"/><stop offset="1" stop-color="#a86f4b"/>
+    </linearGradient>
+    <linearGradient id="enamel" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fbf7ee"/><stop offset="0.7" stop-color="#ece5d6"/><stop offset="1" stop-color="#cfc6b4"/>
+    </linearGradient>
+  

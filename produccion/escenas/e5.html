@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<script src="../comun/comun.js"></script><script src="../comun/defs.js"></script>
+<script src="../comun/planos_e1_html.js"></script><script src="../comun/planos_e1.js"></script>
+<script src="../comun/planos_e2.js"></script><script src="../comun/planos_e3.js"></script><script src="../comun/planos_e4.js"></script>
+</head><body><div id="stage"></div>
+<script>
+// Montaje: cortes cada 2 tiempos (72 bpm ≈ 1,667 s). Reencuadres sobre el arte de cada escena.
+const B=1.6667, Z=(ox,oy,s0,s1)=>(k)=>{ const s=s0+(s1-s0)*U.ease(k);
+  // centra el detalle sin salirse del dibujo
+  const x=U.clamp(540-ox, 1080-ox-(1080-ox)*s, ox*s-ox), y=U.clamp(960-oy, 1920-oy-(1920-oy)*s, oy*s-oy);
+  return {ox,oy,x,y,s}; };
+buildScene({dur:10.4, vignette:0.45, shots:[
+ {lib:'cocina',      a:0,   b:B,   fi:0,fo:0, o:{static:true,steamFull:true,steamScale:1.1,steamT:2}, cam:Z(905,960,2.5,2.75)},
+ {lib:'mesaSuela',   a:B,   b:2*B, fi:0,fo:0, cam:Z(560,1020,1.45,1.6), tl:(lt)=>lt+1.5},
+ {lib:'brindis',     a:2*B, b:3*B, fi:0,fo:0, tl:(lt,k)=>lt},
+ {lib:'luciaLlamada',a:3*B, b:4*B, fi:0,fo:0, cam:Z(520,1040,1.75,1.88), tl:(lt)=>lt+1.6},
+ {lib:'paquete',     a:4*B, b:5*B, fi:0,fo:0, cam:Z(560,800,1.55,1.72)},
+ {lib:'tia',         a:5*B, b:10.4,fi:0,fo:0, cam:Z(540,1060,1.2,1.32), tl:(lt)=>lt+0.4},
+]});
+</script></body></html>
