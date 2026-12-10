@@ -1,0 +1,96 @@
+{
+  "pageW": 430,
+  "pageH": 3960,
+  "title": {
+    "x": 16,
+    "y": 208,
+    "w": 398,
+    "h": 60.890625
+  },
+  "cards": [
+    {
+      "x": 15,
+      "y": 563.890625,
+      "w": 185,
+      "h": 374.1875,
+      "title": "Termo Media Manija Acero"
+    },
+    {
+      "x": 230,
+      "y": 563.890625,
+      "w": 185,
+      "h": 432.75,
+      "title": "3x1 - Mate Ranchero + Bombilla Pico de Loro + Yerbera Cuerina"
+    },
+    {
+      "x": 15,
+      "y": 1026.640625,
+      "w": 185,
+      "h": 409.375,
+      "title": "Combo Navidad: Imperial de Guayubira + Bombilla Pico de Loro Dorada"
+    },
+    {
+      "x": 230,
+      "y": 1026.640625,
+      "w": 185,
+      "h": 409.375,
+      "title": "Kit Navidad: Mate de Acero + Bombilla + Yerbero Barril + Yerba Canarias"
+    },
+    {
+      "x": 15,
+      "y": 1466.015625,
+      "w": 185,
+      "h": 391.78125,
+      "title": "Regalito Navidad: Yerba Canarias Serena 500g + Yerbero Barril"
+    },
+    {
+      "x": 230,
+      "y": 1466.015625,
+      "w": 185,
+      "h": 391.78125,
+      "title": "Combo Navidad: Mate Criollo de Calabaza + Bombilla Chata"
+    },
+    {
+      "x": 15,
+      "y": 1887.796875,
+      "w": 185,
+      "h": 409.375,
+      "title": "Combo Navidad: Mate de Acero Negro + Bombilla Pico de Loro 15cm"
+    },
+    {
+      "x": 230,
+      "y": 1887.796875,
+      "w": 185,
+      "h": 409.375,
+      "title": "Combo Navidad: Torpedo de Guayubira + Bombilla PDL Dorada + Caja de Regalo"
+    },
+    {
+      "x": 15,
+      "y": 2327.171875,
+      "w": 185,
+      "h": 426.96875,
+      "title": "Combo Navidad: Camionero Negro + Bombilla Pico de Loro Dorada + Caja de Regalo"
+    },
+    {
+      "x": 230,
+      "y": 2327.171875,
+      "w": 185,
+      "h": 409.375,
+      "title": "Combo Navidad: Imperial Negro Liso + Bombillón Pico de Loro + Caja de Regalo"
+    },
+    {
+      "x": 15,
+      "y": 2784.140625,
+      "w": 185,
+      "h": 409.375,
+      "title": "Combo Navidad: Imperial de tu Club + Bombilla PDL Fútbol + Caja de Regalo"
+    },
+    {
+      "x": 230,
+      "y": 2784.140625,
+      "w": 185,
+      "h": 426.96875,
+      "title": "Combo Navidad: Criollo Imperial + Bombillón PDL de Alpaca + Caja de Regalo"
+    }
+  ]
+}
