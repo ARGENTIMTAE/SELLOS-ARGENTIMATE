@@ -3,7 +3,7 @@ import {random} from 'remotion';
 import {Steam} from './Particles';
 
 /**
- * Mate de madera torneada color miel, con barniz, virola recta de acero con guarda escalonada
+ * Mate de algarrobo torneado color miel, con barniz, virola recta de acero con guarda escalonada
  * cincelada y bombilla plateada (según la foto de producto enviada por la marca).
  * Es el MISMO dibujo en todas las escenas (solo cambian estados: rajadura, contenido, vapor).
  * viewBox: x 0..400, y -260..540 (proporción 1:2). `size` = ancho en px.

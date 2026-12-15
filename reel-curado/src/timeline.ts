@@ -42,9 +42,9 @@ export const LINES: Line[] = [
   {id: 'm1', speaker: 'martin', text: '¡Lo estrené ayer y ya se partió!', start: 5.0, end: 6.8, display: 'bubble'},
   {id: 's1', speaker: 'sofi', text: '¿Y lo curaste antes de usarlo?', start: 7.15, end: 8.8, display: 'bubble'},
   {id: 'm2', speaker: 'martin', text: '¿Curarlo? ¿Es un mate o un paciente?', start: 9.2, end: 11.4, display: 'bubble'},
-  {id: 'w1', speaker: 'vo', text: 'La calabaza es natural: tiene poros y fibras.', start: 13.4, end: 16.0, display: 'caption'},
+  {id: 'w1', speaker: 'vo', text: 'El algarrobo es natural: tiene poros y fibras.', start: 13.4, end: 16.0, display: 'caption'},
   {id: 'w2', speaker: 'vo', text: 'Agua hirviendo de golpe… y se raja.', start: 16.4, end: 18.6, display: 'caption'},
-  {id: 'p0', speaker: 'vo', text: 'Para curarlo, sea de calabaza o de madera:', start: 19.15, end: 21.2, display: 'caption'},
+  {id: 'p0', speaker: 'vo', text: 'Así se cura un mate de algarrobo:', start: 19.15, end: 21.2, display: 'caption'},
   {id: 'p1', speaker: 'vo', text: 'Uno: llenalo con yerba usada y agua caliente, sin que hierva.', start: 21.5, end: 25.1, display: 'caption'},
   {id: 'p2', speaker: 'vo', text: 'Dos: dejalo reposar 24 horas.', start: 25.6, end: 27.9, display: 'caption'},
   {id: 'p3', speaker: 'vo', text: 'Tres: vacialo y raspá suave por dentro, con una cuchara.', start: 28.45, end: 31.2, display: 'caption'},
@@ -58,7 +58,7 @@ export const LINES: Line[] = [
 const KEY = [
   'curaste', 'curarlo', 'natural', 'poros', 'fibras', 'yerba', 'usada', 'caliente',
   '24', 'horas', 'reposar', 'raspá', 'cuchara', 'enjuagalo', 'cebar', 'acero', 'curo', 'curás',
-  'calabaza', 'madera', 'lavalo', 'estreno', 'duran',
+  'algarrobo', 'madera', 'lavalo', 'estreno', 'duran',
 ];
 /** Palabras de error en coral */
 const ERR = ['error', 'partió', 'hirviendo', 'raja', 'hierva'];

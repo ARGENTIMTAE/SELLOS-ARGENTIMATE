@@ -410,7 +410,7 @@ export const S4Pasos: React.FC = () => {
             Cómo <span style={{color: C.ice}}>curarlo</span>
           </div>
           <div style={{display: 'flex', justifyContent: 'center', gap: 22, marginTop: 26}}>
-            {['calabaza', 'madera'].map((c, i) => {
+            {['mate de algarrobo'].map((c, i) => {
               const s = spr(f, 22 + i * 8, {damping: 12, stiffness: 170});
               return (
                 <div key={c} style={{fontFamily: FONT, fontWeight: 700, fontSize: 52, color: C.ice, border: `4px solid ${C.ice}`, borderRadius: 50, padding: '6px 34px 12px', transform: `scale(${s})`}}>
