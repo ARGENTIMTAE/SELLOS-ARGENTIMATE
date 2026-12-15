@@ -1,0 +1,22 @@
+{
+  "name": "reel-curado-argentimate",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "studio": "remotion studio",
+    "stills": "node scripts/stills.mjs",
+    "render": "remotion render Reel out/reel_sin_audio.mp4 --muted"
+  },
+  "dependencies": {
+    "@fontsource/glacial-indifference": "^5.2.1",
+    "@remotion/cli": "^4.0.550",
+    "@remotion/media-utils": "^4.0.550",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.550"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "typescript": "^7.0.2"
+  }
+}
