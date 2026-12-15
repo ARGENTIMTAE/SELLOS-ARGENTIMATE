@@ -203,10 +203,10 @@ export const S4Pasos: React.FC = () => {
   // paso 1
   const s1 = B[1].from;
   const bowlIn = spr(f, s1 + 4, {damping: 14, stiffness: 120});
-  const bowlOut = ip(f, [s1 + 62, s1 + 76], [0, 1], backIn);
-  const bowlTilt = ip(f, [s1 + 14, s1 + 24], [0, -62], easeOut) * (1 - ip(f, [s1 + 58, s1 + 66], [0, 1]));
-  const yerbaLevel = ip(f, [s1 + 22, s1 + 62], [0, 1], easeOut);
-  const pavaIn = spr(f, s1 + 58, {damping: 14, stiffness: 120});
+  const bowlOut = ip(f, [s1 + 50, s1 + 62], [0, 1], backIn);
+  const bowlTilt = ip(f, [s1 + 14, s1 + 24], [0, -62], easeOut) * (1 - ip(f, [s1 + 46, s1 + 54], [0, 1]));
+  const yerbaLevel = ip(f, [s1 + 20, s1 + 54], [0, 1], easeOut);
+  const pavaIn = spr(f, s1 + 62, {damping: 14, stiffness: 120});
   const pavaOut = ip(f, [B[1].to - 10, B[1].to + 6], [0, 1], backIn);
   const pour = ip(f, [s1 + 72, s1 + 80], [0, 1], easeOut) * ip(f, [B[1].to - 18, B[1].to - 10], [1, 0]);
   const stream = ip(f, [s1 + 76, s1 + 84], [0, 1]);
@@ -332,7 +332,7 @@ export const S4Pasos: React.FC = () => {
         {/* Paso 1: bowl con yerba usada */}
         {f > s1 - 2 && f < B[1].to && (
           <>
-            <YerbaFall frame={f - s1 - 16} x={mouthX + 40} y0={mouthY - 200} y1={mouthY} count={110} spread={90} duration={34} />
+            <YerbaFall frame={f - s1 - 16} x={mouthX + 40} y0={mouthY - 200} y1={mouthY} count={110} spread={90} duration={28} />
             <g transform={`translate(${mouthX + 170 + (1 - bowlIn) * 500 + bowlOut * 500},${mouthY - 220}) rotate(${bowlTilt})`}>
               <path d="M-110,0 Q-100,90 0,96 Q100,90 110,0 Z" fill={C.navy2} stroke={C.silver} strokeWidth={4} />
               <ellipse cx={0} cy={0} rx={110} ry={22} fill="#5f6a25" />

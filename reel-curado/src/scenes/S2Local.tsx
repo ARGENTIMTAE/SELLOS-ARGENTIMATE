@@ -14,9 +14,9 @@ export const S2Local: React.FC = () => {
   const t = sec(g);
 
   // Cámara: arranca cerrada sobre el mate de Martín (match cut) y abre; luego sigue a quien habla
-  const open = ip(f, [8, 36], [0, 1], easeInOut);
+  const open = ip(f, [8, 32], [0, 1], easeInOut);
   const zoom = 1.75 - 0.67 * open + ip(t, [11.4, 12.8], [0, 0.05], easeInOut);
-  const focusX = 296 + 244 * open;
+  const focusX = 266 + 274 * open;
   const focusY = 1149 - 149 * open;
   const speakerPan = keys(t, [[4, 40], [6.7, 40], [7.1, -50], [8.8, -50], [9.2, 40], [11.3, 40], [11.6, -60], [13, -60]]);
   const camX = (540 - focusX) * (1 - open) * 0 + speakerPan * open;
@@ -56,7 +56,7 @@ export const S2Local: React.FC = () => {
         </Layer>
         {/* Sofi detrás del mostrador */}
         <Layer depth={0.85} camX={camX} camY={camY}>
-          <div style={{position: 'absolute', left: 490, top: 640}}>
+          <div style={{position: 'absolute', left: 515, top: 640}}>
             <Character
               who="sofi"
               frame={g}
@@ -65,14 +65,14 @@ export const S2Local: React.FC = () => {
               headTilt={-6 * laugh + sofiGesture * 3}
               headTurn={-0.35}
               bounce={laugh}
-              armR={{sh: 10 - 40 * sofiGesture, el: -20 - 70 * sofiGesture, open: sofiGesture > 0.3, wrist: -20 * sofiGesture}}
-              armL={{sh: 8 - 18 * hand2mouth, el: -8 - 132 * hand2mouth, wrist: 10}}
+              armL={{sh: 8 + 24 * sofiGesture - 18 * hand2mouth, el: -8 + 66 * sofiGesture - 130 * hand2mouth, open: sofiGesture > 0.3, wrist: -10 * sofiGesture}}
+              armR={{sh: 8, el: -6}}
             />
           </div>
         </Layer>
         {/* Martín */}
         <Layer depth={1} camX={camX} camY={camY}>
-          <div style={{position: 'absolute', left: -50, top: 600 + (1 - enterM) * 30}}>
+          <div style={{position: 'absolute', left: -80, top: 600 + (1 - enterM) * 30}}>
             <Character
               who="martin"
               frame={g}
@@ -81,9 +81,9 @@ export const S2Local: React.FC = () => {
               headTilt={keys(t, [[9, 0], [9.5, 7], [11.4, 7], [11.8, 2]])}
               headTurn={0.45}
               bodyLean={2}
-              armL={{sh: -26 + angryShake * 0.4, el: -104 + angryShake}}
+              armL={{sh: -26 - 10 * shrug + angryShake * 0.4, el: -104 - 22 * shrug + angryShake}}
               itemL={<MateInHand size={190} crack={1} crackGlow={0.55} frame={g} />}
-              armR={{sh: 10 - 34 * shrug, el: -10 - 80 * shrug, open: shrug > 0.3, wrist: -30 * shrug}}
+              armR={{sh: 8, el: -6}}
             />
           </div>
         </Layer>
@@ -92,9 +92,9 @@ export const S2Local: React.FC = () => {
         </Layer>
         {/* Globos */}
         <Layer depth={1} camX={camX} camY={camY}>
-          <Globo lineId="m1" globalFrame={g} x={420} y={640} tail={[300, 860]} width={620} hold={0.3} />
-          <Globo lineId="s1" globalFrame={g} x={680} y={660} tail={[770, 900]} width={620} hold={0.15} />
-          <Globo lineId="m2" globalFrame={g} x={420} y={640} tail={[300, 860]} width={620} hold={0.9} />
+          <Globo lineId="m1" globalFrame={g} x={430} y={620} tail={[270, 700]} width={640} hold={0.3} />
+          <Globo lineId="s1" globalFrame={g} x={650} y={620} tail={[745, 730]} width={640} hold={0.15} />
+          <Globo lineId="m2" globalFrame={g} x={430} y={620} tail={[270, 700]} width={640} hold={0.9} />
         </Layer>
       </AbsoluteFill>
       <FilmFinish frame={f} />

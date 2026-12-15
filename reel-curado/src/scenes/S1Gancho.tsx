@@ -12,7 +12,7 @@ import {KaraokeTitle} from '../components/Title';
 /** Frame del impacto del agua (local = global en esta escena) */
 export const HOOK_IMPACT = 54;
 /** Dónde termina el mate al salir (coincide con el mate en la mano de Martín al abrir el local) */
-export const HOOK_EXIT = {x: 296, y: 1149, size: 343};
+export const HOOK_EXIT = {x: 266, y: 1149, size: 343};
 
 export const S1Gancho: React.FC = () => {
   const {f, g} = useScene('hook');
@@ -22,10 +22,11 @@ export const S1Gancho: React.FC = () => {
 
   // Pava: entra con anticipación, se inclina, vierte, sale
   const pIn = spr(f, 16, {damping: 13, stiffness: 120});
-  const pOut = ip(f, [92, 108], [0, 1], backIn);
+  const pOut = ip(f, [96, 112], [0, 1], backIn);
+  const lift = ip(f, [82, 96], [0, 1], easeInOut);
   const pour = ip(f, [36, 46], [0, 1], easeOut) * ip(f, [84, 94], [1, 0], easeInOut);
-  const pavaX = 600 + (1 - pIn) * 600 + pOut * 640;
-  const pavaY = 640 - (1 - pIn) * 260 - pOut * 320;
+  const pavaX = 600 + (1 - pIn) * 600 + pOut * 640 + lift * 90;
+  const pavaY = 640 - (1 - pIn) * 260 - pOut * 320 - lift * 230;
   const pavaAng = -42 * pour + (1 - pIn) * 12;
   const stream = ip(f, [44, HOOK_IMPACT], [0, 1], easeOut);
   const streamOff = ip(f, [84, 92], [1, 0]);

@@ -15,8 +15,8 @@ const chunk = (words: Word[]) => {
     const next = words[i + 1];
     const weak = /^(de|o|y|a|la|el|lo|los|las|con|que|una|un|por|para|sin|tu|se|si|es)$/i.test(w.text);
     const hard = /[.:?!…]$/.test(w.text);
-    const soft = (/,$/.test(w.text) && len > 12) || len > 20 || cur.length >= 5;
-    const brk = hard || (soft && !weak && !(next && next.text.length <= 2 && len < 26));
+    const soft = (/,$/.test(w.text) && len > 8) || len > 20 || cur.length >= 5;
+    const brk = hard || (soft && !weak) || (!!next && /^(y|o)$/i.test(next.text) && len > 14);
     if (brk || i === words.length - 1) {
       out.push(cur);
       cur = [];

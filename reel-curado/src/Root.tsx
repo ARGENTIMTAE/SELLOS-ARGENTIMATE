@@ -11,7 +11,6 @@ import {S6Cierre} from './scenes/S6Cierre';
 import {S7Placa} from './scenes/S7Placa';
 import {Reel} from './Reel';
 import {Portada} from './Portada';
-import {Test} from './Test';
 
 const scene = (id: string, C: React.FC, key: SceneKey) => (
   <Composition
@@ -38,9 +37,6 @@ export const RemotionRoot: React.FC = () => (
       {scene('S5-Acero', S5Acero, 'bonus')}
       {scene('S6-Cierre', S6Cierre, 'close')}
       {scene('S7-Placa', S7Placa, 'end')}
-    </Folder>
-    <Folder name="Dev">
-      <Composition id="Test" component={Test} durationInFrames={60} fps={30} width={1080} height={1920} />
     </Folder>
   </>
 );

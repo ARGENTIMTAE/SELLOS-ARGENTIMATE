@@ -42,7 +42,7 @@ export const S6Cierre: React.FC = () => {
               face={face}
               headTilt={keys(t, [[37, -2], [39, 3], [40.6, -3]])}
               headTurn={keys(t, [[37, 0.1], [39.2, -0.3], [40.6, 0]])}
-              armL={{sh: -30 * raise, el: -112 * raise - 4}}
+              armL={{sh: -12 * raise, el: -136 * raise - 4}}
               itemL={<MateInHand size={230} fill="cebado" fillLevel={1} bombilla={1} steam={1} frame={g} />}
               armR={{sh: 10, el: -8}}
             />
