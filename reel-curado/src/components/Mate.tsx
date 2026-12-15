@@ -21,6 +21,7 @@ export type MateProps = {
   frame?: number; // para vapor y brillos
   shine?: number; // 0..1 barrido de brillo en virola
   lite?: boolean; // versión liviana (estanterías)
+  gloss?: number; // 0..1 interior untado con manteca/aceite
   style?: React.CSSProperties;
 };
 
@@ -61,6 +62,7 @@ export const Mate: React.FC<MateProps> = ({
   frame = 0,
   shine = -1,
   lite = false,
+  gloss = 0,
   style,
 }) => {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
@@ -300,6 +302,13 @@ export const Mate: React.FC<MateProps> = ({
       <ellipse cx={MOUTH.cx} cy={MOUTH.cy} rx={MOUTH.rx} ry={MOUTH.ry} fill={u('inwall')} />
       <g clipPath={u('mouthClip')}>
         <ellipse cx="200" cy={MOUTH.cy + 12} rx="128" ry="20" fill={u('inside')} />
+        {gloss > 0 && (
+          <g opacity={gloss}>
+            <ellipse cx="200" cy={MOUTH.cy + 10} rx="126" ry="19" fill="#e8b34a" opacity={0.55} />
+            <ellipse cx="168" cy={MOUTH.cy + 4} rx="60" ry="7" fill="#fff1c2" opacity={0.7} filter={lite ? undefined : u('blur4')} />
+            <path d="M96,78 Q200,96 304,78" stroke="#ffe39a" strokeWidth={3} fill="none" opacity={0.8} />
+          </g>
+        )}
         {crackOn && (
           <path d="M238,62 L242,72 L236,82 L244,94" stroke="#1a0d05" strokeWidth={2.2} fill="none" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - Math.min(1, crack * 1.6)} />
         )}

@@ -6,23 +6,23 @@ export const SCENES = {
   hook: {from: 0, to: 120},
   shop: {from: 120, to: 390},
   why: {from: 390, to: 570},
-  steps: {from: 570, to: 1020},
-  bonus: {from: 1020, to: 1110},
-  close: {from: 1110, to: 1230},
-  end: {from: 1230, to: 1380},
+  steps: {from: 570, to: 1095},
+  bonus: {from: 1095, to: 1185},
+  close: {from: 1185, to: 1305},
+  end: {from: 1305, to: 1455},
 } as const;
 export type SceneKey = keyof typeof SCENES;
-export const TOTAL_FRAMES = 1380;
+export const TOTAL_FRAMES = 1455;
 /** Solapamiento de transiciones */
 export const OVERLAP = 16;
 
 /** Sub-bloques de los pasos (frames globales) */
 export const STEP_BLOCKS = [
-  {from: 570, to: 640}, // intro
-  {from: 640, to: 760}, // paso 1
-  {from: 760, to: 850}, // paso 2
-  {from: 850, to: 940}, // paso 3
-  {from: 940, to: 1020}, // paso 4
+  {from: 570, to: 630}, // intro
+  {from: 630, to: 780}, // paso 1: untar, esperar, retirar
+  {from: 780, to: 885}, // paso 2: yerba usada + agua tibia
+  {from: 885, to: 975}, // paso 3: reposo 12 a 24 h
+  {from: 975, to: 1095}, // paso 4: enjuagar y secar
 ];
 
 export type Speaker = 'vo' | 'martin' | 'sofi';
@@ -44,24 +44,24 @@ export const LINES: Line[] = [
   {id: 'm2', speaker: 'martin', text: '¿Curarlo? ¿Es un mate o un paciente?', start: 9.2, end: 11.4, display: 'bubble'},
   {id: 'w1', speaker: 'vo', text: 'El algarrobo es natural: tiene poros y fibras.', start: 13.4, end: 16.0, display: 'caption'},
   {id: 'w2', speaker: 'vo', text: 'Agua hirviendo de golpe… y se raja.', start: 16.4, end: 18.6, display: 'caption'},
-  {id: 'p0', speaker: 'vo', text: 'Así se cura un mate de algarrobo:', start: 19.15, end: 21.2, display: 'caption'},
-  {id: 'p1', speaker: 'vo', text: 'Uno: llenalo con yerba usada y agua caliente, sin que hierva.', start: 21.5, end: 25.1, display: 'caption'},
-  {id: 'p2', speaker: 'vo', text: 'Dos: dejalo reposar 24 horas.', start: 25.6, end: 27.9, display: 'caption'},
-  {id: 'p3', speaker: 'vo', text: 'Tres: vacialo y raspá suave por dentro, con una cuchara.', start: 28.45, end: 31.2, display: 'caption'},
-  {id: 'p4', speaker: 'vo', text: 'Cuatro: enjuagalo, y listo para cebar.', start: 31.6, end: 33.7, display: 'caption'},
-  {id: 'b1', speaker: 'vo', text: '¿Y los de acero? No se curan. Lavalo y a cebar.', start: 34.2, end: 36.9, display: 'caption'},
-  {id: 'c1', speaker: 'martin', text: 'Ahora sí: primero lo curo, después lo estreno.', start: 37.4, end: 40.3, display: 'bubble'},
-  {id: 'e1', speaker: 'vo', text: 'Mates que duran. Si los curás.', start: 41.6, end: 43.9, display: 'title'},
+  {id: 'p0', speaker: 'vo', text: 'Así se cura un mate de algarrobo:', start: 19.15, end: 21.0, display: 'caption'},
+  {id: 'p1', speaker: 'vo', text: 'Uno: untá el interior con manteca o aceite, dejalo actuar unos minutos y retiralo con papel de cocina.', start: 21.2, end: 25.9, display: 'caption'},
+  {id: 'p2', speaker: 'vo', text: 'Dos: llenalo con yerba usada y agregale agua tibia.', start: 26.2, end: 28.9, display: 'caption'},
+  {id: 'p3', speaker: 'vo', text: 'Tres: dejalo reposar de 12 a 24 horas.', start: 29.5, end: 31.9, display: 'caption'},
+  {id: 'p4', speaker: 'vo', text: 'Cuatro: enjuagalo con agua tibia y dejalo secar bien, sin humedad y sin sol.', start: 32.6, end: 36.2, display: 'caption'},
+  {id: 'b1', speaker: 'vo', text: '¿Y los de acero? No se curan. Lavalo y a cebar.', start: 36.7, end: 39.4, display: 'caption'},
+  {id: 'c1', speaker: 'martin', text: 'Ahora sí: primero lo curo, después lo estreno.', start: 39.9, end: 42.8, display: 'bubble'},
+  {id: 'e1', speaker: 'vo', text: 'Mates que duran. Si los curás.', start: 44.1, end: 46.4, display: 'title'},
 ];
 
 /** Palabras clave en celeste hielo */
 const KEY = [
-  'curaste', 'curarlo', 'natural', 'poros', 'fibras', 'yerba', 'usada', 'caliente',
-  '24', 'horas', 'reposar', 'raspá', 'cuchara', 'enjuagalo', 'cebar', 'acero', 'curo', 'curás',
+  'curaste', 'curarlo', 'natural', 'poros', 'fibras', 'yerba', 'usada', 'manteca', 'aceite', 'papel',
+  'tibia', '12', '24', 'horas', 'reposar', 'enjuagalo', 'secar', 'cebar', 'acero', 'curo', 'curás',
   'algarrobo', 'madera', 'lavalo', 'estreno', 'duran',
 ];
 /** Palabras de error en coral */
-const ERR = ['error', 'partió', 'hirviendo', 'raja', 'hierva'];
+const ERR = ['error', 'partió', 'hirviendo', 'raja'];
 
 const norm = (w: string) => w.toLowerCase().replace(/[^a-záéíóúñü0-9]/g, '');
 export const wordKind = (w: string): 'key' | 'err' | 'plain' => {
