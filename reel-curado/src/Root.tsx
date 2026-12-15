@@ -11,6 +11,7 @@ import {S6Cierre} from './scenes/S6Cierre';
 import {S7Placa} from './scenes/S7Placa';
 import {Reel} from './Reel';
 import {Portada} from './Portada';
+import {MateTest} from './dev/MateTest';
 
 const scene = (id: string, C: React.FC, key: SceneKey) => (
   <Composition
@@ -29,6 +30,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Reel" component={Reel} durationInFrames={TOTAL_FRAMES} fps={30} width={1080} height={1920} defaultProps={{withVoice: true, withAudio: true}} />
     <Composition id="ReelSinVoz" component={Reel} durationInFrames={TOTAL_FRAMES} fps={30} width={1080} height={1920} defaultProps={{withVoice: false, withAudio: true}} />
     <Composition id="Portada" component={Portada} durationInFrames={1} fps={30} width={1080} height={1920} />
+    <Composition id="MateTest" component={MateTest} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Folder name="Escenas">
       {scene('S1-Gancho', S1Gancho, 'hook')}
       {scene('S2-Local', S2Local, 'shop')}

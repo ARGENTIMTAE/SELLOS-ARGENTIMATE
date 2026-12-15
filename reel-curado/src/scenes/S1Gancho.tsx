@@ -25,8 +25,8 @@ export const S1Gancho: React.FC = () => {
   const pOut = ip(f, [96, 112], [0, 1], backIn);
   const lift = ip(f, [82, 96], [0, 1], easeInOut);
   const pour = ip(f, [36, 46], [0, 1], easeOut) * ip(f, [84, 94], [1, 0], easeInOut);
-  const pavaX = 600 + (1 - pIn) * 600 + pOut * 640 + lift * 90;
-  const pavaY = 640 - (1 - pIn) * 260 - pOut * 320 - lift * 230;
+  const pavaX = 600 + (1 - pIn) * 600 + pOut * 640 + lift * 300;
+  const pavaY = 640 - (1 - pIn) * 260 - pOut * 320 - lift * 90;
   const pavaAng = -42 * pour + (1 - pIn) * 12;
   const stream = ip(f, [44, HOOK_IMPACT], [0, 1], easeOut);
   const streamOff = ip(f, [84, 92], [1, 0]);

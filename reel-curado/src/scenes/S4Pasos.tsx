@@ -4,7 +4,7 @@ import {C, FONT} from '../theme';
 import {backIn, easeInOut, easeOut, ip, spr, sprSoft} from '../lib/anim';
 import {useScene} from '../lib/scene';
 import {STEP_BLOCKS, SCENES} from '../timeline';
-import {Mate, MateFill, mateBox, mateMouth} from '../components/Mate';
+import {Mate, MateFill, MOUTH, mateBox, mateMouth} from '../components/Mate';
 import {Pava} from '../components/Pava';
 import {Sparkles, Splash, SvgLayer, WaterStream, YerbaFall} from '../components/Particles';
 import {FilmFinish, Layer, StudioBg} from '../components/Stage';
@@ -326,7 +326,7 @@ export const S4Pasos: React.FC = () => {
         <defs>
           <clipPath id="spoonClip">
             <rect x={0} y={0} width={1080} height={mouthY} />
-            <ellipse cx={mouthX} cy={mouthY} rx={118 * K} ry={21 * K} />
+            <ellipse cx={mouthX} cy={mouthY} rx={MOUTH.rx * K} ry={MOUTH.ry * K} />
           </clipPath>
         </defs>
         {/* Paso 1: bowl con yerba usada */}

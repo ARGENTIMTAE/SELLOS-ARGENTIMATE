@@ -34,8 +34,8 @@ const Fibers: React.FC<{f: number; heat: number; tension: number; split: number}
     }
     fibers.push(
       <g key={i}>
-        <path d={d} stroke="#a77a45" strokeWidth={9 + random(`fw${i}`) * 6} fill="none" strokeLinecap="round" opacity={0.75} />
-        <path d={d} stroke="#f3e2bd" strokeWidth={2} fill="none" opacity={0.55} transform="translate(0,-3)" />
+        <path d={d} stroke="#8e4c17" strokeWidth={9 + random(`fw${i}`) * 6} fill="none" strokeLinecap="round" opacity={0.75} />
+        <path d={d} stroke="#f6c784" strokeWidth={2} fill="none" opacity={0.55} transform="translate(0,-3)" />
       </g>,
     );
   }
@@ -49,8 +49,8 @@ const Fibers: React.FC<{f: number; heat: number; tension: number; split: number}
     const open = 1 + heat * 0.35 * Math.sin(f * 0.8 + i);
     pores.push(
       <g key={i}>
-        <ellipse cx={px} cy={py} rx={s * open} ry={s * 0.7 * open} fill="#6f4c27" />
-        <ellipse cx={px - 2} cy={py - 2} rx={s * 0.55 * open} ry={s * 0.35 * open} fill="#3e2a15" />
+        <ellipse cx={px} cy={py} rx={s * open} ry={s * 0.7 * open} fill="#5a2e0c" />
+        <ellipse cx={px - 2} cy={py - 2} rx={s * 0.55 * open} ry={s * 0.35 * open} fill="#2e1606" />
       </g>,
     );
   }
@@ -80,9 +80,9 @@ const Fibers: React.FC<{f: number; heat: number; tension: number; split: number}
     <g>
       <defs>
         <radialGradient id="calab" cx="0.4" cy="0.35" r="0.8">
-          <stop offset="0" stopColor="#f1dfb6" />
-          <stop offset="0.6" stopColor="#d6b47c" />
-          <stop offset="1" stopColor="#a9814c" />
+          <stop offset="0" stopColor="#eab26a" />
+          <stop offset="0.6" stopColor="#c98034" />
+          <stop offset="1" stopColor="#8a4a16" />
         </radialGradient>
         <radialGradient id="heatg" cx="0.5" cy="0.15" r="0.9">
           <stop offset="0" stopColor="#FF6B5E" stopOpacity="0.85" />
