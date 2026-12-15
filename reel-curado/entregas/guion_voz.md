@@ -54,27 +54,27 @@ Mates que duran. [pausa corta, cómplice] Si los curás.
 
 ---
 
-## Tiempos exactos de cada frase (para el montaje)
+## Tiempos reales en el video final
 
-| # | Voz | Frase | Entra | Sale | Dura |
-|---|-----|-------|-------|------|------|
-| hook1 | Narrador | Primer mate. | 0,50 s | 1,50 s | 1,0 s |
-| hook2 | Narrador | Primer error. | 2,45 s | 3,50 s | 1,1 s |
-| m1 | Martín | ¡Lo estrené ayer y ya se partió! | 5,00 s | 6,80 s | 1,8 s |
-| s1 | Sofi | ¿Y lo curaste antes de usarlo? | 7,15 s | 8,80 s | 1,7 s |
-| m2 | Martín | ¿Curarlo? ¿Es un mate o un paciente? | 9,20 s | 11,40 s | 2,2 s |
-| w1 | Narrador | El algarrobo es natural: tiene poros y fibras. | 13,40 s | 16,00 s | 2,6 s |
-| w2 | Narrador | Agua hirviendo de golpe… y se raja. | 16,40 s | 18,60 s | 2,2 s |
-| p0 | Narrador | Así se cura un mate de algarrobo: | 19,15 s | 21,00 s | 1,9 s |
-| p1 | Narrador | Uno: untá el interior con manteca o aceite, dejalo actuar unos minutos y retiralo con papel de cocina. | 21,20 s | 25,90 s | 4,7 s |
-| p2 | Narrador | Dos: llenalo con yerba usada y agregale agua tibia. | 26,20 s | 28,90 s | 2,7 s |
-| p3 | Narrador | Tres: dejalo reposar de 12 a 24 horas. | 29,50 s | 31,90 s | 2,4 s |
-| p4 | Narrador | Cuatro: enjuagalo con agua tibia y dejalo secar bien, sin humedad y sin sol. | 32,60 s | 36,20 s | 3,6 s |
-| b1 | Narrador | ¿Y los de acero? No se curan. Lavalo y a cebar. | 36,70 s | 39,40 s | 2,7 s |
-| c1 | Martín | Ahora sí: primero lo curo, después lo estreno. | 39,90 s | 42,80 s | 2,9 s |
-| e1 | Narrador | Mates que duran. Si los curás. | 44,10 s | 46,40 s | 2,3 s |
+Salen de la locución de ElevenLabs (voz Jorge), recortada por frase y acelerada un 9 % para que el reel dure 49,9 s.
 
-Los tiempos no hace falta clavarlos. Si una frase sale un poco más larga o más corta, yo ajusto los subtítulos y el movimiento de boca a la voz real.
+| # | Voz | Frase | Entra | Sale |
+|---|-----|-------|-------|------|
+| hook1 | Narrador | Primer mate. | 0.52 s | 1.29 s |
+| hook2 | Narrador | Primer error. | 2.47 s | 3.29 s |
+| m1 | Martín | ¡Lo estrené ayer y ya se partió! | 4.87 s | 6.94 s |
+| s1 | Sofi | ¿Y lo curaste antes de usarlo? | 7.26 s | 8.66 s |
+| m2 | Martín | ¿Curarlo? ¿Es un mate o un paciente? | 9.02 s | 11.53 s |
+| w1 | Narrador | El algarrobo es natural: tiene poros y fibras. | 12.90 s | 15.55 s |
+| w2 | Narrador | Agua hirviendo de golpe… y se raja. | 15.87 s | 18.27 s |
+| p0 | Narrador | Así se cura un mate de algarrobo: | 18.76 s | 20.42 s |
+| p1 | Narrador | Uno: untá el interior con manteca o aceite, dejalo actuar unos minutos y retiralo con papel de cocina. | 20.80 s | 26.43 s |
+| p2 | Narrador | Dos: llenalo con yerba usada y agregale agua tibia. | 26.86 s | 30.01 s |
+| p3 | Narrador | Tres: dejalo reposar de 12 a 24 horas. | 30.57 s | 33.77 s |
+| p4 | Narrador | Cuatro: enjuagalo con agua tibia y dejalo secar bien, sin humedad y sin sol. | 34.34 s | 39.06 s |
+| b1 | Narrador | ¿Y los de acero? No se curan. Lavalo y a cebar. | 39.68 s | 42.65 s |
+| c1 | Martín | Ahora sí: primero lo curo, después lo estreno. | 43.21 s | 45.86 s |
+| e1 | Narrador | Mates que duran. Si los curás. | 46.78 s | 48.91 s |
 
 ## Cómo exportarlo de ElevenLabs
 

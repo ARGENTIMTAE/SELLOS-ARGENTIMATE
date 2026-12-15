@@ -22,13 +22,13 @@ const STEPS: {n: number; title: React.ReactNode; sub: {at: number; node: React.R
     n: 1,
     title: <>Untá el interior<br />con {ice('manteca')} o {ice('aceite')}</>,
     sub: [
-      {at: 64, node: <>dejalo actuar unos minutos</>},
-      {at: 104, node: <>y retiralo con {ice('papel de cocina')}</>},
+      {at: 80, node: <>dejalo actuar unos minutos</>},
+      {at: 124, node: <>y retiralo con {ice('papel de cocina')}</>},
     ],
   },
-  {n: 2, title: <>Llenalo con<br />{ice('yerba usada')}</>, sub: [{at: 40, node: <>y agregale agua {ice('tibia')}</>}]},
+  {n: 2, title: <>Llenalo con<br />{ice('yerba usada')}</>, sub: [{at: 62, node: <>y agregale agua {ice('tibia')}</>}]},
   {n: 3, title: <>Dejalo reposar<br />{ice('de 12 a 24 horas')}</>, sub: []},
-  {n: 4, title: <>Enjuagalo con<br />agua {ice('tibia')}</>, sub: [{at: 44, node: <>y dejalo {ice('secar bien')}</>}]},
+  {n: 4, title: <>Enjuagalo con<br />agua {ice('tibia')}</>, sub: [{at: 76, node: <>y dejalo {ice('secar bien')}</>}]},
 ];
 
 const ProgressBar: React.FC<{f: number; step: number}> = ({f, step}) => {
@@ -305,15 +305,15 @@ export const S4Pasos: React.FC = () => {
 
   // ---- Paso 1: untar con manteca, esperar, retirar con papel
   const dishIn = spr(f, s1 + 2, {damping: 14, stiffness: 120});
-  const dishOut = ip(f, [s1 + 62, s1 + 74], [0, 1], backIn);
+  const dishOut = ip(f, [s1 + 74, s1 + 86], [0, 1], backIn);
   const dishX = 880 + (1 - dishIn) * 500 + dishOut * 500;
   const dishY = 1000;
   // pincel: entra → se carga en el plato → unta el interior → sale
-  const bIn = ip(f, [s1 + 8, s1 + 18], [0, 1], easeOut);
-  const bDip = ip(f, [s1 + 18, s1 + 22], [0, 1], easeOut) * ip(f, [s1 + 24, s1 + 28], [1, 0], easeIn);
-  const bGo = ip(f, [s1 + 28, s1 + 38], [0, 1], easeInOut);
-  const bOut = ip(f, [s1 + 64, s1 + 76], [0, 1], easeInOut);
-  const smear = f > s1 + 38 && f < s1 + 66 ? Math.sin((f - s1 - 38) * 0.5) : 0;
+  const bIn = ip(f, [s1 + 6, s1 + 16], [0, 1], easeOut);
+  const bDip = ip(f, [s1 + 16, s1 + 20], [0, 1], easeOut) * ip(f, [s1 + 22, s1 + 26], [1, 0], easeIn);
+  const bGo = ip(f, [s1 + 26, s1 + 36], [0, 1], easeInOut);
+  const bOut = ip(f, [s1 + 76, s1 + 88], [0, 1], easeInOut);
+  const smear = f > s1 + 36 && f < s1 + 78 ? Math.sin((f - s1 - 36) * 0.5) : 0;
   const dipX = dishX + 14;
   const dipY = dishY - 60;
   let brushX = 1300 + (dipX - 1300) * bIn;
@@ -322,18 +322,18 @@ export const S4Pasos: React.FC = () => {
   brushY = brushY + (mouthY + 26 - brushY) * bGo + Math.abs(smear) * -6;
   brushX += bOut * 700;
   brushY -= bOut * 420;
-  const brushLoad = ip(f, [s1 + 20, s1 + 24], [0, 1]) * ip(f, [s1 + 40, s1 + 66], [1, 0.4]);
+  const brushLoad = ip(f, [s1 + 18, s1 + 22], [0, 1]) * ip(f, [s1 + 38, s1 + 76], [1, 0.4]);
   const brushAngle = 26 + smear * 10 - bGo * 6;
   // brillo del interior
   const gloss =
-    ip(f, [s1 + 38, s1 + 62], [0, 1], easeOut) * ip(f, [s1 + 118, s1 + 142], [1, 0.4], easeInOut) * ip(f, [s2 + 16, s2 + 30], [1, 0]);
+    ip(f, [s1 + 36, s1 + 64], [0, 1], easeOut) * ip(f, [s1 + 138, s1 + 166], [1, 0.4], easeInOut) * ip(f, [s2 + 16, s2 + 30], [1, 0]);
   // cronómetro "unos minutos"
-  const swShow = spr(f, s1 + 70, {damping: 12, stiffness: 140}) * (1 - ip(f, [s1 + 108, s1 + 118], [0, 1], backIn));
-  const swP = ip(f, [s1 + 74, s1 + 106], [0, 1], easeInOut);
+  const swShow = spr(f, s1 + 82, {damping: 12, stiffness: 140}) * (1 - ip(f, [s1 + 118, s1 + 128], [0, 1], backIn));
+  const swP = ip(f, [s1 + 86, s1 + 116], [0, 1], easeInOut);
   // papel de cocina
-  const pIn = ip(f, [s1 + 108, s1 + 120], [0, 1], backOut);
-  const pOut = ip(f, [s1 + 140, s1 + 150], [0, 1], easeInOut);
-  const wipe = f > s1 + 118 && f < s1 + 142 ? Math.sin((f - s1 - 118) * 0.55) : 0;
+  const pIn = ip(f, [s1 + 124, s1 + 136], [0, 1], backOut);
+  const pOut = ip(f, [s1 + 166, s1 + 178], [0, 1], easeInOut);
+  const wipe = f > s1 + 136 && f < s1 + 168 ? Math.sin((f - s1 - 136) * 0.55) : 0;
   const paperX = mouthX + wipe * 80 - (1 - pIn) * 640 - pOut * 640;
   const paperY = mouthY - 26 - (1 - pIn) * 160 - pOut * 180 + Math.abs(wipe) * 6;
 
@@ -356,20 +356,20 @@ export const S4Pasos: React.FC = () => {
   const hours = Math.round(clockP * 24);
 
   // ---- Paso 4: vaciar, enjuagar con agua tibia y secar
-  const dump = ip(f, [s4 + 2, s4 + 14], [0, 1], easeInOut) * ip(f, [s4 + 26, s4 + 36], [1, 0], easeInOut);
-  const emptied = ip(f, [s4 + 10, s4 + 28], [0, 1]);
-  const faucetIn = spr(f, s4 + 30, {damping: 15, stiffness: 120});
-  const faucetOut = ip(f, [s4 + 60, s4 + 70], [0, 1], backIn);
-  const rinse = ip(f, [s4 + 38, s4 + 44], [0, 1]) * ip(f, [s4 + 58, s4 + 64], [1, 0]);
+  const dump = ip(f, [s4 + 2, s4 + 14], [0, 1], easeInOut) * ip(f, [s4 + 22, s4 + 32], [1, 0], easeInOut);
+  const emptied = ip(f, [s4 + 8, s4 + 24], [0, 1]);
+  const faucetIn = spr(f, s4 + 24, {damping: 15, stiffness: 120});
+  const faucetOut = ip(f, [s4 + 72, s4 + 82], [0, 1], backIn);
+  const rinse = ip(f, [s4 + 30, s4 + 36], [0, 1]) * ip(f, [s4 + 66, s4 + 72], [1, 0]);
   const dryChips: {kind: 'air' | 'drop' | 'sun'; label: string; at: number}[] = [
-    {kind: 'air', label: 'lugar seco', at: s4 + 72},
-    {kind: 'drop', label: 'sin humedad', at: s4 + 86},
-    {kind: 'sun', label: 'sin sol', at: s4 + 102},
+    {kind: 'air', label: 'lugar seco', at: s4 + 92},
+    {kind: 'drop', label: 'sin humedad', at: s4 + 116},
+    {kind: 'sun', label: 'sin sol', at: s4 + 140},
   ];
 
   let fill: MateFill = 'empty';
   let level = 0;
-  if (f >= s2 && f < s4 + 28) {
+  if (f >= s2 && f < s4 + 24) {
     fill = f > s2 + 68 ? 'wet' : 'yerba';
     level = f < s4 ? yerbaLevel : 1 - emptied;
   }
@@ -395,7 +395,7 @@ export const S4Pasos: React.FC = () => {
   // gotitas que escurren después del enjuague
   const drips: React.ReactNode[] = [];
   for (let i = 0; i < 8; i++) {
-    const t0 = s4 + 62 + i * 5;
+    const t0 = s4 + 72 + i * 5;
     const tt = (f - t0) / 16;
     if (tt < 0 || tt > 1) continue;
     const dx = mx + (random(`dr${i}`) - 0.5) * 300;
@@ -404,9 +404,9 @@ export const S4Pasos: React.FC = () => {
   }
   // corrientes de aire seco
   const airLines: React.ReactNode[] = [];
-  if (f > s4 + 60) {
+  if (f > s4 + 84) {
     for (let i = 0; i < 4; i++) {
-      const tt = ((f - s4 - 60 + i * 9) % 36) / 36;
+      const tt = ((f - s4 - 84 + i * 9) % 36) / 36;
       const ax = 120 + tt * 860;
       const ay = 700 + i * 90;
       airLines.push(
@@ -462,7 +462,7 @@ export const S4Pasos: React.FC = () => {
 
       {/* Paso 1: plato con manteca y cronómetro */}
       <SvgLayer>
-        {f > s1 - 2 && f < s1 + 80 && <ButterDish x={dishX} y={dishY} dent={ip(f, [s1 + 20, s1 + 26], [0, 1])} />}
+        {f > s1 - 2 && f < s1 + 92 && <ButterDish x={dishX} y={dishY} dent={ip(f, [s1 + 18, s1 + 24], [0, 1])} />}
         {swShow > 0.01 && <Stopwatch x={905} y={730} p={swP} show={swShow} />}
       </SvgLayer>
       {swShow > 0.01 && (
@@ -491,12 +491,12 @@ export const S4Pasos: React.FC = () => {
           </clipPath>
         </defs>
         {/* Paso 1: pincel y papel */}
-        {f > s1 + 6 && f < s1 + 78 && (
+        {f > s1 + 4 && f < s1 + 90 && (
           <g clipPath="url(#brushClip)">
             <Brush x={brushX} y={brushY} angle={brushAngle} load={brushLoad} />
           </g>
         )}
-        {f > s1 + 106 && f < s1 + 152 && <Paper x={paperX} y={paperY} angle={-12 + wipe * 14} />}
+        {f > s1 + 122 && f < s1 + 180 && <Paper x={paperX} y={paperY} angle={-12 + wipe * 14} />}
 
         {/* Paso 2: bol de yerba usada y pava */}
         {f > s2 - 2 && f < B[2].to && (
@@ -519,13 +519,13 @@ export const S4Pasos: React.FC = () => {
 
         {/* Paso 4 */}
         {dumpParts}
-        {f > s4 + 26 && f < s4 + 80 && (
+        {f > s4 + 20 && f < s4 + 86 && (
           <>
             {rinse > 0 && (
               <>
                 <rect x={mouthX - 12} y={mouthY - 110} width={24} height={110} rx={12} fill="#cfe2ff" opacity={0.85 * rinse} />
                 <rect x={mouthX - 6} y={mouthY - 110} width={6} height={110} fill="#ffffff" opacity={0.8 * rinse} />
-                <Splash frame={(f - s4 - 42) % 40} x={mouthX} y={mouthY} count={20} seed={`r${Math.floor((f - s4) / 40)}`} />
+                <Splash frame={(f - s4 - 34) % 40} x={mouthX} y={mouthY} count={20} seed={`r${Math.floor((f - s4) / 40)}`} />
               </>
             )}
             <Faucet x={mouthX} y={mouthY - 110} show={faucetIn * (1 - faucetOut)} />
@@ -533,13 +533,13 @@ export const S4Pasos: React.FC = () => {
         )}
         {drips}
         {airLines}
-        {f > s4 + 96 && (
+        {f > s4 + 140 && (
           <Sparkles frame={f} pts={[[mouthX - 190, mouthY + 60], [mouthX + 200, mouthY + 160], [mouthX - 120, mouthY + 300], [mouthX + 150, mouthY - 60]]} size={30} />
         )}
       </SvgLayer>
 
       {/* Condiciones de secado */}
-      {f > s4 + 68 && (
+      {f > s4 + 88 && (
         <div style={{position: 'absolute', left: 0, right: 0, top: 640, display: 'flex', justifyContent: 'center', gap: 20}}>
           {dryChips.map((c) => {
             const s = spr(f, c.at, {damping: 11, stiffness: 170});

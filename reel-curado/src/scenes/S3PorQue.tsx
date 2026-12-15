@@ -142,8 +142,8 @@ export const S3PorQue: React.FC = () => {
   const tHot = wordStart('w2', 'hirviendo');
   const heat = ip(t, [tHot - 0.2, tHot + 0.6], [0, 1], easeOut);
   const temp = ip(t, [tHot - 0.2, tHot + 0.7], [0, 1], easeOut);
-  const tension = ip(t, [tHot + 0.3, 17.6], [0, 1], easeInOut);
-  const splitT = 17.75;
+  const splitT = wordStart('w2', 'raja') - 0.15;
+  const tension = ip(t, [tHot + 0.3, splitT - 0.15], [0, 1], easeInOut);
   const split = ip(t, [splitT, splitT + 0.35], [0, 1], easeOut);
   const sh = shake(g, splitT * FPS, 20, 22);
   const camZoom = 1 + ip(f, [0, 170], [0, 0.05], easeInOut) + ip(t, [splitT, splitT + 0.15, splitT + 0.6], [0, 0.04, 0.02]);

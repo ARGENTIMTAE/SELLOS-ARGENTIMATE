@@ -14,9 +14,9 @@ export const S7Placa: React.FC = () => {
   const {f, g} = useScene('end');
   const mateIn = spr(f, 2, {damping: 13, stiffness: 110});
   const line = ip(f, [16, 40], [0, 1], easeOut);
-  const url = spr(f, 46, {damping: 12, stiffness: 150});
-  const save = spr(f, 92, {damping: 11, stiffness: 170});
-  const bookmarkFill = ip(f, [102, 112], [0, 1], easeOut);
+  const url = spr(f, 38, {damping: 12, stiffness: 150});
+  const save = spr(f, 62, {damping: 11, stiffness: 170});
+  const bookmarkFill = ip(f, [72, 82], [0, 1], easeOut);
   const float = Math.sin(f / 18) * 8;
   return (
     <AbsoluteFill style={{background: C.navy}}>

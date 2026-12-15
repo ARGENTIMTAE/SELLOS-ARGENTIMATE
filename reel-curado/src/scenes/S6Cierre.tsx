@@ -3,7 +3,7 @@ import {AbsoluteFill} from 'remotion';
 import {C} from '../theme';
 import {easeInOut, ip, keys} from '../lib/anim';
 import {useScene} from '../lib/scene';
-import {mouthFor, sec} from '../timeline';
+import {lineById, mouthFor, sec} from '../timeline';
 import {MateInHand} from '../components/Mate';
 import {Character} from '../components/Character';
 import {Globo} from '../components/Globo';
@@ -13,7 +13,8 @@ import {FilmFinish, Layer} from '../components/Stage';
 
 export const S6Cierre: React.FC = () => {
   const {f, g} = useScene('close');
-  const t = sec(g);
+  // gestos diseñados con c1 entrando en 37,4 s: se corren a la voz real
+  const t = sec(g) - lineById('c1').start + 37.4;
   const push = 1 + ip(f, [0, 136], [0, 0.07], easeInOut);
   const camX = ip(f, [0, 136], [20, -20], easeInOut);
   const face = {

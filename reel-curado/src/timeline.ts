@@ -1,29 +1,15 @@
 import {FPS} from './lib/anim';
-import {VOICE_TIMING} from './voice-timing';
+import {PLAN_BLOCKS, PLAN_LINES, PLAN_SCENES, PLAN_TOTAL, VOICE_TIMING} from './voice-plan';
 
-/** Escenas en frames globales (30 fps) */
-export const SCENES = {
-  hook: {from: 0, to: 120},
-  shop: {from: 120, to: 390},
-  why: {from: 390, to: 570},
-  steps: {from: 570, to: 1095},
-  bonus: {from: 1095, to: 1185},
-  close: {from: 1185, to: 1305},
-  end: {from: 1305, to: 1455},
-} as const;
+/** Escenas en frames globales (30 fps), derivadas de la locución real (scripts/plan_voice.py) */
+export const SCENES = PLAN_SCENES;
 export type SceneKey = keyof typeof SCENES;
-export const TOTAL_FRAMES = 1455;
+export const TOTAL_FRAMES = PLAN_TOTAL;
 /** Solapamiento de transiciones */
 export const OVERLAP = 16;
 
-/** Sub-bloques de los pasos (frames globales) */
-export const STEP_BLOCKS = [
-  {from: 570, to: 630}, // intro
-  {from: 630, to: 780}, // paso 1: untar, esperar, retirar
-  {from: 780, to: 885}, // paso 2: yerba usada + agua tibia
-  {from: 885, to: 975}, // paso 3: reposo 12 a 24 h
-  {from: 975, to: 1095}, // paso 4: enjuagar y secar
-];
+/** Sub-bloques de los pasos (frames globales): intro, paso 1..4 */
+export const STEP_BLOCKS = PLAN_BLOCKS;
 
 export type Speaker = 'vo' | 'martin' | 'sofi';
 export type Display = 'title' | 'caption' | 'bubble';
@@ -36,7 +22,7 @@ export type Line = {
   display: Display;
 };
 
-export const LINES: Line[] = [
+const RAW_LINES: Line[] = [
   {id: 'hook1', speaker: 'vo', text: 'Primer mate.', start: 0.5, end: 1.5, display: 'title'},
   {id: 'hook2', speaker: 'vo', text: 'Primer error.', start: 2.45, end: 3.5, display: 'title'},
   {id: 'm1', speaker: 'martin', text: '¡Lo estrené ayer y ya se partió!', start: 5.0, end: 6.8, display: 'bubble'},
@@ -53,6 +39,8 @@ export const LINES: Line[] = [
   {id: 'c1', speaker: 'martin', text: 'Ahora sí: primero lo curo, después lo estreno.', start: 39.9, end: 42.8, display: 'bubble'},
   {id: 'e1', speaker: 'vo', text: 'Mates que duran. Si los curás.', start: 44.1, end: 46.4, display: 'title'},
 ];
+export const LINES: Line[] = RAW_LINES.map((l) => (PLAN_LINES[l.id] ? {...l, start: PLAN_LINES[l.id][0], end: PLAN_LINES[l.id][1]} : l));
+
 
 /** Palabras clave en celeste hielo */
 const KEY = [
@@ -73,7 +61,9 @@ export const wordKind = (w: string): 'key' | 'err' | 'plain' => {
 
 export type Word = {text: string; start: number; end: number; kind: 'key' | 'err' | 'plain'; syl: number};
 
+const SYL_OVERRIDE: Record<string, number> = {'12': 2, '24': 5};
 const syllables = (w: string) => {
+  if (SYL_OVERRIDE[norm(w)]) return SYL_OVERRIDE[norm(w)];
   const m = norm(w).match(/[aeiouáéíóúü]+/g);
   return Math.max(1, m ? m.length : 1);
 };
