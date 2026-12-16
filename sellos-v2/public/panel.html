@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel de sellos · Argentimate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/estilos.css">
+<style>
+  .contenedor { max-width: 640px; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; margin: 0 -4px 16px; padding: 0 4px; }
+  .tabs button { width: auto; margin: 0; padding: 9px 14px; font-size: 13px; background: transparent; color: var(--plata); border: 1px solid rgba(201,206,214,.3); white-space: nowrap; }
+  .tabs button.activo { background: var(--blanco); color: var(--navy); }
+  .item { padding: 14px 0; border-bottom: 1px solid rgba(201,206,214,.15); }
+  .item:last-child { border-bottom: 0; }
+  .item .n { font-weight: 700; }
+  .item .s { color: var(--plata); font-size: 13px; margin-top: 3px; }
+  .acciones { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .kpis { display: flex; gap: 10px; margin-bottom: 16px; }
+  .kpi { flex: 1; text-align: center; padding: 12px 6px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid rgba(201,206,214,.2); }
+  .kpi b { display: block; font-size: 22px; }
+  .kpi span { font-size: 11px; color: var(--plata); }
+  .badge { background: #ffd27a; color: var(--navy); border-radius: 10px; font-size: 11px; padding: 1px 6px; margin-left: 4px; }
+  .vacio { color: var(--gris); font-size: 14px; padding: 10px 0; }
+  textarea { min-height: 110px; font-family: ui-monospace, monospace; font-size: 12px; }
+  ol { color: var(--plata); font-size: 14px; line-height: 1.6; padding-left: 20px; }
+  ol a { color: #fff; }
+</style>
+</head>
+<body>
+<main class="contenedor">
+  <img class="logo" src="https://d22fxaf9t8d39k.cloudfront.net/7fc9c116d4cb858b0812889e73a66cee3fd7fe4a40795bf2eee28e7d4038d410314294.png" alt="Argentimate">
+
+  <form id="login" class="caja">
+    <label for="pin">PIN del panel</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required>
+    <button type="submit">Entrar</button>
+    <div id="loginMsg" class="mensaje"></div>
+  </form>
+
+  <section id="app" class="oculto">
+    <div class="kpis">
+      <div class="kpi"><b id="kClientes">–</b><span>clientes</span></div>
+      <div class="kpi"><b id="kSellos">–</b><span>sellos</span></div>
+      <div class="kpi"><b id="kPend">–</b><span>pendientes</span></div>
+    </div>
+    <div class="tabs" id="tabs">
+      <button data-tab="pendientes" class="activo">Por confirmar <span id="bPend" class="badge oculto"></span></button>
+      <button data-tab="sumar">+ Sello</button>
+      <button data-tab="sinreclamar">Sin reclamar <span id="bSin" class="badge oculto"></span></button>
+      <button data-tab="premios">Premios <span id="bPrem" class="badge oculto"></span></button>
+      <button data-tab="clientes">Clientes</button>
+      <button data-tab="ajustes">Ajustes</button>
+    </div>
+    <div id="msg" class="mensaje"></div>
+
+    <div class="caja tab" id="t-pendientes">
+      <div class="s" style="color:var(--plata);font-size:13px;margin-bottom:6px">Transferencias que el cliente ya registró. Cuando veas la plata, confirmá y el sello se suma (le llega el aviso). Si no hacés nada, se confirman solas a los 5 días si Empretienda no canceló la orden.</div>
+      <div id="listaPend"></div>
+    </div>
+
+    <form class="caja tab oculto" id="t-sumar">
+      <div style="font-weight:700">Sumar sello a mano</div>
+      <div class="ayuda">Para ventas por WhatsApp o en mano. Si es una orden de la web que el cliente no registró, poné el número de orden.</div>
+      <label for="sNombre">Nombre</label><input id="sNombre" name="nombre" required>
+      <label for="sTel">WhatsApp</label><input id="sTel" name="telefono" type="tel" placeholder="341 1234567" required>
+      <label for="sEmail">Mail (opcional, para mandarle la tarjeta)</label><input id="sEmail" name="email" type="email">
+      <label for="sOrden">N° de orden web (opcional)</label><input id="sOrden" name="orden" inputmode="numeric">
+      <label for="sNota">Nota (opcional)</label><input id="sNota" name="nota" placeholder="ej: venta WhatsApp, camionero negro">
+      <button type="submit">Sumar sello</button>
+    </form>
+
+    <div class="caja tab oculto" id="t-sinreclamar">
+      <div class="s" style="color:var(--plata);font-size:13px;margin-bottom:6px">Órdenes de la web de los últimos 60 días que todavía nadie registró. Tocá "Asignar" para cargarla vos (buscá el cliente en el panel de Empretienda).</div>
+      <div id="listaSin"></div>
+    </div>
+
+    <div class="caja tab oculto" id="t-premios">
+      <div class="s" style="color:var(--plata);font-size:13px;margin-bottom:6px">Premios ganados que todavía no se usaron. Marcalos cuando el cliente los use.</div>
+      <div id="listaPrem"></div>
+    </div>
+
+    <div class="caja tab oculto" id="t-clientes">
+      <input id="buscar" placeholder="Buscar por nombre o teléfono">
+      <div id="listaCli"></div>
+    </div>
+
+    <div class="caja tab oculto" id="t-ajustes">
+      <div style="font-weight:700">Google Wallet</div>
+      <div id="walletEstado" class="ayuda"></div>
+      <ol>
+        <li>Entrá a <a href="https://pay.google.com/business/console" target="_blank" rel="noopener">pay.google.com/business/console</a> con la cuenta de Argentimate y creá la cuenta de emisor (Google Wallet API). Copiá el <b>Issuer ID</b>.</li>
+        <li>En <a href="https://console.cloud.google.com" target="_blank" rel="noopener">console.cloud.google.com</a>: creá un proyecto, activá la "Google Wallet API", creá una <b>cuenta de servicio</b> y descargá su clave en formato JSON.</li>
+        <li>En la consola de Wallet → Usuarios, invitá el mail de la cuenta de servicio como <b>Desarrollador</b>.</li>
+        <li>Pegá acá el Issuer ID y el contenido del archivo JSON.</li>
+      </ol>
+      <label for="wIssuer">Issuer ID</label><input id="wIssuer" inputmode="numeric">
+      <label for="wJson">Contenido del archivo JSON de la clave</label><textarea id="wJson" spellcheck="false"></textarea>
+      <div class="ayuda">Queda guardado solo en tu sitio. No lo compartas por chat.</div>
+      <button id="wGuardar">Guardar y activar Google Wallet</button>
+      <button id="wClase" class="sec">Actualizar puntos de retiro en Google</button>
+      <hr style="border:0;border-top:1px solid rgba(201,206,214,.2);margin:24px 0 8px">
+      <div style="font-weight:700">Base de clientes</div>
+      <button id="exportar" class="sec">Descargar clientes (CSV para Excel)</button>
+    </div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const plata = (n) => n == null ? "" : "$" + Number(n).toLocaleString("es-AR");
+const fecha = (s) => s ? new Date(s).toLocaleDateString("es-AR", { day: "numeric", month: "short" }) : "";
+let PIN = sessionStorage.getItem("am-pin") || "";
+let datos = null;
+
+async function api(accion, body) {
+  const r = await fetch("/api/panel/" + accion, {
+    method: body ? "POST" : "GET",
+    headers: { "x-pin": PIN, "content-type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { sessionStorage.removeItem("am-pin"); $("app").classList.add("oculto"); $("login").classList.remove("oculto"); }
+  if (!r.ok || !j.ok) throw new Error(j.error || "Error " + r.status);
+  return j;
+}
+function aviso(t, ok = true) { const m = $("msg"); m.textContent = t; m.className = "mensaje " + (ok ? "ok" : "error"); setTimeout(() => (m.className = "mensaje"), 5000); }
+const wa = (tel, texto) => "https://wa.me/549" + tel + "?text=" + encodeURIComponent(texto);
+
+async function cargar() {
+  datos = await api("resumen");
+  $("kClientes").textContent = datos.totales.clientes;
+  $("kSellos").textContent = datos.totales.sellos;
+  $("kPend").textContent = datos.pendientes.length;
+  badge("bPend", datos.pendientes.length); badge("bSin", datos.sinReclamar.length); badge("bPrem", datos.premios.length);
+
+  $("listaPend").innerHTML = datos.pendientes.length ? datos.pendientes.map((p) => `
+    <div class="item"><div class="n">${esc(p.nombre)} · Orden #${esc(p.orden)}</div>
+    <div class="s">${plata(p.total)} · ${esc(p.metodo || "")} · ${fecha(p.fecha)} · ${esc(p.telefono)}</div>
+    <div class="acciones"><button class="chico" data-conf="${p.clienteId}|${p.selloId}">Ya pagó: confirmar</button>
+    <button class="chico sec" data-anul="${p.clienteId}|${p.selloId}">No pagó: anular</button></div></div>`).join("") : '<div class="vacio">No hay nada por confirmar.</div>';
+
+  $("listaSin").innerHTML = datos.sinReclamar.length ? datos.sinReclamar.map((o) => `
+    <div class="item"><div class="n">Orden #${esc(o.numero)} · ${plata(o.total)}</div>
+    <div class="s">${esc(o.estadoPago || "")} · ${esc(o.metodo || "")} · ${fecha(o.fecha)}</div>
+    <div class="s">${esc(o.productos || "")}</div>
+    <div class="acciones"><button class="chico" data-asig="${esc(o.numero)}">Asignar</button></div></div>`).join("") : '<div class="vacio">Todas las órdenes recientes ya tienen dueño.</div>';
+
+  $("listaPrem").innerHTML = datos.premios.length ? datos.premios.map((p) => `
+    <div class="item"><div class="n">${esc(p.titulo)} · ${esc(p.nombre)}</div>
+    <div class="s">${esc(p.telefono)}${p.cupon ? " · código " + esc(p.cupon) : ""}</div>
+    <div class="acciones"><button class="chico" data-canje="${p.clienteId}|${p.id}">Marcar usado</button>
+    <a class="boton sec chico" style="width:auto;margin:0;padding:8px 14px;font-size:13px" target="_blank" href="${wa(p.telefono, "¡Hola " + (p.nombre || "") + "! Ganaste " + p.titulo + " en Argentimate" + (p.cupon ? ". Usá el código " + p.cupon + " en argentimate.com" : "") + " 🧉")}">Avisar por WhatsApp</a></div></div>`).join("") : '<div class="vacio">No hay premios sin usar.</div>';
+
+  pintarClientes();
+  $("walletEstado").textContent = datos.wallet ? "✅ Activado. Los clientes ya ven el botón \"Agregar a Google Wallet\"." : "Todavía no está activado. Mientras tanto la tarjeta funciona como página web.";
+}
+function badge(id, n) { $(id).textContent = n; $(id).classList.toggle("oculto", !n); }
+function pintarClientes() {
+  const t = $("buscar").value.toLowerCase().replace(/\s/g, "");
+  const lista = datos.clientes.filter((c) => !t || (c.nombre || "").toLowerCase().replace(/\s/g, "").includes(t) || c.telefono.includes(t)).slice(0, 80);
+  $("listaCli").innerHTML = lista.length ? lista.map((c) => `
+    <div class="item"><div class="n">${esc(c.nombre || "Sin nombre")} <span class="chip">${c.enTarjeta}/5</span> ${c.pendientes ? '<span class="chip pend">' + c.pendientes + " en camino</span>" : ""}</div>
+    <div class="s">${esc(c.telefono)} · ${esc(c.email || "sin mail")} · ${c.total} sellos en total</div>
+    <div class="acciones"><a class="boton sec" style="width:auto;margin:0;padding:8px 14px;font-size:13px" target="_blank" href="${wa(c.telefono, "¡Hola " + (c.nombre || "") + "! Esta es tu tarjeta de sellos de Argentimate 🧉 " + c.link)}">Mandar tarjeta por WhatsApp</a>
+    <button class="chico sec" data-mas="${esc(c.telefono)}|${esc(c.nombre)}|${esc(c.email)}">+ Sello</button></div></div>`).join("") : '<div class="vacio">Sin resultados.</div>';
+}
+
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.tab) {
+    document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("activo", x === b));
+    document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("oculto", x.id !== "t-" + b.dataset.tab));
+    return;
+  }
+  try {
+    if (b.dataset.conf) { const [clienteId, selloId] = b.dataset.conf.split("|"); b.disabled = true; await api("confirmar", { clienteId, selloId }); aviso("Sello confirmado. Ya le llegó el aviso."); await cargar(); }
+    if (b.dataset.anul) { if (!confirm("¿Anular este sello?")) return; const [clienteId, selloId] = b.dataset.anul.split("|"); await api("anular", { clienteId, selloId }); aviso("Sello anulado."); await cargar(); }
+    if (b.dataset.canje) { const [clienteId, premioId] = b.dataset.canje.split("|"); await api("canjear", { clienteId, premioId }); aviso("Premio marcado como usado."); await cargar(); }
+    if (b.dataset.asig) { abrirSumar({ orden: b.dataset.asig }); }
+    if (b.dataset.mas) { const [telefono, nombre, email] = b.dataset.mas.split("|"); abrirSumar({ telefono, nombre, email }); }
+  } catch (err) { aviso(err.message, false); b.disabled = false; }
+});
+function abrirSumar(v) {
+  document.querySelector('[data-tab="sumar"]').click();
+  $("sNombre").value = v.nombre || ""; $("sTel").value = v.telefono || ""; $("sEmail").value = v.email || ""; $("sOrden").value = v.orden || ""; $("sNota").value = "";
+  (v.nombre ? $("sOrden") : $("sNombre")).focus();
+}
+$("buscar").addEventListener("input", pintarClientes);
+$("t-sumar").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const body = Object.fromEntries(new FormData(e.target));
+  body.origen = body.orden ? "web" : "whatsapp";
+  try {
+    const j = await api("sello", body);
+    e.target.reset();
+    aviso("Sello sumado a " + (j.cliente.nombre || j.cliente.telefono) + " (" + j.cliente.enTarjeta + "/5).");
+    if (!j.cliente.email && confirm("No tiene mail cargado. ¿Le mandás la tarjeta por WhatsApp?")) window.open(wa(j.cliente.telefono, "¡Hola " + (j.cliente.nombre || "") + "! Sumaste un sello en Argentimate 🧉 Mirá tu tarjeta: " + j.cliente.link), "_blank");
+    await cargar();
+  } catch (err) { aviso(err.message, false); }
+});
+$("wGuardar").addEventListener("click", async () => {
+  try { await api("wallet-config", { issuerId: $("wIssuer").value, json: $("wJson").value }); $("wJson").value = ""; aviso("Google Wallet activado."); await cargar(); } catch (err) { aviso(err.message, false); }
+});
+$("wClase").addEventListener("click", async () => { try { await api("wallet-clase", {}); aviso("Puntos de retiro actualizados en Google."); } catch (err) { aviso(err.message, false); } });
+$("exportar").addEventListener("click", async () => {
+  const r = await fetch("/api/panel/exportar", { headers: { "x-pin": PIN } });
+  if (!r.ok) return aviso("No se pudo descargar.", false);
+  const url = URL.createObjectURL(await r.blob()); const a = document.createElement("a"); a.href = url; a.download = "clientes-sellos.csv"; a.click();
+});
+$("login").addEventListener("submit", async (e) => {
+  e.preventDefault(); PIN = $("pin").value;
+  try { await entrar(); sessionStorage.setItem("am-pin", PIN); } catch (err) { $("loginMsg").textContent = err.message; $("loginMsg").className = "mensaje error"; }
+});
+async function entrar() { await cargar(); $("login").classList.add("oculto"); $("app").classList.remove("oculto"); }
+if (PIN) entrar().catch(() => {});
+</script>
+</body>
+</html>

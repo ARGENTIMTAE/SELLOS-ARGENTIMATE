@@ -1,0 +1,99 @@
+// Lo usa el cliente:
+//   POST /api/cliente/sumar    -> suma el sello de su compra web (número de orden + total)
+//   GET  /api/cliente/tarjeta?t=TOKEN -> datos de su tarjeta
+//   GET  /api/cliente/wallet?t=TOKEN  -> lo manda a "Agregar a Google Wallet"
+import { json, error, cuerpo } from "../../lib/http.mjs";
+import { leerOrden, guardarOrden, buscarOCrearCliente, clientePorToken, clientePorId, nuevoSello } from "../../lib/db.mjs";
+import { coincideMonto, resumen, normalizarEmail, normalizarTelefono } from "../../lib/logic.mjs";
+import { agregarSello, cuponDe } from "../../lib/acciones.mjs";
+import { linkGuardar, credenciales } from "../../lib/wallet.mjs";
+import { PROGRAMA } from "../../lib/config.mjs";
+
+function vistaTarjeta(c, walletActivo) {
+  const r = resumen(c);
+  return {
+    nombre: c.nombre,
+    token: c.token,
+    ...r,
+    premios: r.premios.map((p) => ({ ...p, cupon: p.estado === "disponible" ? cuponDe(p) : "" })),
+    sellos: c.sellos
+      .filter((s) => s.estado !== "anulado")
+      .map((s) => ({ fecha: s.fecha, estado: s.estado, origen: s.origen, orden: s.orden })),
+    reglas: PROGRAMA.premios.map((p) => ({ alSello: p.alSello, titulo: p.titulo })),
+    wallet: walletActivo,
+  };
+}
+
+export default async (req, context) => {
+  const accion = context.params.accion;
+  const url = new URL(req.url);
+
+  if (accion === "sumar" && req.method === "POST") {
+    const b = await cuerpo(req);
+    const numero = String(b.orden || "").replace(/\D/g, "");
+    if (!numero) return error("Escribí el número de orden (lo tenés en el mail de tu compra).");
+    if (!b.nombre || String(b.nombre).trim().length < 2) return error("Escribí tu nombre.");
+    if (b.email && !normalizarEmail(b.email)) return error("Revisá el mail.");
+
+    const orden = await leerOrden(numero);
+    if (!orden || orden.total == null)
+      return error("Todavía no vemos esa orden. Si compraste recién, probá de nuevo en 15 minutos.", 404);
+    if (orden.bloqueada) return error("Esta orden quedó bloqueada por intentos fallidos. Escribinos por WhatsApp.", 423);
+    if (orden.cancelada) return error("Esa orden figura cancelada, así que no suma sello.");
+    if (orden.clienteId) {
+      const dueno = await clientePorId(orden.clienteId);
+      return error(
+        dueno && dueno.telefono === normalizarTelefono(b.telefono)
+          ? "Esta compra ya sumó su sello. Abrí tu tarjeta desde el mail que te mandamos."
+          : "Esta orden ya fue registrada. Si es tuya, escribinos por WhatsApp.",
+        409
+      );
+    }
+    if (!coincideMonto(orden.total, b.total)) {
+      orden.intentos = (orden.intentos || 0) + 1;
+      if (orden.intentos >= 5) orden.bloqueada = true;
+      await guardarOrden(orden);
+      return error("El total no coincide con esa orden. Fijate el total (con envío) en el mail de tu compra.");
+    }
+    if (orden.total < PROGRAMA.montoMinimo) return error("Esta compra no llega al monto mínimo para sumar sello.");
+
+    let cliente;
+    try {
+      cliente = await buscarOCrearCliente({ nombre: b.nombre, telefono: b.telefono, email: b.email });
+    } catch (e) {
+      return error(e.message);
+    }
+    const sello = nuevoSello({ origen: "web", orden: numero, estado: orden.pagada ? "ok" : "pendiente" });
+    orden.clienteId = cliente.id;
+    orden.selloId = sello.id;
+    await guardarOrden(orden);
+    await agregarSello(cliente, sello);
+    return json({ ok: true, token: cliente.token, pendiente: sello.estado === "pendiente" });
+  }
+
+  if (accion === "tarjeta" && req.method === "GET") {
+    const c = await clientePorToken(url.searchParams.get("t"));
+    if (!c) return error("No encontramos esa tarjeta.", 404);
+    return json({ ok: true, tarjeta: vistaTarjeta(c, !!(await credenciales())) });
+  }
+
+  if (accion === "wallet" && req.method === "GET") {
+    const c = await clientePorToken(url.searchParams.get("t"));
+    if (!c) return error("No encontramos esa tarjeta.", 404);
+    try {
+      const link = await linkGuardar(c);
+      if (!link) return error("Google Wallet todavía no está activado.", 503);
+      return Response.redirect(link, 302);
+    } catch (e) {
+      console.error(e);
+      return error("No pudimos generar la tarjeta de Google Wallet. Probá en un rato.", 502);
+    }
+  }
+
+  return error("Acción desconocida", 404);
+};
+
+export const config = {
+  path: "/api/cliente/:accion",
+  rateLimit: { windowLimit: 30, windowSize: 60, aggregateBy: ["ip", "domain"] },
+};

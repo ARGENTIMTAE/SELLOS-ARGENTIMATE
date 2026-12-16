@@ -1,0 +1,9 @@
+{
+  "name": "sellos-argentimate",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --import ./tests/registro.mjs --test tests/*.test.mjs" },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.13"
+  }
+}
