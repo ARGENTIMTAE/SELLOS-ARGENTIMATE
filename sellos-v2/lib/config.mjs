@@ -10,6 +10,8 @@ export const PROGRAMA = {
     { alSello: 4, titulo: "10% OFF", detalle: "10% de descuento en tu próxima compra", cuponEnv: "CUPON_10" },
     { alSello: 5, titulo: "20% OFF", detalle: "20% de descuento en tu próxima compra", cuponEnv: "CUPON_20" },
   ],
+  // Premio único por guardar la tarjeta en Google Wallet (cupón de un solo uso por cliente).
+  premioWallet: { titulo: "5% OFF", detalle: "5% de descuento por guardar tu tarjeta en Google Wallet", cuponEnv: "CUPON_WALLET" },
   // Las transferencias quedan "pendientes" hasta que las confirmen en el panel.
   // Si pasan estos días y Empretienda no mandó el mail de orden cancelada, se confirman solas.
   diasAutoConfirmar: 5,

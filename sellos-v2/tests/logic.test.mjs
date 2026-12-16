@@ -42,3 +42,13 @@ test("pendientes no cuentan, canjes se marcan", () => {
   assert.equal(r.enTarjeta, 4); assert.equal(r.pendientes, 1);
   assert.equal(r.premios[0].estado, "canjeado"); assert.equal(r.disponibles.length, 0);
 });
+
+test("premio único por guardar en Wallet", () => {
+  const c = sellos(1); c.walletGuardada = "2027-01-02";
+  let r = resumen(c);
+  assert.deepEqual(r.disponibles.map((p) => p.id), ["wallet"]);
+  c.canjes = { wallet: "2027-01-03" };
+  r = resumen(c);
+  assert.equal(r.disponibles.length, 0);
+  assert.equal(r.enTarjeta, 1, "no cuenta como sello");
+});

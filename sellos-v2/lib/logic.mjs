@@ -73,6 +73,19 @@ export function resumen(cliente, canjes = cliente.canjes || {}) {
       }
     }
   });
+  if (cliente.walletGuardada && PROGRAMA.premioWallet) {
+    const p = PROGRAMA.premioWallet;
+    premios.push({
+      id: "wallet",
+      ciclo: 0,
+      titulo: p.titulo,
+      detalle: p.detalle,
+      cuponEnv: p.cuponEnv,
+      fecha: cliente.walletGuardada,
+      estado: canjes.wallet ? "canjeado" : "disponible",
+      canjeado: canjes.wallet || null,
+    });
+  }
   let enTarjeta = total % N;
   const completa = total > 0 && enTarjeta === 0;
   if (completa) enTarjeta = N;

@@ -110,3 +110,42 @@ test("exportar CSV", async () => {
   const r = await req(panel, "exportar", { headers: P });
   assert.match(r.j, /Ana/);
 });
+
+test("guardar en Google Wallet da el 5% una sola vez (confirmado con Google)", async () => {
+  const { generateKeyPairSync } = await import("node:crypto");
+  const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  __data.set("config/wallet", JSON.stringify({ issuerId: "3388", client_email: "x@y.iam.gserviceaccount.com", private_key: privateKey.export({ type: "pkcs8", format: "pem" }) }));
+  process.env.CUPON_WALLET = "WALLET5";
+  let guardada = false;
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url, op = {}) => {
+    url = String(url);
+    if (url.includes("oauth2")) return Response.json({ access_token: "t" });
+    if (url.includes("walletobjects")) {
+      if ((op.method || "GET") === "GET") return Response.json({ hasUsers: guardada });
+      return Response.json({ ok: true });
+    }
+    return real(url, op);
+  };
+  try {
+    const r0 = await req(panel, "resumen", { headers: P });
+    const ana = r0.j.clientes.find((c) => c.nombre === "Ana");
+    const token = __data.get(`clientes/${ana.id}`) && JSON.parse(__data.get(`clientes/${ana.id}`)).token;
+    let r = await req(cliente, "tarjeta", { qs: `?t=${token}` });
+    assert.equal(r.j.tarjeta.walletGuardada, false);
+    guardada = true;
+    // aviso de Google
+    const aviso = (await import("../netlify/functions/wallet-aviso.mjs")).default;
+    await aviso(new Request("https://x/api/wallet/aviso", { method: "POST", body: JSON.stringify({ signedMessage: JSON.stringify({ eventType: "save", objectId: `3388.cliente_${ana.id}` }) }) }));
+    r = await req(cliente, "tarjeta", { qs: `?t=${token}` });
+    assert.equal(r.j.tarjeta.walletGuardada, true);
+    const w = r.j.tarjeta.premios.filter((p) => p.id === "wallet");
+    assert.equal(w.length, 1);
+    assert.equal(w[0].cupon, "WALLET5");
+    r = await req(cliente, "tarjeta", { qs: `?t=${token}` });
+    assert.equal(r.j.tarjeta.premios.filter((p) => p.id === "wallet").length, 1, "no se duplica");
+  } finally {
+    globalThis.fetch = real;
+    __data.delete("config/wallet");
+  }
+});

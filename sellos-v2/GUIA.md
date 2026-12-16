@@ -10,7 +10,7 @@ Sistema de tarjeta de sellos automático para argentimate.com.
    - **Mercado Pago (Finalizado):** el sello se suma al instante.
    - **Transferencia (Pendiente):** el sello queda "en camino". Lo confirman ustedes desde el panel, o se confirma solo a los 5 días si Empretienda no mandó el mail de orden cancelada. Si Empretienda la cancela, el sello se anula solo.
 4. **Al cliente le llega un mail** con su tarjeta (lo manda el mismo script desde argentiimate@gmail.com), y puede agregarla a **Google Wallet**. La tarjeta se actualiza sola con cada sello, le llega una notificación y Google le avisa cuando pasa por Corrientes 988 o por Bv. Oroño 14 bis.
-5. **Premios:** sello 4 = 10% OFF, sello 5 = 20% OFF. Al completar los 5 empieza una tarjeta nueva.
+5. **Premios:** sello 4 = 10% OFF, sello 5 = 20% OFF. Al completar los 5 empieza una tarjeta nueva. Además, quien guarda la tarjeta en Google Wallet recibe una sola vez 5% OFF (cupón `WALLET5`, de un uso por cliente). Google le avisa al sistema cuando la guardan y el sistema lo confirma con Google antes de dar el premio.
 
 Las ventas por WhatsApp se cargan en el panel (pestaña "+ Sello") con el teléfono del cliente. Desde ahí le pueden mandar la tarjeta por WhatsApp con un toque.
 

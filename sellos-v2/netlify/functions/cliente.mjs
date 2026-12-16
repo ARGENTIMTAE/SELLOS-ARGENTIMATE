@@ -5,7 +5,7 @@
 import { json, error, cuerpo } from "../../lib/http.mjs";
 import { leerOrden, guardarOrden, buscarOCrearCliente, clientePorToken, clientePorId, nuevoSello } from "../../lib/db.mjs";
 import { coincideMonto, resumen, normalizarEmail, normalizarTelefono } from "../../lib/logic.mjs";
-import { agregarSello, cuponDe } from "../../lib/acciones.mjs";
+import { agregarSello, cuponDe, revisarWallet } from "../../lib/acciones.mjs";
 import { linkGuardar, credenciales } from "../../lib/wallet.mjs";
 import { PROGRAMA } from "../../lib/config.mjs";
 
@@ -74,7 +74,9 @@ export default async (req, context) => {
   if (accion === "tarjeta" && req.method === "GET") {
     const c = await clientePorToken(url.searchParams.get("t"));
     if (!c) return error("No encontramos esa tarjeta.", 404);
-    return json({ ok: true, tarjeta: vistaTarjeta(c, !!(await credenciales())) });
+    const walletActivo = !!(await credenciales());
+    if (walletActivo) await revisarWallet(c);
+    return json({ ok: true, tarjeta: { ...vistaTarjeta(c, walletActivo), walletGuardada: !!c.walletGuardada } });
   }
 
   if (accion === "wallet" && req.method === "GET") {

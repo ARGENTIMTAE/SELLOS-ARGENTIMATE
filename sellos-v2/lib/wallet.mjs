@@ -76,6 +76,8 @@ export function definicionClase(cred) {
     countryCode: "AR",
     homepageUri: { uri: MARCA.tienda, description: "argentimate.com" },
     merchantLocations: UBICACIONES.slice(0, 10).map(({ latitude, longitude }) => ({ latitude, longitude })),
+    // Google avisa a esta dirección cuando alguien guarda o borra la tarjeta.
+    callbackOptions: { url: `${urlSitio()}/api/wallet/aviso` },
     localizedIssuerName: { defaultValue: { language: "es", value: "Argentimate" } },
   };
 }
@@ -107,6 +109,11 @@ export function definicionObjeto(cred, cliente) {
         body: r.disponibles.length
           ? `${disp}\nAbrí tu tarjeta para ver el código.`
           : `Cada compra suma 1 sello. Sello 4: 10% OFF. Sello 5: 20% OFF. ${textoProximo(r)}.`,
+      },
+      {
+        id: "wallet",
+        header: "Regalo por guardarla",
+        body: "Por tener tu tarjeta en Google Wallet te regalamos 5% OFF en una compra (abrí tu tarjeta para ver el código).",
       },
     ],
     linksModuleData: {
@@ -156,6 +163,19 @@ export async function sincronizarCliente(cliente, mensaje) {
     if (!m.ok && m.status !== 429) console.warn("addMessage", m.status, m.txt);
   }
   return true;
+}
+
+// ¿El cliente tiene la tarjeta guardada en su Wallet? (lo confirma Google)
+export async function estaGuardada(cliente) {
+  const cred = await credenciales();
+  if (!cred) return false;
+  const res = await api(cred, "GET", `/loyaltyObject/${idObjeto(cred, cliente)}`);
+  return !!(res.ok && res.data?.hasUsers);
+}
+
+export function clienteDeObjeto(objectId) {
+  const m = String(objectId || "").match(/\.cliente_([a-z0-9]+)$/);
+  return m ? m[1] : null;
 }
 
 // Link "Agregar a Google Wallet".

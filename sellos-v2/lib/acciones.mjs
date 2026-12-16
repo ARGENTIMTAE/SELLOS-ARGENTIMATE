@@ -2,7 +2,7 @@
 import { PROGRAMA, MARCA, env, urlSitio } from "./config.mjs";
 import { guardarCliente, encolarMail, ahora, clientePorId } from "./db.mjs";
 import { resumen, textoProgreso, textoProximo } from "./logic.mjs";
-import { sincronizarCliente } from "./wallet.mjs";
+import { sincronizarCliente, estaGuardada } from "./wallet.mjs";
 
 export function cuponDe(premio) {
   return env(premio.cuponEnv, "");
@@ -63,6 +63,19 @@ export async function anularSello(cliente, selloId, motivo = "") {
   await guardarCliente(cliente);
   try { await sincronizarCliente(cliente); } catch (e) { console.error("wallet", e.message); }
   return cliente;
+}
+
+// Si el cliente guardó la tarjeta en Google Wallet, le da (una sola vez) el premio del 5%.
+export async function revisarWallet(cliente) {
+  if (cliente.walletGuardada || !PROGRAMA.premioWallet) return false;
+  let guardada = false;
+  try { guardada = await estaGuardada(cliente); } catch (e) { console.error("wallet", e.message); }
+  if (!guardada) return false;
+  const antes = resumen(cliente);
+  cliente.walletGuardada = ahora();
+  await guardarCliente(cliente);
+  await avisar(cliente, "wallet", antes);
+  return true;
 }
 
 // Cuando Empretienda avisa que la orden se pagó / canceló.
