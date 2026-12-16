@@ -4,7 +4,7 @@ Duración total: 48,5 s · Español rioplatense, con voseo · 3 voces
 
 - **NARRADOR:** voz cálida y cercana, con aplomo. Ritmo ágil, sin sonar a publicidad.
 - **MARTÍN:** treintañero, canchero e indignado con humor. Más rápido y expresivo.
-- **SOFI:** vendedora del local, tranquila y simpática. Habla con una sonrisa.
+- **MARIANA:** vendedora del local, tranquila y simpática. Habla con una sonrisa.
 
 Lo que va entre [corchetes] es la indicación de tono. En ElevenLabs v3 podés pegarlo tal cual como etiqueta de audio; si usás otro modelo, sacalo.
 
@@ -20,7 +20,7 @@ Primer error.
 **MARTÍN** [indignado, mostrando el mate rajado]
 ¡Lo estrené ayer y ya se partió!
 
-**SOFI** [tranquila, levantando una ceja]
+**MARIANA** [tranquila, levantando una ceja]
 ¿Y lo curaste antes de usarlo?
 
 **MARTÍN** [desconcertado, con gracia]
@@ -63,7 +63,7 @@ Salen de la locución de ElevenLabs (voz Jorge), recortada por frase y acelerada
 | hook1 | Narrador | Primer mate. | 0.52 s | 1.29 s |
 | hook2 | Narrador | Primer error. | 2.47 s | 3.29 s |
 | m1 | Martín | ¡Lo estrené ayer y ya se partió! | 4.87 s | 6.94 s |
-| s1 | Sofi | ¿Y lo curaste antes de usarlo? | 7.26 s | 8.66 s |
+| s1 | Mariana | ¿Y lo curaste antes de usarlo? | 7.26 s | 8.66 s |
 | m2 | Martín | ¿Curarlo? ¿Es un mate o un paciente? | 9.02 s | 11.53 s |
 | w1 | Narrador | El algarrobo es natural: tiene poros y fibras. | 12.90 s | 15.55 s |
 | w2 | Narrador | Agua hirviendo de golpe… y se raja. | 15.87 s | 18.27 s |

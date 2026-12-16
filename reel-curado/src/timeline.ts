@@ -11,7 +11,7 @@ export const OVERLAP = 16;
 /** Sub-bloques de los pasos (frames globales): intro, paso 1..4 */
 export const STEP_BLOCKS = PLAN_BLOCKS;
 
-export type Speaker = 'vo' | 'martin' | 'sofi';
+export type Speaker = 'vo' | 'martin' | 'mariana';
 export type Display = 'title' | 'caption' | 'bubble';
 export type Line = {
   id: string;
@@ -26,7 +26,7 @@ const RAW_LINES: Line[] = [
   {id: 'hook1', speaker: 'vo', text: 'Primer mate.', start: 0.5, end: 1.5, display: 'title'},
   {id: 'hook2', speaker: 'vo', text: 'Primer error.', start: 2.45, end: 3.5, display: 'title'},
   {id: 'm1', speaker: 'martin', text: '¡Lo estrené ayer y ya se partió!', start: 5.0, end: 6.8, display: 'bubble'},
-  {id: 's1', speaker: 'sofi', text: '¿Y lo curaste antes de usarlo?', start: 7.15, end: 8.8, display: 'bubble'},
+  {id: 's1', speaker: 'mariana', text: '¿Y lo curaste antes de usarlo?', start: 7.15, end: 8.8, display: 'bubble'},
   {id: 'm2', speaker: 'martin', text: '¿Curarlo? ¿Es un mate o un paciente?', start: 9.2, end: 11.4, display: 'bubble'},
   {id: 'w1', speaker: 'vo', text: 'El algarrobo es natural: tiene poros y fibras.', start: 13.4, end: 16.0, display: 'caption'},
   {id: 'w2', speaker: 'vo', text: 'Agua hirviendo de golpe… y se raja.', start: 16.4, end: 18.6, display: 'caption'},

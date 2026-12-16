@@ -16,7 +16,7 @@ export type Face = {
 export type Arm = {sh: number; el: number; wrist?: number; open?: boolean};
 
 export type CharacterProps = {
-  who: 'martin' | 'sofi';
+  who: 'martin' | 'mariana';
   frame: number;
   width?: number;
   face: Face;
@@ -34,7 +34,7 @@ export type CharacterProps = {
 
 const SKIN = {
   martin: {base: '#E3B591', shade: '#C9916D', deep: '#A9714F', blush: '#E79A86'},
-  sofi: {base: '#C98F6A', shade: '#AE7352', deep: '#8F583B', blush: '#D97F6E'},
+  mariana: {base: '#C98F6A', shade: '#AE7352', deep: '#8F583B', blush: '#D97F6E'},
 };
 
 const UA = 225; // largo brazo
@@ -44,14 +44,14 @@ const FA = 200; // largo antebrazo
 const ArmShape: React.FC<{
   arm: Arm;
   side: 'L' | 'R';
-  who: 'martin' | 'sofi';
+  who: 'martin' | 'mariana';
   item?: React.ReactNode;
   itemSize: number;
   sleeve: string;
   sleeveShade: string;
   skin: (typeof SKIN)['martin'];
 }> = ({arm, side, who, item, sleeve, sleeveShade, skin}) => {
-  const rolled = who === 'sofi';
+  const rolled = who === 'mariana';
   const wrist = arm.wrist ?? 0;
   const mirror = side === 'R' ? -1 : 1;
   return (
@@ -142,13 +142,13 @@ const ArmShape: React.FC<{
 };
 
 /** Boca paramétrica */
-const Mouth: React.FC<{face: Face; who: 'martin' | 'sofi'; id: string}> = ({face, who, id}) => {
+const Mouth: React.FC<{face: Face; who: 'martin' | 'mariana'; id: string}> = ({face, who, id}) => {
   const open = Math.max(face.mouth, (face.laugh ?? 0) * 0.9, (face.round ?? 0) * 0.7);
   const smile = face.smile + (face.laugh ?? 0) * 0.6;
   const round = face.round ?? 0;
-  const w = (who === 'sofi' ? 46 : 50) * (1 + smile * 0.18 + (face.laugh ?? 0) * 0.25) * (1 - round * 0.45);
+  const w = (who === 'mariana' ? 46 : 50) * (1 + smile * 0.18 + (face.laugh ?? 0) * 0.25) * (1 - round * 0.45);
   const cy = -smile * 7;
-  const lipCol = who === 'sofi' ? '#a5524e' : '#a3604f';
+  const lipCol = who === 'mariana' ? '#a5524e' : '#a3604f';
   if (open < 0.06) {
     return (
       <g>
@@ -183,7 +183,7 @@ const Mouth: React.FC<{face: Face; who: 'martin' | 'sofi'; id: string}> = ({face
   );
 };
 
-const Eye: React.FC<{x: number; blink: number; squint: number; look: [number, number]; who: 'martin' | 'sofi'; side: number; id: string; skin: string}> = ({
+const Eye: React.FC<{x: number; blink: number; squint: number; look: [number, number]; who: 'martin' | 'mariana'; side: number; id: string; skin: string}> = ({
   x,
   blink,
   squint,
@@ -193,8 +193,8 @@ const Eye: React.FC<{x: number; blink: number; squint: number; look: [number, nu
   id,
   skin,
 }) => {
-  const rx = who === 'sofi' ? 19 : 18;
-  const ry = who === 'sofi' ? 17 : 15;
+  const rx = who === 'mariana' ? 19 : 18;
+  const ry = who === 'mariana' ? 17 : 15;
   const close = Math.min(1, Math.max(blink, squint * 0.75));
   if (squint > 0.7) {
     // ojos de risa ^ ^
@@ -212,7 +212,7 @@ const Eye: React.FC<{x: number; blink: number; squint: number; look: [number, nu
       </defs>
       <ellipse cx={x} cy={0} rx={rx} ry={ry} fill="#fbfaf7" />
       <g clipPath={`url(#e${id}${side})`}>
-        <circle cx={x + look[0] * 6} cy={2 + look[1] * 4} r={11.5} fill={who === 'sofi' ? '#4a2c1c' : '#3d2b1e'} />
+        <circle cx={x + look[0] * 6} cy={2 + look[1] * 4} r={11.5} fill={who === 'mariana' ? '#4a2c1c' : '#3d2b1e'} />
         <circle cx={x + look[0] * 6} cy={2 + look[1] * 4} r={6} fill="#120b08" />
         <circle cx={x + look[0] * 6 - 4} cy={-3 + look[1] * 4} r={3.6} fill="#fff" />
         <circle cx={x + look[0] * 6 + 4} cy={6 + look[1] * 4} r={1.6} fill="#fff" opacity={0.8} />
@@ -224,11 +224,11 @@ const Eye: React.FC<{x: number; blink: number; squint: number; look: [number, nu
       <path
         d={`M${x - rx - 1},${lidY * 0.5 + (close > 0.5 ? 0 : -2)} Q${x},${lidY - 4} ${x + rx + 1},${lidY * 0.5 + (close > 0.5 ? 0 : -2)}`}
         stroke="#2a1a14"
-        strokeWidth={who === 'sofi' ? 4.5 : 3.5}
+        strokeWidth={who === 'mariana' ? 4.5 : 3.5}
         fill="none"
         strokeLinecap="round"
       />
-      {who === 'sofi' && close < 0.6 && (
+      {who === 'mariana' && close < 0.6 && (
         <path d={`M${x + side * (rx - 2)},${lidY * 0.5 - 4} l${side * 8},-7`} stroke="#2a1a14" strokeWidth={3.5} strokeLinecap="round" />
       )}
     </g>
@@ -256,7 +256,7 @@ export const Character: React.FC<CharacterProps> = ({
   const sk = SKIN[who];
   const br = Math.sin((frame / 30) * Math.PI * 2 * 0.28) * breath; // ~3.5 s por ciclo
   const bob = br * 4 + Math.abs(Math.sin(frame * 0.55)) * -10 * bounce;
-  const blink = blinkAt(frame, who === 'sofi' ? 3 : 7);
+  const blink = blinkAt(frame, who === 'mariana' ? 3 : 7);
   const look = face.look ?? [0, 0];
   const squint = face.squint ?? 0;
   const tx = headTurn * 14;
@@ -298,8 +298,8 @@ export const Character: React.FC<CharacterProps> = ({
       </defs>
 
       <g transform={`translate(0,${bob}) rotate(${bodyLean} 300 1100)`}>
-        {/* Pelo de atrás (Sofi) */}
-        {who === 'sofi' && (
+        {/* Pelo de atrás (Mariana) */}
+        {who === 'mariana' && (
           <g transform={`rotate(${headTilt} 300 390) translate(${tx * 0.4},0)`}>
             <circle cx="300" cy="78" r="50" fill={u('hair')} />
             <path d="M284,40 Q300,30 318,44" stroke="#6b4433" strokeWidth={4} fill="none" opacity={0.7} />
@@ -364,7 +364,7 @@ export const Character: React.FC<CharacterProps> = ({
           <ellipse cx={194 + tx * 0.3} cy="260" rx="8" ry="15" fill={sk.shade} />
           <ellipse cx={408 + tx * 0.3} cy="258" rx="17" ry="27" fill={sk.base} />
           <ellipse cx={406 + tx * 0.3} cy="260" rx="8" ry="15" fill={sk.shade} />
-          {who === 'sofi' && (
+          {who === 'mariana' && (
             <>
               <circle cx={190 + tx * 0.3} cy="300" r="12" fill="none" stroke="#C9D1DC" strokeWidth={4} />
               <circle cx={410 + tx * 0.3} cy="300" r="12" fill="none" stroke="#C9D1DC" strokeWidth={4} />

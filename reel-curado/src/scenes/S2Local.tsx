@@ -34,10 +34,10 @@ export const S2Local: React.FC = () => {
   const angryShake = t > 4.7 && t < 6.6 ? Math.sin(g * 1.4) * 6 : 0;
   const shrug = keys(t, [[9.0, 0], [9.4, 1], [11.2, 1], [11.7, 0.3]]);
 
-  // Sofi
+  // Mariana
   const laugh = keys(t, [[11.3, 0], [11.55, 1], [12.9, 1], [13.3, 0.6]]);
   const sFace = {
-    mouth: mouthFor('sofi', g),
+    mouth: mouthFor('mariana', g),
     smile: keys(t, [[4, 0.1], [6.0, -0.1], [7.0, 0.2], [8.8, 0.35], [10.6, 0.5]]),
     brow: keys(t, [[4, 0.1], [5.5, 0.4], [7.0, 0.6], [8.8, 0.5], [11.3, 0.3]]),
     browTilt: keys(t, [[4, 0], [5.5, -0.6], [7, -0.2], [9, 0]]),
@@ -45,7 +45,7 @@ export const S2Local: React.FC = () => {
     squint: laugh,
     laugh,
   };
-  const sofiGesture = keys(t, [[6.8, 0], [7.2, 1], [8.6, 1], [9.0, 0]]);
+  const marianaGesture = keys(t, [[6.8, 0], [7.2, 1], [8.6, 1], [9.0, 0]]);
   const hand2mouth = keys(t, [[11.4, 0], [11.7, 1], [12.9, 1], [13.3, 0]]);
 
   return (
@@ -54,18 +54,18 @@ export const S2Local: React.FC = () => {
         <Layer depth={0.35} camX={camX} camY={camY}>
           <ShopWall frame={f} />
         </Layer>
-        {/* Sofi detrás del mostrador */}
+        {/* Mariana detrás del mostrador */}
         <Layer depth={0.85} camX={camX} camY={camY}>
           <div style={{position: 'absolute', left: 515, top: 640}}>
             <Character
-              who="sofi"
+              who="mariana"
               frame={g}
               width={600}
               face={sFace}
-              headTilt={-6 * laugh + sofiGesture * 3}
+              headTilt={-6 * laugh + marianaGesture * 3}
               headTurn={-0.35}
               bounce={laugh}
-              armL={{sh: 8 + 24 * sofiGesture - 18 * hand2mouth, el: -8 + 66 * sofiGesture - 130 * hand2mouth, open: sofiGesture > 0.3, wrist: -10 * sofiGesture}}
+              armL={{sh: 8 + 24 * marianaGesture - 18 * hand2mouth, el: -8 + 66 * marianaGesture - 130 * hand2mouth, open: marianaGesture > 0.3, wrist: -10 * marianaGesture}}
               armR={{sh: 8, el: -6}}
             />
           </div>
