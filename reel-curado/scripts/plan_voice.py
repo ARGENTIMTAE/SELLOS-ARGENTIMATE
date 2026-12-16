@@ -43,6 +43,28 @@ tmp = tempfile.mkdtemp()
 subprocess.run(['ffmpeg', '-v', 'quiet', '-y', '-i', SRC, '-ac', '1', '-ar', str(SR), f'{tmp}/full.wav'], check=True)
 full, _ = sf.read(f'{tmp}/full.wav', dtype='float32')
 
+def load(path):
+    subprocess.run(['ffmpeg', '-v', 'quiet', '-y', '-i', path, '-ac', '1', '-ar', str(SR), f'{tmp}/x.wav'], check=True)
+    x, _ = sf.read(f'{tmp}/x.wav', dtype='float32')
+    return x
+
+def trim(x, thr_db=-45):
+    """(inicio, fin) en segundos de la parte con sonido."""
+    thr = 10 ** (thr_db / 20); idx = np.where(np.abs(x) > thr)[0]
+    return idx[0] / SR, idx[-1] / SR
+
+def rms_db(x):
+    x = x[np.abs(x) > 10 ** (-40 / 20)]
+    return 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9)
+
+# Mariana: voz propia (otra voz de ElevenLabs), igualada en volumen con la locución principal
+REF_DB = rms_db(full)
+MAR = load('assets/voz/mariana_frase.mp3'); MAR *= 10 ** ((REF_DB - rms_db(MAR)) / 20)
+LAUGH = load('assets/voz/mariana_risa.mp3'); LAUGH *= 10 ** ((REF_DB - 3 - rms_db(LAUGH)) / 20)
+la, lb = trim(LAUGH); LAUGH = LAUGH[int(max(0, la - 0.02) * SR): int((lb + 0.05) * SR)]
+LAUGH_DUR = len(LAUGH) / SR
+EXT = {'s1': (MAR, [trim(MAR)])}
+
 def stretch(x, T):
     sf.write(f'{tmp}/a.wav', x, SR)
     subprocess.run(['ffmpeg', '-v', 'quiet', '-y', '-i', f'{tmp}/a.wav', '-af', f'atempo={T}', f'{tmp}/b.wav'], check=True)
@@ -53,6 +75,8 @@ def build(T):
     """Devuelve por frase: audio, duración, y tiempos de palabras relativos."""
     out = {}
     for lid, segs in SEG.items():
+        src = full
+        if lid in EXT: src, segs = EXT[lid]
         toks = TEXT[lid].split()
         groups, i = [], 0
         for n in SPLIT.get(lid, []) + [len(toks)]:
@@ -60,7 +84,7 @@ def build(T):
         if len(groups) != len(segs): groups = groups[:len(segs) - 1] + [toks[sum(len(g) for g in groups[:len(segs) - 1]):]]
         pieces, words, t = [], [], 0.0
         for k, ((a, b), g) in enumerate(zip(segs, groups)):
-            x = full[int(max(0, a - PRE) * SR): int(min(len(full) / SR, b + POST) * SR)]
+            x = src[int(max(0, a - PRE) * SR): int(min(len(src) / SR, b + POST) * SR)]
             y = stretch(x, T) if abs(T - 1) > 1e-3 else x
             fade = int(0.01 * SR); y = y.copy(); y[:fade] *= np.linspace(0, 1, fade); y[-fade:] *= np.linspace(1, 0, fade)
             d = len(y) / SR
@@ -84,8 +108,9 @@ def plan(T, V):
     # hook (fijo, sincronizado con el impacto)
     sc['hook'] = (0.0, 4.0); put('hook1', 0.5); put('hook2', 2.45)
     # local (fijo: los gestos están puestos a mano)
-    e = put('m1', 4.85); e = put('s1', max(7.15, e + 0.3)); e = put('m2', max(9.0, e + 0.3))
-    sc['shop'] = (4.0, max(12.4, e + 0.95))
+    e = put('m1', 4.85); e = put('s1', max(7.15, e + 0.3)); e = put('m2', max(9.0, e + 0.2))
+    L['laugh'] = e + 0.05  # Mariana se ríe del chiste
+    sc['shop'] = (4.0, max(12.4, e + 0.85, L['laugh'] + LAUGH_DUR + 0.3))
     s = sc['shop'][1]; e = put('w1', s + 0.4); e = put('w2', e + 0.3); sc['why'] = (s, e + 0.35)
     s = sc['why'][1]; blocks = []
     e = put('p0', s + 0.12); b0 = (s, max(s + 2.0, e + 0.25)); blocks.append(b0)
@@ -119,6 +144,8 @@ total_f = sf_['end'][1]
 # voz en la línea de tiempo
 track = np.zeros(int(total_f / 30 * SR) + SR, dtype='float32')
 lines, words = {}, {}
+laugh_t = L.pop('laugh')
+track[int(laugh_t * SR): int(laugh_t * SR) + len(LAUGH)] += LAUGH
 for lid, st in L.items():
     a = V[lid]['audio']; i0 = int((st - PRE / T) * SR)
     track[i0:i0 + len(a)] += a
@@ -133,6 +160,7 @@ with open('src/voice-plan.ts', 'w') as fo:
     fo.write(f'export const PLAN_TOTAL = {total_f};\n')
     fo.write(f'export const PLAN_BLOCKS = {json.dumps([{"from": a, "to": b} for a, b in bl])};\n')
     fo.write(f'export const PLAN_LINES: Record<string, [number, number]> = {json.dumps(lines)};\n')
+    fo.write(f'export const PLAN_LAUGH: [number, number] = {json.dumps([round(laugh_t, 3), round(laugh_t + LAUGH_DUR, 3)])};\n')
     fo.write(f'export const VOICE_TIMING: Record<string, [number, number][]> = {json.dumps(words)};\n')
 print('T', T, 'frames', total_f, sf_, bl)
 for k, v in lines.items(): print(k, v)

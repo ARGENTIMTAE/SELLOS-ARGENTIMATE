@@ -3,6 +3,7 @@ import {AbsoluteFill} from 'remotion';
 import {easeInOut, ip, keys, spr} from '../lib/anim';
 import {useScene} from '../lib/scene';
 import {mouthFor, sec} from '../timeline';
+import {PLAN_LAUGH} from '../voice-plan';
 import {MateInHand} from '../components/Mate';
 import {Character} from '../components/Character';
 import {Globo} from '../components/Globo';
@@ -18,7 +19,7 @@ export const S2Local: React.FC = () => {
   const zoom = 1.75 - 0.67 * open + ip(t, [11.4, 12.8], [0, 0.05], easeInOut);
   const focusX = 266 + 274 * open;
   const focusY = 1149 - 149 * open;
-  const speakerPan = keys(t, [[4, 40], [6.7, 40], [7.1, -50], [8.8, -50], [9.2, 40], [11.3, 40], [11.6, -60], [13, -60]]);
+  const speakerPan = keys(t, [[4, 40], [6.7, 40], [7.1, -50], [8.8, -50], [9.2, 40], [PLAN_LAUGH[0] - 0.25, 40], [PLAN_LAUGH[0] + 0.1, -60], [14, -60]]);
   const camX = (540 - focusX) * (1 - open) * 0 + speakerPan * open;
   const camY = 0;
   const enterM = spr(f, 0, {damping: 16, stiffness: 90});
@@ -35,9 +36,12 @@ export const S2Local: React.FC = () => {
   const shrug = keys(t, [[9.0, 0], [9.4, 1], [11.2, 1], [11.7, 0.3]]);
 
   // Mariana
-  const laugh = keys(t, [[11.3, 0], [11.55, 1], [12.9, 1], [13.3, 0.6]]);
+  // la risa real de Mariana (audio) manda: PLAN_LAUGH = [inicio, fin]
+  const [L0, L1] = PLAN_LAUGH;
+  const laugh = keys(t, [[L0 - 0.15, 0], [L0 + 0.08, 1], [L1 + 0.35, 1], [L1 + 0.75, 0.6]]);
+  const laughing = t > L0 && t < L1;
   const sFace = {
-    mouth: mouthFor('mariana', g),
+    mouth: laughing ? 0.35 + 0.45 * Math.abs(Math.sin((t - L0) * 22)) : mouthFor('mariana', g),
     smile: keys(t, [[4, 0.1], [6.0, -0.1], [7.0, 0.2], [8.8, 0.35], [10.6, 0.5]]),
     brow: keys(t, [[4, 0.1], [5.5, 0.4], [7.0, 0.6], [8.8, 0.5], [11.3, 0.3]]),
     browTilt: keys(t, [[4, 0], [5.5, -0.6], [7, -0.2], [9, 0]]),
@@ -46,7 +50,7 @@ export const S2Local: React.FC = () => {
     laugh,
   };
   const marianaGesture = keys(t, [[6.8, 0], [7.2, 1], [8.6, 1], [9.0, 0]]);
-  const hand2mouth = keys(t, [[11.4, 0], [11.7, 1], [12.9, 1], [13.3, 0]]);
+  const hand2mouth = keys(t, [[L0, 0], [L0 + 0.3, 1], [L1 + 0.35, 1], [L1 + 0.75, 0]]);
 
   return (
     <AbsoluteFill style={{background: '#0B1B33'}}>
