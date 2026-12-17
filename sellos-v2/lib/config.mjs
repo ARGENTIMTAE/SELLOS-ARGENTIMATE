@@ -15,6 +15,10 @@ export const PROGRAMA = {
   // Las transferencias quedan "pendientes" hasta que las confirmen en el panel.
   // Si pasan estos días y Empretienda no mandó el mail de orden cancelada, se confirman solas.
   diasAutoConfirmar: 5,
+  // Pedir también el total pagado al registrar la orden (más seguro, pero un dato más). Ahora: solo mail + orden.
+  pedirTotal: false,
+  // Solo se pueden registrar órdenes de los últimos X días.
+  diasParaRegistrar: 30,
   // Toda compra suma 1 sello (sin monto mínimo).
   montoMinimo: 0,
 };

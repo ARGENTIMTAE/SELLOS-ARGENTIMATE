@@ -1,10 +1,10 @@
 // Lo usa el cliente:
-//   POST /api/cliente/sumar    -> suma el sello de su compra web (número de orden + total)
+//   POST /api/cliente/sumar    -> suma el sello de su compra web (número de orden + mail)
 //   GET  /api/cliente/tarjeta?t=TOKEN -> datos de su tarjeta
 //   GET  /api/cliente/wallet?t=TOKEN  -> lo manda a "Agregar a Google Wallet"
 import { json, error, cuerpo } from "../../lib/http.mjs";
 import { leerOrden, guardarOrden, buscarOCrearCliente, clientePorToken, clientePorId, nuevoSello } from "../../lib/db.mjs";
-import { coincideMonto, resumen, normalizarEmail, normalizarTelefono } from "../../lib/logic.mjs";
+import { coincideMonto, resumen, normalizarEmail } from "../../lib/logic.mjs";
 import { agregarSello, cuponDe, revisarWallet } from "../../lib/acciones.mjs";
 import { linkGuardar, credenciales } from "../../lib/wallet.mjs";
 import { PROGRAMA } from "../../lib/config.mjs";
@@ -32,24 +32,25 @@ export default async (req, context) => {
     const b = await cuerpo(req);
     const numero = String(b.orden || "").replace(/\D/g, "");
     if (!numero) return error("Escribí el número de orden (lo tenés en el mail de tu compra).");
-    if (!b.nombre || String(b.nombre).trim().length < 2) return error("Escribí tu nombre.");
-    if (b.email && !normalizarEmail(b.email)) return error("Revisá el mail.");
+    if (!normalizarEmail(b.email)) return error("Escribí tu mail (el que usaste para comprar).");
 
     const orden = await leerOrden(numero);
     if (!orden || orden.total == null)
       return error("Todavía no vemos esa orden. Si compraste recién, probá de nuevo en 15 minutos.", 404);
     if (orden.bloqueada) return error("Esta orden quedó bloqueada por intentos fallidos. Escribinos por WhatsApp.", 423);
     if (orden.cancelada) return error("Esa orden figura cancelada, así que no suma sello.");
+    if (Date.parse(orden.fecha || orden.creada) < Date.now() - PROGRAMA.diasParaRegistrar * 864e5)
+      return error(`Solo se pueden registrar compras de los últimos ${PROGRAMA.diasParaRegistrar} días. Escribinos por WhatsApp.`);
     if (orden.clienteId) {
       const dueno = await clientePorId(orden.clienteId);
       return error(
-        dueno && dueno.telefono === normalizarTelefono(b.telefono)
+        dueno && dueno.email && dueno.email === normalizarEmail(b.email)
           ? "Esta compra ya sumó su sello. Abrí tu tarjeta desde el mail que te mandamos."
           : "Esta orden ya fue registrada. Si es tuya, escribinos por WhatsApp.",
         409
       );
     }
-    if (!coincideMonto(orden.total, b.total)) {
+    if (PROGRAMA.pedirTotal && !coincideMonto(orden.total, b.total)) {
       orden.intentos = (orden.intentos || 0) + 1;
       if (orden.intentos >= 5) orden.bloqueada = true;
       await guardarOrden(orden);

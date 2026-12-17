@@ -64,9 +64,10 @@
     <form class="caja tab oculto" id="t-sumar">
       <div style="font-weight:700">Sumar sello a mano</div>
       <div class="ayuda">Para ventas por WhatsApp o en mano. Si es una orden de la web que el cliente no registró, poné el número de orden.</div>
-      <label for="sNombre">Nombre</label><input id="sNombre" name="nombre" required>
-      <label for="sTel">WhatsApp</label><input id="sTel" name="telefono" type="tel" placeholder="341 1234567" required>
-      <label for="sEmail">Mail (opcional, para mandarle la tarjeta)</label><input id="sEmail" name="email" type="email">
+      <label for="sNombre">Nombre</label><input id="sNombre" name="nombre">
+      <label for="sEmail">Mail</label><input id="sEmail" name="email" type="email">
+      <label for="sTel">WhatsApp</label><input id="sTel" name="telefono" type="tel" placeholder="341 1234567">
+      <div class="ayuda">Con el mail o el WhatsApp alcanza. Si el cliente ya compró por la web, usá su mail así se junta todo en la misma tarjeta.</div>
       <label for="sOrden">N° de orden web (opcional)</label><input id="sOrden" name="orden" inputmode="numeric">
       <label for="sNota">Nota (opcional)</label><input id="sNota" name="nota" placeholder="ej: venta WhatsApp, camionero negro">
       <button type="submit">Sumar sello</button>
@@ -127,7 +128,7 @@ async function api(accion, body) {
   return j;
 }
 function aviso(t, ok = true) { const m = $("msg"); m.textContent = t; m.className = "mensaje " + (ok ? "ok" : "error"); setTimeout(() => (m.className = "mensaje"), 5000); }
-const wa = (tel, texto) => "https://wa.me/549" + tel + "?text=" + encodeURIComponent(texto);
+const wa = (tel, texto) => tel ? "https://wa.me/549" + tel + "?text=" + encodeURIComponent(texto) : "https://wa.me/?text=" + encodeURIComponent(texto);
 
 async function cargar() {
   datos = await api("resumen");
@@ -137,8 +138,8 @@ async function cargar() {
   badge("bPend", datos.pendientes.length); badge("bSin", datos.sinReclamar.length); badge("bPrem", datos.premios.length);
 
   $("listaPend").innerHTML = datos.pendientes.length ? datos.pendientes.map((p) => `
-    <div class="item"><div class="n">${esc(p.nombre)} · Orden #${esc(p.orden)}</div>
-    <div class="s">${plata(p.total)} · ${esc(p.metodo || "")} · ${fecha(p.fecha)} · ${esc(p.telefono)}</div>
+    <div class="item"><div class="n">${esc(p.nombre || p.email || p.telefono)} · Orden #${esc(p.orden)}</div>
+    <div class="s">${plata(p.total)} · ${esc(p.metodo || "")} · ${fecha(p.fecha)} · ${esc(p.email || p.telefono || "")}</div>
     <div class="acciones"><button class="chico" data-conf="${p.clienteId}|${p.selloId}">Ya pagó: confirmar</button>
     <button class="chico sec" data-anul="${p.clienteId}|${p.selloId}">No pagó: anular</button></div></div>`).join("") : '<div class="vacio">No hay nada por confirmar.</div>';
 
@@ -149,8 +150,8 @@ async function cargar() {
     <div class="acciones"><button class="chico" data-asig="${esc(o.numero)}">Asignar</button></div></div>`).join("") : '<div class="vacio">Todas las órdenes recientes ya tienen dueño.</div>';
 
   $("listaPrem").innerHTML = datos.premios.length ? datos.premios.map((p) => `
-    <div class="item"><div class="n">${esc(p.titulo)} · ${esc(p.nombre)}</div>
-    <div class="s">${esc(p.telefono)}${p.cupon ? " · código " + esc(p.cupon) : ""}</div>
+    <div class="item"><div class="n">${esc(p.titulo)} · ${esc(p.nombre || p.email)}</div>
+    <div class="s">${esc(p.email || "")} ${esc(p.telefono || "")}${p.cupon ? " · código " + esc(p.cupon) : ""}</div>
     <div class="acciones"><button class="chico" data-canje="${p.clienteId}|${p.id}">Marcar usado</button>
     <a class="boton sec chico" style="width:auto;margin:0;padding:8px 14px;font-size:13px" target="_blank" href="${wa(p.telefono, "¡Hola " + (p.nombre || "") + "! Ganaste " + p.titulo + " en Argentimate" + (p.cupon ? ". Usá el código " + p.cupon + " en argentimate.com" : "") + " 🧉")}">Avisar por WhatsApp</a></div></div>`).join("") : '<div class="vacio">No hay premios sin usar.</div>';
 
@@ -160,10 +161,10 @@ async function cargar() {
 function badge(id, n) { $(id).textContent = n; $(id).classList.toggle("oculto", !n); }
 function pintarClientes() {
   const t = $("buscar").value.toLowerCase().replace(/\s/g, "");
-  const lista = datos.clientes.filter((c) => !t || (c.nombre || "").toLowerCase().replace(/\s/g, "").includes(t) || c.telefono.includes(t)).slice(0, 80);
+  const lista = datos.clientes.filter((c) => !t || (c.nombre || "").toLowerCase().replace(/\s/g, "").includes(t) || (c.telefono || "").includes(t) || (c.email || "").includes(t)).slice(0, 80);
   $("listaCli").innerHTML = lista.length ? lista.map((c) => `
-    <div class="item"><div class="n">${esc(c.nombre || "Sin nombre")} <span class="chip">${c.enTarjeta}/5</span> ${c.pendientes ? '<span class="chip pend">' + c.pendientes + " en camino</span>" : ""}</div>
-    <div class="s">${esc(c.telefono)} · ${esc(c.email || "sin mail")} · ${c.total} sellos en total</div>
+    <div class="item"><div class="n">${esc(c.nombre || c.email || "Sin nombre")} <span class="chip">${c.enTarjeta}/5</span> ${c.pendientes ? '<span class="chip pend">' + c.pendientes + " en camino</span>" : ""}</div>
+    <div class="s">${esc(c.email || "sin mail")} · ${esc(c.telefono || "sin WhatsApp")} · ${c.total} sellos en total</div>
     <div class="acciones"><a class="boton sec" style="width:auto;margin:0;padding:8px 14px;font-size:13px" target="_blank" href="${wa(c.telefono, "¡Hola " + (c.nombre || "") + "! Esta es tu tarjeta de sellos de Argentimate 🧉 " + c.link)}">Mandar tarjeta por WhatsApp</a>
     <button class="chico sec" data-mas="${esc(c.telefono)}|${esc(c.nombre)}|${esc(c.email)}">+ Sello</button></div></div>`).join("") : '<div class="vacio">Sin resultados.</div>';
 }
@@ -196,7 +197,7 @@ $("t-sumar").addEventListener("submit", async (e) => {
   try {
     const j = await api("sello", body);
     e.target.reset();
-    aviso("Sello sumado a " + (j.cliente.nombre || j.cliente.telefono) + " (" + j.cliente.enTarjeta + "/5).");
+    aviso("Sello sumado a " + (j.cliente.nombre || j.cliente.email || j.cliente.telefono) + " (" + j.cliente.enTarjeta + "/5).");
     if (!j.cliente.email && confirm("No tiene mail cargado. ¿Le mandás la tarjeta por WhatsApp?")) window.open(wa(j.cliente.telefono, "¡Hola " + (j.cliente.nombre || "") + "! Sumaste un sello en Argentimate 🧉 Mirá tu tarjeta: " + j.cliente.link), "_blank");
     await cargar();
   } catch (err) { aviso(err.message, false); }

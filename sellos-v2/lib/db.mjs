@@ -64,14 +64,25 @@ export async function guardarCliente(c) {
   return guardar(`clientes/${c.id}`, c);
 }
 
+export async function clientePorEmail(email) {
+  const e = normalizarEmail(email);
+  if (!e) return null;
+  const ref = await leer(`mail/${e}`);
+  return ref ? clientePorId(ref.id) : null;
+}
+
+// Busca al cliente por mail o por teléfono (lo que haya); si no existe, lo crea.
 export async function buscarOCrearCliente({ nombre, telefono, email }) {
   const tel = normalizarTelefono(telefono);
-  if (!tel) throw new Error("Revisá el número de WhatsApp (con código de área, sin 0 ni 15).");
-  let c = await clientePorTelefono(tel);
+  const mail = normalizarEmail(email);
+  if (telefono && !tel) throw new Error("Revisá el número de WhatsApp (con código de área, sin 0 ni 15).");
+  if (email && !mail) throw new Error("Revisá el mail.");
+  if (!tel && !mail) throw new Error("Falta el mail o el WhatsApp del cliente.");
+  let c = (mail && (await clientePorEmail(mail))) || (tel && (await clientePorTelefono(tel)));
   if (c) {
-    if (nombre && !c.nombre) c.nombre = nombre.trim();
-    const mail = normalizarEmail(email);
-    if (mail) c.email = mail;
+    if (nombre && !c.nombre) c.nombre = String(nombre).trim().slice(0, 60);
+    if (mail && c.email !== mail && !(await clientePorEmail(mail))) { c.email = mail; await guardar(`mail/${mail}`, { id: c.id }); }
+    if (tel && !c.telefono && !(await clientePorTelefono(tel))) { c.telefono = tel; await guardar(`tel/${tel}`, { id: c.id }); }
     return c;
   }
   c = {
@@ -79,12 +90,13 @@ export async function buscarOCrearCliente({ nombre, telefono, email }) {
     token: nuevoToken(),
     nombre: String(nombre || "").trim().slice(0, 60),
     telefono: tel,
-    email: normalizarEmail(email),
+    email: mail,
     creado: ahora(),
     sellos: [],
     canjes: {},
   };
-  await guardar(`tel/${tel}`, { id: c.id });
+  if (tel) await guardar(`tel/${tel}`, { id: c.id });
+  if (mail) await guardar(`mail/${mail}`, { id: c.id });
   await guardar(`token/${c.token}`, { id: c.id });
   await guardarCliente(c);
   return c;

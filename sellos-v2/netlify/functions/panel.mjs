@@ -32,7 +32,7 @@ export default async (req, context) => {
     for (const c of clientes)
       for (const s of c.sellos)
         if (s.estado === "pendiente")
-          pendientes.push({ clienteId: c.id, nombre: c.nombre, telefono: c.telefono, selloId: s.id, orden: s.orden, fecha: s.fecha, total: porOrden[s.orden]?.total, metodo: porOrden[s.orden]?.metodo });
+          pendientes.push({ clienteId: c.id, nombre: c.nombre, telefono: c.telefono, email: c.email, selloId: s.id, orden: s.orden, fecha: s.fecha, total: porOrden[s.orden]?.total, metodo: porOrden[s.orden]?.metodo });
     const hace60 = Date.now() - 60 * 864e5;
     const sinReclamar = ordenes
       .filter((o) => !o.clienteId && !o.cancelada && o.total != null && Date.parse(o.fecha || o.creada) > hace60)
@@ -44,7 +44,7 @@ export default async (req, context) => {
       wallet: !!(await credenciales()),
       pendientes,
       sinReclamar,
-      premios: filas.flatMap((f) => f.disponibles.map((p) => ({ ...p, clienteId: f.id, nombre: f.nombre, telefono: f.telefono }))),
+      premios: filas.flatMap((f) => f.disponibles.map((p) => ({ ...p, clienteId: f.id, nombre: f.nombre, telefono: f.telefono, email: f.email }))),
       clientes: filas,
       totales: { clientes: clientes.length, sellos: filas.reduce((a, f) => a + f.total, 0) },
     });

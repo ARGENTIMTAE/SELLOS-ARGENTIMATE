@@ -90,8 +90,8 @@ export function definicionObjeto(cred, cliente) {
     id: idObjeto(cred, cliente),
     classId: idClase(cred),
     state: "ACTIVE",
-    accountId: cliente.telefono.slice(-4).padStart(4, "*"),
-    accountName: cliente.nombre || "Cliente Argentimate",
+    accountId: cliente.telefono ? cliente.telefono.slice(-4).padStart(4, "*") : String(cliente.email || "").split("@")[0].slice(0, 20),
+    accountName: cliente.nombre || String(cliente.email || "").split("@")[0] || "Cliente Argentimate",
     loyaltyPoints: { label: "Sellos", balance: { string: textoProgreso(r) } },
     secondaryLoyaltyPoints: {
       label: "Próximo premio",

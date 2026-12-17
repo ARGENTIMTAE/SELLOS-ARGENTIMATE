@@ -18,27 +18,13 @@
   <img class="tarjeta-img" src="/img/tarjeta-3.png" alt="Ejemplo de tarjeta de sellos" style="margin-bottom:22px">
 
   <form id="form" class="caja" autocomplete="on">
-    <div class="fila">
-      <div>
-        <label for="orden">N° de orden</label>
-        <input id="orden" name="orden" inputmode="numeric" placeholder="#206" required>
-      </div>
-      <div>
-        <label for="total">Total pagado</label>
-        <input id="total" name="total" inputmode="decimal" placeholder="$ 45.500" required>
-      </div>
-    </div>
-    <div class="ayuda">Los dos están en el mail de tu compra. El total es con envío incluido.</div>
+    <label for="orden">N° de orden</label>
+    <input id="orden" name="orden" inputmode="numeric" placeholder="#206" required>
+    <div class="ayuda">Está en el mail de tu compra.</div>
 
-    <label for="nombre">Nombre</label>
-    <input id="nombre" name="nombre" autocomplete="name" placeholder="Tu nombre" required>
-
-    <label for="telefono">WhatsApp</label>
-    <input id="telefono" name="telefono" type="tel" autocomplete="tel" placeholder="341 1234567" required>
-    <div class="ayuda">Con código de área, sin 0 ni 15. Con este número juntás todos tus sellos.</div>
-
-    <label for="email">Mail</label>
-    <input id="email" name="email" type="email" autocomplete="email" placeholder="para mandarte tu tarjeta" required>
+    <label for="email">Tu mail</label>
+    <input id="email" name="email" type="email" autocomplete="email" placeholder="el que usaste para comprar" required>
+    <div class="ayuda">Con este mail juntás todos tus sellos y te mandamos tu tarjeta.</div>
 
     <button id="btn" type="submit">Sumar mi sello</button>
     <div id="msg" class="mensaje"></div>
@@ -52,7 +38,7 @@ const q = new URLSearchParams(location.search);
 if (q.get("orden")) document.getElementById("orden").value = q.get("orden");
 try {
   const g = JSON.parse(localStorage.getItem("am-datos") || "{}");
-  for (const k of ["nombre", "telefono", "email"]) if (g[k]) document.getElementById(k).value = g[k];
+  if (g.email) document.getElementById("email").value = g.email;
 } catch (e) {}
 
 document.getElementById("form").addEventListener("submit", async (e) => {
@@ -64,7 +50,7 @@ document.getElementById("form").addEventListener("submit", async (e) => {
     const r = await fetch("/api/cliente/sumar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(datos) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.ok) throw new Error(j.error || "No pudimos sumar el sello. Probá de nuevo.");
-    try { localStorage.setItem("am-datos", JSON.stringify({ nombre: datos.nombre, telefono: datos.telefono, email: datos.email })); localStorage.setItem("am-token", j.token); } catch (e) {}
+    try { localStorage.setItem("am-datos", JSON.stringify({ email: datos.email })); localStorage.setItem("am-token", j.token); } catch (e) {}
     location.href = "/tarjeta?t=" + encodeURIComponent(j.token) + "&nuevo=" + (j.pendiente ? "pendiente" : "1");
   } catch (err) {
     msg.textContent = err.message; msg.className = "mensaje error";
