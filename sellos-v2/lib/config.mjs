@@ -12,9 +12,9 @@ export const PROGRAMA = {
   ],
   // Premio único por guardar la tarjeta en Google Wallet (cupón de un solo uso por cliente).
   premioWallet: { titulo: "5% OFF", detalle: "5% de descuento por guardar tu tarjeta en Google Wallet", cuponEnv: "CUPON_WALLET" },
-  // Las transferencias quedan "pendientes" hasta que las confirmen en el panel.
-  // Si pasan estos días y Empretienda no mandó el mail de orden cancelada, se confirman solas.
-  diasAutoConfirmar: 5,
+  // Las transferencias quedan "pendientes" hasta que las confirmen en el panel ("Ya pagó").
+  // En null no se confirman nunca solas. Con un número (ej. 5), se confirman solas a los X días si no se cancelaron.
+  diasAutoConfirmar: null,
   // Pedir también el total pagado al registrar la orden (más seguro, pero un dato más). Ahora: solo mail + orden.
   pedirTotal: false,
   // Para órdenes sin pago de Mercado Pago (transferencia, GOcuotas) sí se pide el total.

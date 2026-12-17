@@ -72,14 +72,18 @@ test("transferencia cancelada por Empretienda: se anula", async () => {
   assert.equal(c.status, 400); assert.match(c.j.error, /cancelada/);
 });
 
-test("auto-confirmación a los 5 días", async () => {
+test("transferencia vieja NO se confirma sola", async () => {
   const vieja = new Date(Date.now() - 6 * 864e5).toISOString();
   await req(script, "ordenes", { method: "POST", headers: S, body: { ordenes: [orden("208", "Transferencia", "Pendiente", "10000.00", vieja)] } });
   await req(cliente, "sumar", { method: "POST", body: { orden: "208", email: "ana@gmail.com", total: "10000" } });
   await auto();
-  const r = await req(panel, "resumen", { headers: P });
+  let r = await req(panel, "resumen", { headers: P });
+  assert.equal(r.j.pendientes.length, 1, "sigue pendiente");
+  const p = r.j.pendientes[0];
+  await req(panel, "confirmar", { method: "POST", headers: P, body: { clienteId: p.clienteId, selloId: p.selloId } });
+  r = await req(panel, "resumen", { headers: P });
   assert.equal(r.j.pendientes.length, 0);
-  assert.equal(r.j.clientes[0].enTarjeta, 3);
+  assert.equal(r.j.clientes.find((c) => c.email === "ana@gmail.com").enTarjeta, 3);
 });
 
 test("venta por WhatsApp + premio al sello 4 con cupón", async () => {

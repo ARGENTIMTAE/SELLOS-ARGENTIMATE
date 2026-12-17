@@ -4,6 +4,7 @@ import { confirmarSello } from "../../lib/acciones.mjs";
 import { PROGRAMA } from "../../lib/config.mjs";
 
 export default async () => {
+  if (!PROGRAMA.diasAutoConfirmar) return console.log("Confirmación automática apagada: se confirman desde el panel.");
   const limite = Date.now() - PROGRAMA.diasAutoConfirmar * 864e5;
   const ordenes = await leerTodos("ordenes/");
   let n = 0;
