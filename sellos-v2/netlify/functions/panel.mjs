@@ -71,8 +71,16 @@ export default async (req, context) => {
   if (accion === "anular") {
     const c = await clientePorId(b.clienteId);
     if (!c) return error("No existe el cliente", 404);
-    await anularSello(c, b.selloId, b.motivo || "anulado desde el panel");
-    return json({ ok: true });
+    // Sin selloId: el último sello vigente. Si venía de una orden web, la orden queda libre para su dueño real.
+    const s = b.selloId ? c.sellos.find((x) => x.id === b.selloId) : [...c.sellos].reverse().find((x) => x.estado !== "anulado");
+    if (!s) return error("No tiene sellos para anular.");
+    await anularSello(c, s.id, b.motivo || "anulado desde el panel");
+    let liberada = null;
+    if (s.orden) {
+      const o = await leerOrden(s.orden);
+      if (o && o.clienteId === c.id) { delete o.clienteId; delete o.selloId; o.intentos = 0; delete o.bloqueada; await guardarOrden(o); liberada = s.orden; }
+    }
+    return json({ ok: true, liberada });
   }
 
   // Venta por WhatsApp / en mano, o asignar una orden web que el cliente no reclamó.

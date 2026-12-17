@@ -166,7 +166,8 @@ function pintarClientes() {
     <div class="item"><div class="n">${esc(c.nombre || c.email || "Sin nombre")} <span class="chip">${c.enTarjeta}/5</span> ${c.pendientes ? '<span class="chip pend">' + c.pendientes + " en camino</span>" : ""}</div>
     <div class="s">${esc(c.email || "sin mail")} · ${esc(c.telefono || "sin WhatsApp")} · ${c.total} sellos en total</div>
     <div class="acciones"><a class="boton sec" style="width:auto;margin:0;padding:8px 14px;font-size:13px" target="_blank" href="${wa(c.telefono, "¡Hola " + (c.nombre || "") + "! Esta es tu tarjeta de sellos de Argentimate 🧉 " + c.link)}">Mandar tarjeta por WhatsApp</a>
-    <button class="chico sec" data-mas="${esc(c.telefono)}|${esc(c.nombre)}|${esc(c.email)}">+ Sello</button></div></div>`).join("") : '<div class="vacio">Sin resultados.</div>';
+    <button class="chico sec" data-mas="${esc(c.telefono)}|${esc(c.nombre)}|${esc(c.email)}">+ Sello</button>
+    ${c.total || c.pendientes ? `<button class="chico sec" data-quitar="${c.id}">Anular último sello</button>` : ""}</div></div>`).join("") : '<div class="vacio">Sin resultados.</div>';
 }
 
 document.addEventListener("click", async (e) => {
@@ -180,6 +181,7 @@ document.addEventListener("click", async (e) => {
     if (b.dataset.conf) { const [clienteId, selloId] = b.dataset.conf.split("|"); b.disabled = true; await api("confirmar", { clienteId, selloId }); aviso("Sello confirmado. Ya le llegó el aviso."); await cargar(); }
     if (b.dataset.anul) { if (!confirm("¿Anular este sello?")) return; const [clienteId, selloId] = b.dataset.anul.split("|"); await api("anular", { clienteId, selloId }); aviso("Sello anulado."); await cargar(); }
     if (b.dataset.canje) { const [clienteId, premioId] = b.dataset.canje.split("|"); await api("canjear", { clienteId, premioId }); aviso("Premio marcado como usado."); await cargar(); }
+    if (b.dataset.quitar) { if (!confirm("¿Anular el último sello de este cliente? Si era de una orden web, la orden queda libre para que la registre su dueño.")) return; const j = await api("anular", { clienteId: b.dataset.quitar }); aviso("Sello anulado" + (j.liberada ? ". La orden #" + j.liberada + " quedó libre." : ".")); await cargar(); }
     if (b.dataset.asig) { abrirSumar({ orden: b.dataset.asig }); }
     if (b.dataset.mas) { const [telefono, nombre, email] = b.dataset.mas.split("|"); abrirSumar({ telefono, nombre, email }); }
   } catch (err) { aviso(err.message, false); b.disabled = false; }

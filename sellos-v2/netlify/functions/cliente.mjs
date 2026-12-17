@@ -8,6 +8,7 @@ import { coincideMonto, resumen, normalizarEmail } from "../../lib/logic.mjs";
 import { agregarSello, cuponDe, revisarWallet } from "../../lib/acciones.mjs";
 import { linkGuardar, credenciales } from "../../lib/wallet.mjs";
 import { PROGRAMA } from "../../lib/config.mjs";
+import { sugerencia, dominioRecibeMails } from "../../lib/mail.mjs";
 
 function vistaTarjeta(c, walletActivo) {
   const r = resumen(c);
@@ -33,6 +34,9 @@ export default async (req, context) => {
     const numero = String(b.orden || "").replace(/\D/g, "");
     if (!numero) return error("Escribí el número de orden (lo tenés en el mail de tu compra).");
     if (!normalizarEmail(b.email)) return error("Escribí tu mail (el que usaste para comprar).");
+    const sug = sugerencia(normalizarEmail(b.email));
+    if (sug) return error(`¿Quisiste decir ${sug}? Revisá el mail.`);
+    if (!(await dominioRecibeMails(normalizarEmail(b.email)))) return error("Ese mail no parece existir. Revisalo.");
 
     const orden = await leerOrden(numero);
     if (!orden || orden.total == null)
