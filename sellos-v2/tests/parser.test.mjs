@@ -37,3 +37,12 @@ test("orden 'ha sido cancelada' (mail con detalle)", () => {
   assert.equal(o.evento, "cancelada");
   assert.equal(o.numero, "199");
 });
+
+test("lee el pago de Mercado Pago con los datos del cliente", () => {
+  const h = readFileSync(new URL("./fixtures/pago-mp.html", import.meta.url), "utf8");
+  const p = ctx.parsearPagoMP_(h, d);
+  assert.equal(p.operacion, "123456789012");
+  assert.equal(p.total, "56.674,53");
+  assert.equal(p.nombre, "Cliente Prueba");
+  assert.equal(p.email, "cliente.prueba@gmail.com");
+});

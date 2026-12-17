@@ -25,9 +25,52 @@ function instalar() {
   Logger.log("Listo: el script corre solo cada 10 minutos.");
 }
 
+const BUSQUEDA_MP =
+  'from:info@mercadopago.com.ar subject:"Pago aprobado" newer_than:14d -label:' + ETIQUETA;
+
 function procesar() {
   leerOrdenes_();
+  leerPagosMP_();
   enviarMails_();
+}
+
+// Mercado Pago manda "Pago aprobado" con el nombre y el mail del comprador: con eso el sello se suma solo.
+function leerPagosMP_() {
+  const etiqueta = GmailApp.getUserLabelByName(ETIQUETA) || GmailApp.createLabel(ETIQUETA);
+  const hilos = GmailApp.search(BUSQUEDA_MP, 0, 50);
+  if (!hilos.length) return;
+  const pagos = [];
+  hilos.forEach(function (h) {
+    h.getMessages().forEach(function (m) {
+      const p = parsearPagoMP_(m.getBody(), m.getDate());
+      if (p) pagos.push(p);
+    });
+  });
+  if (pagos.length) {
+    const r = llamar_("post", "/api/script/pagos", { pagos: pagos });
+    Logger.log("Pagos de Mercado Pago enviados: " + r.procesados);
+  }
+  hilos.forEach(function (h) { h.addLabel(etiqueta); });
+}
+
+function textoPlano_(html) {
+  return String(html)
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&#(\d+);/g, function (_, n) { return String.fromCharCode(Number(n)); })
+    .replace(/&dollar;/g, "$").replace(/&amp;/g, "&")
+    .replace(/&aacute;/g, "á").replace(/&eacute;/g, "é").replace(/&iacute;/g, "í").replace(/&oacute;/g, "ó").replace(/&uacute;/g, "ú").replace(/&ntilde;/g, "ñ").replace(/&deg;/g, "°")
+    .replace(/\s+/g, " ");
+}
+
+function parsearPagoMP_(html, fecha) {
+  const t = textoPlano_(html);
+  const op = (t.match(/N\.?\s*°?\s*de operaci[oó]n\s*:?\s*(\d{6,})/i) || [])[1];
+  const total = (t.match(/Total de la operaci[oó]n\s*\$\s*([\d.,]+)/i) || [])[1];
+  const cliente = t.match(/Datos del cliente\s+(.+?)\s+([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/i);
+  if (!op || !total || !cliente) return null;
+  return { operacion: op, total: total, nombre: cliente[1].trim(), email: cliente[2], fecha: fecha.toISOString() };
 }
 
 function leerOrdenes_() {

@@ -28,6 +28,10 @@ test("flujo web: Mercado Pago suma al toque", async () => {
   r = await req(cliente, "sumar", { method: "POST", body: { orden: "#205" } });
   assert.equal(r.status, 400, "falta el mail");
   r = await req(cliente, "sumar", { method: "POST", body: { orden: "#205", email: "Ana@Gmail.com" } });
+  assert.equal(r.j.necesitaTotal, true, "sin pago de MP pide el total");
+  r = await req(cliente, "sumar", { method: "POST", body: { orden: "#205", email: "Ana@Gmail.com", total: "45.500" } });
+  assert.equal(r.status, 400, "total equivocado");
+  r = await req(cliente, "sumar", { method: "POST", body: { orden: "#205", email: "Ana@Gmail.com", total: "$ 56.674,53" } });
   assert.equal(r.status, 200, JSON.stringify(r.j));
   assert.equal(r.j.pendiente, false);
   const token = r.j.token;
@@ -46,7 +50,7 @@ test("flujo web: Mercado Pago suma al toque", async () => {
 
 test("transferencia: pendiente, confirmar desde panel", async () => {
   await req(script, "ordenes", { method: "POST", headers: S, body: { ordenes: [orden("206", "Transferencia", "Pendiente", "30000.00")] } });
-  let r = await req(cliente, "sumar", { method: "POST", body: { orden: "206", email: "ana@gmail.com" } });
+  let r = await req(cliente, "sumar", { method: "POST", body: { orden: "206", email: "ana@gmail.com", total: "30000" } });
   assert.equal(r.j.pendiente, true);
   r = await req(panel, "resumen", { headers: P });
   assert.equal(r.j.pendientes.length, 1);
@@ -59,19 +63,19 @@ test("transferencia: pendiente, confirmar desde panel", async () => {
 
 test("transferencia cancelada por Empretienda: se anula", async () => {
   await req(script, "ordenes", { method: "POST", headers: S, body: { ordenes: [orden("207", "Transferencia", "Pendiente", "20000.00")] } });
-  await req(cliente, "sumar", { method: "POST", body: { orden: "207", email: "ana@gmail.com" } });
+  await req(cliente, "sumar", { method: "POST", body: { orden: "207", email: "ana@gmail.com", total: "20000" } });
   await req(script, "ordenes", { method: "POST", headers: S, body: { ordenes: [{ numero: "207", evento: "cancelada" }] } });
   const r = await req(panel, "resumen", { headers: P });
   assert.equal(r.j.pendientes.length, 0);
   assert.equal(r.j.clientes[0].enTarjeta, 2);
-  const c = await req(cliente, "sumar", { method: "POST", body: { orden: "207", email: "ana@gmail.com" } });
+  const c = await req(cliente, "sumar", { method: "POST", body: { orden: "207", email: "ana@gmail.com", total: "20000" } });
   assert.equal(c.status, 400); assert.match(c.j.error, /cancelada/);
 });
 
 test("auto-confirmación a los 5 días", async () => {
   const vieja = new Date(Date.now() - 6 * 864e5).toISOString();
   await req(script, "ordenes", { method: "POST", headers: S, body: { ordenes: [orden("208", "Transferencia", "Pendiente", "10000.00", vieja)] } });
-  await req(cliente, "sumar", { method: "POST", body: { orden: "208", email: "ana@gmail.com" } });
+  await req(cliente, "sumar", { method: "POST", body: { orden: "208", email: "ana@gmail.com", total: "10000" } });
   await auto();
   const r = await req(panel, "resumen", { headers: P });
   assert.equal(r.j.pendientes.length, 0);
@@ -88,7 +92,7 @@ test("venta por WhatsApp + premio al sello 4 con cupón", async () => {
   await req(panel, "canjear", { method: "POST", headers: P, body: { clienteId: pr.clienteId, premioId: pr.id } });
   r = await req(panel, "resumen", { headers: P });
   assert.equal(r.j.premios.length, 0);
-  assert.equal(r.j.totales.clientes, 1, "mismo cliente por teléfono");
+  assert.equal(r.j.clientes.filter((c) => c.email === "ana@gmail.com").length, 1, "mismo cliente");
 });
 
 test("orden vieja no se puede registrar", async () => {
@@ -98,14 +102,36 @@ test("orden vieja no se puede registrar", async () => {
   assert.equal(r.status, 400); assert.match(r.j.error, /últimos 30 días/);
 });
 
+test("Mercado Pago: el sello se suma solo con el mail del pago", async () => {
+  const ahora = new Date().toISOString();
+  await req(script, "ordenes", { method: "POST", headers: S, body: { ordenes: [orden("300", "Mercado Pago", "Finalizado", "12345.00", ahora)] } });
+  let r = await req(script, "pagos", { method: "POST", headers: S, body: { pagos: [{ operacion: "999000111", total: "12.345", nombre: "Bea Comp", email: "bea@gmail.com", fecha: ahora }] } });
+  assert.deepEqual(r.j.emparejadas, [{ orden: "300", auto: true }]);
+  r = await req(panel, "resumen", { headers: P });
+  const bea = r.j.clientes.find((c) => c.email === "bea@gmail.com");
+  assert.equal(bea.enTarjeta, 1);
+  r = await req(cliente, "sumar", { method: "POST", body: { orden: "300", email: "intruso@gmail.com" } });
+  assert.equal(r.status, 409, "otro mail no puede");
+  // pago que llega antes que la orden
+  await req(script, "pagos", { method: "POST", headers: S, body: { pagos: [{ operacion: "999000222", total: "$ 7.000", nombre: "Ceci", email: "ceci@gmail.com", fecha: ahora }] } });
+  r = await req(script, "ordenes", { method: "POST", headers: S, body: { ordenes: [orden("301", "Mercado Pago", "Finalizado", "7000.00", ahora)] } });
+  assert.deepEqual(r.j.emparejadas, [{ orden: "301", auto: true }]);
+  // dos pagos iguales a la vez: no adivina
+  await req(script, "pagos", { method: "POST", headers: S, body: { pagos: [
+    { operacion: "999000333", total: "5.000", email: "d1@gmail.com", fecha: ahora },
+    { operacion: "999000444", total: "5.000", email: "d2@gmail.com", fecha: ahora } ] } });
+  r = await req(script, "ordenes", { method: "POST", headers: S, body: { ordenes: [orden("302", "Mercado Pago", "Finalizado", "5000.00", ahora)] } });
+  assert.deepEqual(r.j.emparejadas, []);
+});
+
 test("orden sin reclamar aparece y se asigna", async () => {
   await req(script, "ordenes", { method: "POST", headers: S, body: { ordenes: [orden("209", "Mercado Pago", "Finalizado", "15000.00")] } });
   let r = await req(panel, "resumen", { headers: P });
-  assert.deepEqual(r.j.sinReclamar.map((o) => o.numero), ["209"]);
+  assert.ok(r.j.sinReclamar.map((o) => o.numero).includes("209"));
   r = await req(panel, "sello", { method: "POST", headers: P, body: { nombre: "Juan", telefono: "3416667777", orden: "209" } });
   assert.equal(r.j.cliente.enTarjeta, 1);
   r = await req(panel, "resumen", { headers: P });
-  assert.equal(r.j.sinReclamar.length, 0);
+  assert.ok(!r.j.sinReclamar.map((o) => o.numero).includes("209"));
 });
 
 test("salida de mails y acuse", async () => {

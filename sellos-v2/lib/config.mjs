@@ -17,6 +17,10 @@ export const PROGRAMA = {
   diasAutoConfirmar: 5,
   // Pedir también el total pagado al registrar la orden (más seguro, pero un dato más). Ahora: solo mail + orden.
   pedirTotal: false,
+  // Para órdenes sin pago de Mercado Pago (transferencia, GOcuotas) sí se pide el total.
+  pedirTotalSinMP: true,
+  // Desde cuándo el sistema suma solo los sellos de las compras por Mercado Pago (antes de esto, las registra el cliente).
+  autoDesde: "2026-12-17T20:00:00Z",
   // Solo se pueden registrar órdenes de los últimos X días.
   diasParaRegistrar: 30,
   // Toda compra suma 1 sello (sin monto mínimo).

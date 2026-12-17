@@ -5,7 +5,7 @@ Sistema de tarjeta de sellos automático para argentimate.com.
 ## Cómo funciona
 
 1. **Alguien compra en la web.** Empretienda manda el mail "Tienes una nueva orden #…" a argentiimate@gmail.com.
-2. **El script de Gmail** (corre solo cada 10 minutos) lee ese mail y le pasa al sistema el número de orden, el método de pago, el estado y el total.
+2. **El script de Gmail** (corre solo cada 10 minutos) lee ese mail y le pasa al sistema el número de orden, el método de pago, el estado y el total. También lee los mails "Pago aprobado" de Mercado Pago, que traen el nombre y el mail del comprador: el sistema los junta con la orden (mismo total, pocos minutos de diferencia) y **le suma el sello solo** al comprador, que recibe su tarjeta por mail sin hacer nada.
 3. **El cliente entra a la página "Sumá tu sello"** (sellos-argentimate.netlify.app), pone solo su número de orden y su mail. El sistema comprueba que la orden exista, que no esté cancelada, que sea de los últimos 30 días y que nadie la haya registrado antes, y le suma el sello. Los sellos se juntan por mail. (Si algún día quieren más seguridad, en `lib/config.mjs` se puede volver a pedir el total con `pedirTotal: true`.)
    - **Mercado Pago (Finalizado):** el sello se suma al instante.
    - **Transferencia (Pendiente):** el sello queda "en camino". Lo confirman ustedes desde el panel, o se confirma solo a los 5 días si Empretienda no mandó el mail de orden cancelada. Si Empretienda la cancela, el sello se anula solo.

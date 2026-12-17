@@ -26,11 +26,17 @@
     <input id="email" name="email" type="email" autocomplete="email" placeholder="el que usaste para comprar" required>
     <div class="ayuda">Con este mail juntás todos tus sellos y te mandamos tu tarjeta.</div>
 
+    <div id="cajaTotal" class="oculto">
+      <label for="total">Total que pagaste</label>
+      <input id="total" name="total" inputmode="decimal" placeholder="$ 45.500">
+      <div class="ayuda">Con envío incluido. Está en el mail de tu compra.</div>
+    </div>
+
     <button id="btn" type="submit">Sumar mi sello</button>
     <div id="msg" class="mensaje"></div>
   </form>
 
-  <p class="pie">¿Compraste por WhatsApp? Tu sello lo sumamos nosotros.<br>
+  <p class="pie">¿Pagaste con Mercado Pago? Tu sello se suma solo y te llega por mail.<br>¿Compraste por WhatsApp? Tu sello lo sumamos nosotros.<br>
   ¿Dudas? <a href="https://wa.me/5493415964302">Escribinos</a> · <a href="https://argentimate.com">argentimate.com</a></p>
 </main>
 <script>
@@ -49,6 +55,7 @@ document.getElementById("form").addEventListener("submit", async (e) => {
   try {
     const r = await fetch("/api/cliente/sumar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(datos) });
     const j = await r.json().catch(() => ({}));
+    if (j.necesitaTotal) { document.getElementById("cajaTotal").classList.remove("oculto"); document.getElementById("total").required = true; document.getElementById("total").focus(); }
     if (!r.ok || !j.ok) throw new Error(j.error || "No pudimos sumar el sello. Probá de nuevo.");
     try { localStorage.setItem("am-datos", JSON.stringify({ email: datos.email })); localStorage.setItem("am-token", j.token); } catch (e) {}
     location.href = "/tarjeta?t=" + encodeURIComponent(j.token) + "&nuevo=" + (j.pendiente ? "pendiente" : "1");

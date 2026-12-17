@@ -1,10 +1,12 @@
 // Lo usa el script de Gmail:
 //   POST /api/script/ordenes  -> órdenes leídas de los mails de Empretienda
+//   POST /api/script/pagos    -> pagos de Mercado Pago ("Pago aprobado", con el mail del comprador)
 //   GET  /api/script/salida   -> mails para mandar a clientes
 //   POST /api/script/enviados -> confirma los mails ya mandados
 import { json, error, esScript, cuerpo } from "../../lib/http.mjs";
-import { leerOrden, guardarOrden, leerTodos, borrar, ahora } from "../../lib/db.mjs";
-import { estadoPagoEsFinal, montoEmpretienda } from "../../lib/logic.mjs";
+import { leerOrden, guardarOrden, leerTodos, borrar, ahora, leer, guardar } from "../../lib/db.mjs";
+import { estadoPagoEsFinal, montoEmpretienda, montoCliente, normalizarEmail } from "../../lib/logic.mjs";
+import { emparejar } from "../../lib/emparejar.mjs";
 import { aplicarEstadoOrden } from "../../lib/acciones.mjs";
 
 export default async (req, context) => {
@@ -35,7 +37,26 @@ export default async (req, context) => {
       if ((prev.cancelada && !antes.cancelada) || (prev.pagada && !antes.pagada)) await aplicarEstadoOrden(prev);
       resultado.push({ numero, pagada: !!prev.pagada, cancelada: !!prev.cancelada });
     }
-    return json({ ok: true, procesadas: resultado.length, resultado });
+    const emparejadas = await emparejar();
+    return json({ ok: true, procesadas: resultado.length, resultado, emparejadas });
+  }
+
+  if (accion === "pagos" && req.method === "POST") {
+    const { pagos = [] } = await cuerpo(req);
+    let n = 0;
+    for (const p of pagos.slice(0, 100)) {
+      const operacion = String(p.operacion || "").replace(/\D/g, "");
+      const email = normalizarEmail(p.email);
+      if (!operacion || !email) continue;
+      if (await leer(`pagos/${operacion}`)) continue;
+      await guardar(`pagos/${operacion}`, {
+        operacion, email, nombre: String(p.nombre || "").slice(0, 80),
+        total: montoCliente(p.total), fecha: p.fecha || ahora(), creado: ahora(),
+      });
+      n++;
+    }
+    const emparejadas = await emparejar();
+    return json({ ok: true, procesados: n, emparejadas });
   }
 
   if (accion === "salida" && req.method === "GET") {

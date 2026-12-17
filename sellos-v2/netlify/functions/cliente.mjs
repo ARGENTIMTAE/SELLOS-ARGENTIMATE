@@ -54,7 +54,13 @@ export default async (req, context) => {
         409
       );
     }
-    if (PROGRAMA.pedirTotal && !coincideMonto(orden.total, b.total)) {
+    const email = normalizarEmail(b.email);
+    if (orden.emailComprador && orden.emailComprador !== email)
+      return error("Esa orden está registrada con otro mail. Usá el mail con el que pagaste en Mercado Pago, o escribinos por WhatsApp.");
+    const pideTotal = !orden.emailComprador && (PROGRAMA.pedirTotal || PROGRAMA.pedirTotalSinMP);
+    if (pideTotal && !String(b.total || "").trim())
+      return json({ ok: false, necesitaTotal: true, error: "Para confirmar que la compra es tuya, escribí también el total que pagaste (está en el mail de tu compra)." }, 400);
+    if (pideTotal && !coincideMonto(orden.total, b.total)) {
       orden.intentos = (orden.intentos || 0) + 1;
       if (orden.intentos >= 5) orden.bloqueada = true;
       await guardarOrden(orden);
