@@ -40,6 +40,21 @@ const bodyPts = (): P[] => {
   return [...right, ...left];
 };
 const BODY_D = rough(bodyPts(), 'body', 1.8);
+const WOOD_PROFILE: [number, number][] = [
+  [-200, 150], [-160, 156], [-110, 166], [-50, 176], [10, 180], [70, 176], [130, 164], [180, 146],
+  [212, 128], [228, 104], [236, 60], [238, 0]];
+const woodPts = (): P[] => {
+  const right: P[] = WOOD_PROFILE.map(([y, w]) => [w, y] as P);
+  const left = right.slice(0, -1).map(([x, y]) => [-x, y] as P).reverse();
+  return [...right, ...left];
+};
+export const WOOD_D = rough(woodPts(), 'wood', 1.6);
+const GRAIN = Array.from({length: 7}, (_, i) => {
+  const x0 = -125 + i * 42;
+  const pts: P[] = [];
+  for (let k = 0; k <= 10; k++) pts.push([x0 + Math.sin(k * 0.9 + i) * 9, -200 + k * 44]);
+  return rough(pts, `gr${i}`, 2, false);
+});
 const BAND_D = rough(rectPts(-260, 82, 520, 66, 8), 'band', 2.2);
 const VIROLA_D = rough(rectPts(-176, -208, 352, 16, 8), 'virola', 1);
 
@@ -109,13 +124,13 @@ const HAND_D = rough(
   4,
 );
 
-export const Bombilla: React.FC<{f: number; suck?: number; thumb?: boolean}> = ({suck = -1, thumb}) => {
+export const Bombilla: React.FC<{f: number; suck?: number; thumb?: boolean; full?: boolean}> = ({suck = -1, thumb, full}) => {
   let suckEls: React.ReactNode = null;
   if (suck >= 0) {
     // líneas de "chupar" que suben y se cortan antes de llegar a ningún lado
     const p = (suck % 20) / 20;
-    if (p < 0.85) {
-      const y0 = -230 - p * 170;
+    if (p < (full ? 1 : 0.85)) {
+      const y0 = -230 - p * (full ? 400 : 170);
       suckEls = (
         <g stroke={C.tinta} strokeWidth={7} strokeLinecap="round">
           <line x1={-36} y1={y0} x2={-34} y2={y0 - 34} />
@@ -174,7 +189,7 @@ const DUST = Array.from({length: 26}, (_, i) => ({
 }));
 
 /* ---------------- MATE COMPLETO ---------------- */
-export type BombState = {x: number; y: number; ang: number; thumb?: boolean; suck?: number};
+export type BombState = {x: number; y: number; ang: number; thumb?: boolean; suck?: number; full?: boolean};
 type MateProps = Xf & {
   id: string;
   f: number;
@@ -185,9 +200,14 @@ type MateProps = Xf & {
   dustT0?: number;
   pops?: number; // frame en que saltan recortes de yerba
   enterT0?: number;
+  kind?: 'calabaza' | 'madera';
+  noYerba?: boolean;
+  crack?: number;
+  cutChildren?: React.ReactNode;
+  tool?: React.ReactNode;
 };
 
-export const Mate: React.FC<MateProps> = ({id, f, x, y, rot, scale = 1, tilt = 0, wet = 0, bomb, cutT0, dustT0, pops, enterT0}) => {
+export const Mate: React.FC<MateProps> = ({id, f, x, y, rot, scale = 1, tilt = 0, wet = 0, bomb, cutT0, dustT0, pops, enterT0, kind = 'calabaza', noYerba, crack = 0, cutChildren, tool}) => {
   const st = enterT0 === undefined ? 1 : stamp(f, enterT0);
   if (st === 0) return null;
   const j = jit(id, f);
@@ -200,11 +220,11 @@ export const Mate: React.FC<MateProps> = ({id, f, x, y, rot, scale = 1, tilt = 0
   const showCut = cutT0 !== undefined && f >= cutT0;
   const cutS = cutT0 !== undefined ? stamp(f, cutT0) : 0;
 
-  const bombEl = bomb ? (
+  const bombEl = tool ?? (bomb ? (
     <g transform={`translate(${bomb.x} ${bomb.y}) rotate(${bomb.ang})`}>
-      <Bombilla f={f} suck={bomb.suck} thumb={bomb.thumb} />
+      <Bombilla f={f} suck={bomb.suck} thumb={bomb.thumb} full={bomb.full} />
     </g>
-  ) : null;
+  ) : null);
 
   // polvo: recortes verdes que viajan hacia el filtro y se pegan ahí
   let dustEls: React.ReactNode = null;
@@ -255,7 +275,7 @@ export const Mate: React.FC<MateProps> = ({id, f, x, y, rot, scale = 1, tilt = 0
       </defs>
       <g transform={`translate(${x + j.x} ${y + j.y}) rotate(${R}) scale(${S})`}>
         {/* yerba */}
-        <g filter={`url(#${shId})`}>
+        {!noYerba && <g filter={`url(#${shId})`}>
           <path d={yerbaD(tilt)} fill={C.verde} stroke={C.crema} strokeWidth={6} />
           {LEAVES.map((l, i) => {
             const lx = -170 + l.u * 340;
@@ -275,14 +295,40 @@ export const Mate: React.FC<MateProps> = ({id, f, x, y, rot, scale = 1, tilt = 0
               </g>
             </g>
           )}
-        </g>
+        </g>}
         {popEls}
         {/* bombilla (queda detrás de la calabaza) */}
-        {bomb && <g filter={`url(#${bshId})`}>{bombEl}</g>}
+        {bombEl && <g filter={`url(#${bshId})`}>{bombEl}</g>}
         {/* calabaza */}
+        {kind === 'madera' ? (
+          <g filter={`url(#${shId})`}>
+            <path d={WOOD_D} fill={C.kraft} stroke={C.crema} strokeWidth={16} strokeLinejoin="round" />
+            <path d={WOOD_D} fill={C.kraft} stroke={C.tinta} strokeWidth={3} />
+            <g clipPath="url(#woodclip)">
+              {GRAIN.map((d, i) => (
+                <path key={i} d={d} fill="none" stroke={C.tinta} strokeWidth={2.5} opacity={0.55} />
+              ))}
+              <path d="M-200 150 L200 150" stroke={C.tinta} strokeWidth={4} />
+              <path d="M-200 166 L200 166" stroke={C.tinta} strokeWidth={2} />
+              <rect x={-200} y={196} width={400} height={60} fill={C.tinta} />
+            </g>
+            <path d={VIROLA_D} fill={C.acero} stroke={C.tinta} strokeWidth={2.5} />
+          </g>
+        ) : (
         <g filter={`url(#${shId})`}>
           <path d={BODY_D} fill={C.tinta} stroke={C.crema} strokeWidth={16} strokeLinejoin="round" />
           <path d={BODY_D} fill={C.tinta} />
+          {crack > 0 && (
+            <path
+              d="M-70 -192 L-52 -150 L-78 -112 L-48 -70 L-70 -30 L-40 10 L-62 50"
+              fill="none"
+              stroke={C.crema}
+              strokeWidth={6}
+              strokeLinejoin="miter"
+              pathLength={1}
+              strokeDasharray={`${crack} 1`}
+            />
+          )}
           <g clipPath="url(#mclip)">
             <path d={BAND_D} fill={C.kraft} />
             <path d="M-260 94 L260 94" stroke={C.crema} strokeWidth={3} strokeDasharray="12 9" />
@@ -291,17 +337,27 @@ export const Mate: React.FC<MateProps> = ({id, f, x, y, rot, scale = 1, tilt = 0
           </g>
           <path d={VIROLA_D} fill={C.acero} stroke={C.tinta} strokeWidth={2.5} />
         </g>
+        )}
         {/* ventana de corte: se ve el filtro adentro */}
         {showCut && (
           <g transform={`translate(0 62) scale(${cutS}) translate(0 -62)`}>
             <path d={WIN_BORDER} fill={C.crema} />
             <path d={WIN_D} fill={C.kraft} stroke={C.tinta} strokeWidth={3} />
             <g clipPath={`url(#${wclip})`}>
-              {WIN_LEAVES.map((l, i) => (
-                <path key={i} d={l.d} transform={`translate(${l.x} ${l.y}) rotate(${l.rot})`} fill={C.verde} stroke={C.tinta} strokeWidth={1.5} />
-              ))}
-              {bombEl}
-              {dustEls}
+              {cutChildren !== undefined ? (
+                <>
+                  {cutChildren}
+                  {bombEl}
+                </>
+              ) : (
+                <>
+                  {WIN_LEAVES.map((l, i) => (
+                    <path key={i} d={l.d} transform={`translate(${l.x} ${l.y}) rotate(${l.rot})`} fill={C.verde} stroke={C.tinta} strokeWidth={1.5} />
+                  ))}
+                  {bombEl}
+                  {dustEls}
+                </>
+              )}
             </g>
           </g>
         )}
@@ -407,7 +463,7 @@ const CLOUD_D = rough(
   'cloud',
   2,
 );
-export const Cloud: React.FC<{f: number; t0: number; x: number; y: number; tail: P}> = ({f, t0, x, y, tail}) => {
+export const Cloud: React.FC<{f: number; t0: number; x: number; y: number; tail: P; text?: string; size?: number}> = ({f, t0, x, y, tail, text = '?', size = 160}) => {
   const s = stamp(f, t0);
   if (!s) return null;
   const j = jit('cloud', f);
@@ -420,8 +476,8 @@ export const Cloud: React.FC<{f: number; t0: number; x: number; y: number; tail:
       <circle cx={b2[0]} cy={b2[1]} r={22} fill={C.crema} stroke={C.tinta} strokeWidth={4} />
       <g transform={`translate(${x + j.x} ${y + j.y}) rotate(${j.r * 2}) scale(${s})`}>
         <path d={CLOUD_D} fill={C.crema} stroke={C.tinta} strokeWidth={5} strokeLinejoin="round" />
-        <text x={0} y={58} textAnchor="middle" fontFamily={ANTON} fontSize={160} fill={C.rojo}>
-          ?
+        <text x={0} y={size * 0.36} textAnchor="middle" fontFamily={ANTON} fontSize={size} fill={C.rojo}>
+          {text}
         </text>
       </g>
     </g>
@@ -460,9 +516,11 @@ export const RubberStamp: React.FC<{id: string; f: number; t0: number; x: number
       <g transform={`scale(${s})`} mask={`url(#${id}-m)`}>
         <path d={outer} fill="none" stroke={color} strokeWidth={11} strokeLinejoin="round" />
         <path d={inner} fill="none" stroke={color} strokeWidth={4} />
-        <text x={0} y={size * 0.36} textAnchor="middle" fontFamily={ANTON} fontSize={size} fill={color} letterSpacing={4}>
-          {text}
-        </text>
+        {text.split('\n').map((ln, i, arr) => (
+          <text key={i} x={0} y={size * 0.36 + (i - (arr.length - 1) / 2) * size * 1.02} textAnchor="middle" fontFamily={ANTON} fontSize={size} fill={color} letterSpacing={4}>
+            {ln}
+          </text>
+        ))}
       </g>
     </g>
   );
@@ -562,6 +620,9 @@ export const CommonDefs: React.FC = () => (
     <HardShadow id="sh-small" rot={0} d={4} />
     <clipPath id="mclip">
       <path d={BODY_D} />
+    </clipPath>
+    <clipPath id="woodclip">
+      <path d={WOOD_D} />
     </clipPath>
   </defs>
 );

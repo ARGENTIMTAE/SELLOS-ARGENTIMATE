@@ -114,7 +114,7 @@ export const Typed: React.FC<{size: number; color?: string; children: React.Reac
 );
 
 // Etiqueta de precio de almacén con número.
-export const PriceTag: React.FC<{id: string; f: number; t0: number; x: number; y: number; rot: number; n: number; children: React.ReactNode}> = ({id, f, t0, x, y, rot, n, children}) => {
+export const PriceTag: React.FC<{id: string; f: number; t0: number; x: number; y: number; rot: number; n: number | string; children: React.ReactNode}> = ({id, f, t0, x, y, rot, n, children}) => {
   const s = stamp(f, t0);
   if (s === 0) return null;
   const j = jit(id, f);
