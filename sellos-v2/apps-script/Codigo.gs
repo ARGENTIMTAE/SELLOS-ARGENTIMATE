@@ -25,8 +25,9 @@ function instalar() {
   Logger.log("Listo: el script corre solo cada 10 minutos.");
 }
 
-const BUSQUEDA_MP =
-  'from:info@mercadopago.com.ar subject:"Pago aprobado" newer_than:14d -label:' + ETIQUETA;
+// Sin etiqueta: Gmail junta todos los "Pago aprobado" en un mismo hilo, así que se revisan los de los últimos días
+// y el sistema ignora los que ya conoce (por número de operación).
+const BUSQUEDA_MP = 'from:info@mercadopago.com.ar subject:"Pago aprobado" newer_than:14d';
 
 function procesar() {
   leerOrdenes_();
@@ -36,21 +37,21 @@ function procesar() {
 
 // Mercado Pago manda "Pago aprobado" con el nombre y el mail del comprador: con eso el sello se suma solo.
 function leerPagosMP_() {
-  const etiqueta = GmailApp.getUserLabelByName(ETIQUETA) || GmailApp.createLabel(ETIQUETA);
   const hilos = GmailApp.search(BUSQUEDA_MP, 0, 50);
   if (!hilos.length) return;
+  const desde = Date.now() - 14 * 864e5;
   const pagos = [];
   hilos.forEach(function (h) {
     h.getMessages().forEach(function (m) {
+      if (m.getDate().getTime() < desde || !/Pago aprobado/i.test(m.getSubject())) return;
       const p = parsearPagoMP_(m.getBody(), m.getDate());
       if (p) pagos.push(p);
     });
   });
   if (pagos.length) {
     const r = llamar_("post", "/api/script/pagos", { pagos: pagos });
-    Logger.log("Pagos de Mercado Pago enviados: " + r.procesados);
+    Logger.log("Pagos de Mercado Pago nuevos: " + r.procesados);
   }
-  hilos.forEach(function (h) { h.addLabel(etiqueta); });
 }
 
 function textoPlano_(html) {
