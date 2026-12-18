@@ -119,14 +119,19 @@ const S4: React.FC = () => {
   const M: Xf = {x: 540, y: 1200, rot: 0};
   const hueco = toWorld([0, -224], M);
   const tipTarget: P = [hueco[0] + 60, hueco[1] - 300];
+  // marcas tomadas del audio: paso 2 en 85, "vaciás" en 151, "raspás" en 187, "así sí" en 261
+  const P2 = 85;
+  const P3 = 151;
+  const RASP = 185;
+  const SI = 261;
   const tIn = iv(f, 8, 18, 0, 1);
-  const tOut = iv(f, 52, 60, 0, 1);
+  const tOut = iv(f, 72, 80, 0, 1);
   const tPos: P = [tipTarget[0] + 700 * (1 - tIn) + 700 * tOut, tipTarget[1] - 120 * (1 - tIn) - 200 * tOut];
   const tRot = iv(f, 10, 22, -25, -68) + 40 * tOut;
-  const sc = f >= 115 ? Math.sin(((f - 115) / 18) * Math.PI * 2) : 0;
+  const sc = f >= RASP ? Math.sin(((f - RASP) / 18) * Math.PI * 2) : 0;
   const spoonPos: P = [-95 + sc * 30, 70 + sc * 45];
   const spoon =
-    f >= 115 ? (
+    f >= RASP ? (
       <g transform={`translate(${spoonPos[0]} ${spoonPos[1]}) rotate(${-14 + sc * 8})`}>
         <Cuchara />
       </g>
@@ -134,38 +139,39 @@ const S4: React.FC = () => {
   const AB = {x: 975, y: 1670, s: 0.95};
   const PI = {x: 105, y: 1690, s: 0.9};
   // la abuela señala lo que está pasando en cada paso
-  const target: P = f < 62 ? [720, 1000] : f < 112 ? [860, 1000] : [700, 1210];
+  const target: P = f < P2 ? [720, 1000] : f < P3 ? [860, 1000] : [700, 1210];
   return (
     <AbsoluteFill>
       <Layer>
-        <Person id="pibe" who="pibe" f={f} x={PI.x} y={PI.y} scale={PI.s} mood={f >= 130 ? 'feliz' : 'sorpresa'} left={{a: 0}} right={{a: 10}} />
-        <Person id="abuela" who="abuela" f={f} x={AB.x} y={AB.y} scale={AB.s} mood="normal" talk={f < 172} part="body" />
+        <Person id="pibe" who="pibe" f={f} x={PI.x} y={PI.y} scale={PI.s} mood={f >= SI ? 'feliz' : 'sorpresa'} left={{a: 0}} right={{a: 10}} />
+        <Person id="abuela" who="abuela" f={f} x={AB.x} y={AB.y} scale={AB.s} mood={f >= SI ? 'feliz' : 'normal'} mouth={amp('abuela3', f, 6)} part="body" />
         <Mate
           id="m"
           f={f}
           {...M}
-          noYerba={f >= 112}
-          wet={iv(f, 28, 52, 0, 1)}
+          noYerba={f >= P3}
+          wet={iv(f, 28, 72, 0, 1)}
           tool={spoon}
-          cutT0={f >= 112 ? 112 : undefined}
-          cutChildren={<Raspaditos f={f} f0={118} from={[-130, 40]} />}
+          cutT0={f >= RASP - 5 ? RASP - 5 : undefined}
+          cutChildren={<Raspaditos f={f} f0={RASP + 3} from={[-130, 40]} />}
         />
         <Person id="abuela" who="abuela" f={f} x={AB.x} y={AB.y} scale={AB.s} left={{to: toLocal(target, AB.x, AB.y, AB.s), hand: 'point'}} right={{a: 0}} part="arms" />
-        {f >= 8 && f < 62 && <Termo id="termo" f={f} x={tPos[0]} y={tPos[1]} rot={tRot} />}
-        {f >= 22 && f < 54 && <Chorro f={f} from={tPos} to={hueco} grow={iv(f, 22, 32, 0, 1)} cut={iv(f, 46, 54, 0, 1)} />}
-        <Reloj f={f} t0={64} x={840} y={800} />
+        {f >= 8 && f < 82 && <Termo id="termo" f={f} x={tPos[0]} y={tPos[1]} rot={tRot} />}
+        {f >= 22 && f < 72 && <Chorro f={f} from={tPos} to={hueco} grow={iv(f, 22, 32, 0, 1)} cut={iv(f, 64, 72, 0, 1)} />}
+        <Reloj f={f} t0={P2 + 2.5} x={840} y={800} />
       </Layer>
+      <Voice v="abuela3" at={6} />
       <PriceTag id="pt1" f={f} t0={2.5} x={50} y={272} rot={-2} n={1}>
         Yerba usada y agua caliente
       </PriceTag>
-      <PriceTag id="pt2" f={f} t0={62.5} x={64} y={410} rot={1.5} n={2}>
+      <PriceTag id="pt2" f={f} t0={P2} x={64} y={410} rot={1.5} n={2}>
         Dejalo 24 horas
       </PriceTag>
-      <PriceTag id="pt3" f={f} t0={112.5} x={50} y={525} rot={-1.2} n={3}>
+      <PriceTag id="pt3" f={f} t0={P3} x={50} y={525} rot={-1.2} n={3}>
         Vaciá y raspá con una cuchara
       </PriceTag>
       <Layer>
-        <RubberStamp id="si" f={f} t0={130} x={250} y={860} rot={-9} text="ASÍ SÍ" color={C.verde} w={380} h={176} size={124} />
+        <RubberStamp id="si" f={f} t0={SI} x={250} y={860} rot={-9} text="ASÍ SÍ" color={C.verde} w={380} h={176} size={124} />
       </Layer>
     </AbsoluteFill>
   );
@@ -182,8 +188,8 @@ const S5: React.FC = () => {
         <Dia f={f} t0={10} x={210} y={790} n={1} rot={-6} check={f >= 20} />
         <Dia f={f} t0={25} x={540} y={770} n={2} rot={3} check={f >= 35} />
         <Dia f={f} t0={40} x={870} y={790} n={3} rot={-3} check={f >= 50} />
-        <Person id="abuela" who="abuela" f={f} x={AB.x} y={AB.y} scale={AB.s} mood={f >= 80 ? 'feliz' : 'normal'} talk={f < 75} right={f >= 80 ? {to: [140, -440], hand: 'thumb'} : {a: 0}} left={{a: 0}} />
-        <Person id="pibe" who="pibe" f={f} x={PI.x} y={PI.y} scale={PI.s} mood={f >= 75 ? 'feliz' : 'normal'} mouth={amp('pibe3', f, 75)} part="body" />
+        <Person id="abuela" who="abuela" f={f} x={AB.x} y={AB.y} scale={AB.s} mood={f >= 80 ? 'feliz' : 'normal'} mouth={amp('abuela4', f, 6)} right={f >= 80 ? {to: [140, -440], hand: 'thumb'} : {a: 0}} left={{a: 0}} />
+        <Person id="pibe" who="pibe" f={f} x={PI.x} y={PI.y} scale={PI.s} mood={f >= 80 ? 'feliz' : 'normal'} mouth={amp('pibe3', f, 80)} part="body" />
         <Mate id="m" f={f} {...M} bomb={{x: 0, y: 110, ang: 3}} />
         <Person id="pibe" who="pibe" f={f} x={PI.x} y={PI.y} scale={PI.s} {...pibeHold(M, PI.x, PI.y, PI.s)} part="arms" />
       </Layer>
@@ -193,7 +199,8 @@ const S5: React.FC = () => {
           2 o 3 días
         </Big>
       </Paper>
-      <Voice v="pibe3" at={75} />
+      <Voice v="abuela4" at={6} />
+      <Voice v="pibe3" at={80} />
     </AbsoluteFill>
   );
 };
@@ -201,6 +208,8 @@ const S5: React.FC = () => {
 const S6: React.FC = () => {
   const f = useF();
   return (
+    <>
+    <Voice v="abuela5" at={6} />
     <Closing f={f} l1="Mandáselo" l2="al que estrena" tape="MATE NUEVO">
       <Person
         id="abuela"
@@ -209,17 +218,18 @@ const S6: React.FC = () => {
         x={290}
         y={1665}
         scale={1.05}
-        mood={f >= 70 ? 'guino' : 'feliz'}
-        talk={f >= 4 && f < 66}
+        mood={f >= 82 ? 'guino' : 'feliz'}
+        mouth={amp('abuela5', f, 6)}
         right={{to: [150, -640], hand: 'point'}}
         left={{a: 0}}
         enterT0={0}
       />
     </Closing>
+    </>
   );
 };
 
 // duración de cada escena (frames a 30 fps), ajustada a las voces grabadas
-export const CURAR_DURS = [90, 135, 275, 180, 120, 90];
+export const CURAR_DURS = [90, 135, 275, 310, 135, 100];
 export const CURAR_FRAMES = CURAR_DURS.reduce((a, b) => a + b, 0);
 export const Curar: React.FC = () => <SixScenes scenes={[S1, S2, S3, S4, S5, S6]} durs={CURAR_DURS} />;
