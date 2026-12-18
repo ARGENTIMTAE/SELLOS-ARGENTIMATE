@@ -4,7 +4,16 @@ import sys, wave
 import numpy as np
 
 SR = 44100
-END = 58.2
+import json
+_S = json.load(open('sync.json'))
+_A = _S['anchors']
+def Wt(o):  # tiempo viejo -> nuevo
+    for k in range(1, len(_A)):
+        if o <= _A[k][0]:
+            (o0, n0), (o1, n1) = _A[k - 1], _A[k]
+            return n0 + (n1 - n0) * (o - o0) / (o1 - o0) if o1 > o0 else n0
+    return _A[-1][1]
+END = _S['new_end']
 N = int(END * SR)
 rng = np.random.default_rng(7)
 mus = np.zeros(N)
@@ -12,6 +21,8 @@ sfx = np.zeros(N)
 
 
 def add(buf, t, sig, gain=1.0):
+    if buf is sfx:
+        t = Wt(t)
     i = int(t * SR)
     if i >= N:
         return
@@ -114,23 +125,23 @@ def tone(f, d, decay=6.0, harm=(1,)):
 
 
 # ---------------- music ----------------
-playful(2.5, 13.0, 0.42)
+playful(Wt(2.5), Wt(13.0), 0.42)
 add(mus, 13.0, np.zeros(1))
 for i, c in enumerate(['Am', 'F', 'C', 'G']):
-    strum(17.3 + i * 1.05, c, 0.55 + 0.1 * i, 1.6)
-sparse(21.6, 28.0, 0.38)
-playful(28.1, 36.3, 0.36, prog=('C', 'G', 'Am', 'F'))
-playful(39.6, 56.8, 0.4, prog=('C', 'Am', 'F', 'G'))
-strum(56.8, 'C', 0.8, 2.0)
+    strum(Wt(17.3) + i * (Wt(21.5) - Wt(17.3)) / 4.1, c, 0.55 + 0.1 * i, 1.6)
+sparse(Wt(21.6), Wt(28.0), 0.38)
+playful(Wt(28.1), Wt(36.3), 0.36, prog=('C', 'G', 'Am', 'F'))
+playful(Wt(39.6), Wt(56.8), 0.4, prog=('C', 'Am', 'F', 'G'))
+strum(END - 1.4, 'C', 0.8, 2.0)
 # hard cuts where the edit asks for silence
-for a, b in [(13.0, 15.3), (36.3, 39.6)]:
+for a, b in [(Wt(13.0), Wt(15.3)), (Wt(36.3), Wt(39.6))]:
     mus[int(a * SR):int(b * SR)] *= 0
 fade = int(0.08 * SR)
-for a in [13.0, 17.0, 36.3]:
+for a in [Wt(13.0), Wt(17.0), Wt(36.3)]:
     i = int(a * SR)
     mus[i - fade:i] *= np.linspace(1, 0, fade)
     mus[i:i + int(0.02 * SR)] = 0
-mus[int(15.3 * SR):int(17.0 * SR)] *= 0  # silence under "¿qué podía salir mal?" except the ding
+mus[int(Wt(15.3) * SR):int(Wt(17.0) * SR)] *= 0  # silence under "¿qué podía salir mal?" except the ding
 
 # ---------------- sfx ----------------
 for k in range(5):  # tick-tock
@@ -173,7 +184,14 @@ add(sfx, 52.95, tone(2637, .9, 5, (1, 1.5)), 0.3)
 add(sfx, 52.88, lowpass(noise(.15), .5) * env(int(.15 * SR), .002, .1), 0.3)
 add(sfx, 54.25, tone(660, .25, 18, (1, 2)), 0.4)  # logo pop
 
-mix = mus * 0.75 + sfx * 0.9
+with wave.open('voces.wav') as w:
+    vo = np.frombuffer(w.readframes(w.getnframes()), '<i2').astype(np.float64) / 32768
+vo = np.pad(vo, (0, max(0, N - len(vo))))[:N]
+lvl = np.abs(vo)
+k = int(0.25 * SR)
+duck = np.convolve(lvl > 0.02, np.ones(k) / k, mode='same')
+duck = 1 - 0.6 * np.clip(duck * 3, 0, 1)
+mix = mus * 0.75 * duck + sfx * 0.7 + vo * 1.0
 mix /= max(1e-9, np.max(np.abs(mix))) / 0.85
 fo = int(.5 * SR)
 mix[-fo:] *= np.linspace(1, 0, fo)

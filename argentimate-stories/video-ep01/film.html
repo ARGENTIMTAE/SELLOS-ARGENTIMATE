@@ -42,7 +42,8 @@ const LINES = [
 const END = 58.2;
 
 const talking = (who, t) => LINES.some(l => l.w.includes(who) && t >= l.t0 && t < l.t1 - 0.12);
-const mouth = (who, t) => talking(who, t) ? 0.2 + 0.8 * Math.abs(Math.sin(t * 15.3) * Math.sin(t * 6.1 + 1)) : 0;
+const mouth = (who, t) => (window.MV && window.FI != null) ? ((window.MV[who] || [])[window.FI] || 0)
+  : talking(who, t) ? 0.2 + 0.8 * Math.abs(Math.sin(t * 15.3) * Math.sin(t * 6.1 + 1)) : 0;
 const blinkF = (t, o) => { const p = (t + o) % 3.6; return p < 0.13 ? Math.abs(p - 0.065) / 0.065 : 1; };
 
 // ---------------- palette ----------------
@@ -476,7 +477,7 @@ function frame(t) {
   }
   return out;
 }
-window.renderAt = t => { svg.innerHTML = frame(t); };
+window.renderAt = (t, fi) => { window.FI = fi; svg.innerHTML = frame(t); };
 window.END = END;
 }
 </script>
