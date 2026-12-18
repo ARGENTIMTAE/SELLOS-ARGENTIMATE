@@ -2,17 +2,25 @@ import React from 'react';
 import {AbsoluteFill} from 'remotion';
 import {C, P, iv, toWorld, Xf} from '../lib';
 import {Paper, Big, PriceTag} from '../paper';
-import {Mate, Cloud, RubberStamp, Arrow, Termo, Chorro, BombState} from '../objects';
+import {Mate, Cloud, RubberStamp, Termo, Chorro, BombState} from '../objects';
 import {Cuchara, Raspaditos, Reloj, Dia} from '../objects2';
+import {Person, toLocal, Globo} from '../people';
 import {Layer, useF, HookTitle, RipScraps, SpoilerCard, Header, Note, Closing, SixScenes, bombTipWorld} from '../kit';
 
-const MC: Xf = {x: 540, y: 1250, rot: 0};
-const M3: Xf = {x: 540, y: 1150, rot: 0};
-const B1: BombState = {x: 0, y: 110, ang: 3};
+// Personajes: PIBE (estrena mate) y ABUELA (explica).
+const PB = {x: 300, y: 1640, s: 1.35};
+const MN: Xf = {x: 600, y: 1335, rot: 0, scale: 0.62};
+const pibeHold = (m: Xf, px: number, py: number, s: number) => {
+  const hw = 236 * (m.scale ?? 1);
+  return {
+    left: {to: toLocal([m.x - hw + 6, m.y + 20], px, py, s)},
+    right: {to: toLocal([m.x + hw - 6, m.y + 20], px, py, s)},
+  };
+};
 
 const NuevoTag: React.FC<{f: number}> = ({f}) => (
-  <Paper id="nuevo" f={f} t0={0} x={745} y={1010} rot={12} bg={C.rojo} pad="6px 22px 10px">
-    <Big size={64} color={C.crema}>
+  <Paper id="nuevo" f={f} t0={0} x={700} y={1110} rot={12} bg={C.rojo} pad="4px 18px 8px">
+    <Big size={52} color={C.crema}>
       Nuevo
     </Big>
   </Paper>
@@ -20,47 +28,83 @@ const NuevoTag: React.FC<{f: number}> = ({f}) => (
 
 const S1: React.FC = () => {
   const f = useF();
+  const hold = pibeHold(MN, PB.x, PB.y, PB.s);
+  const lift = f >= 8 ? (Math.floor(f / 5) % 2) * -14 : 0; // lo muestra con orgullo
+  const M = {...MN, y: MN.y + lift};
   return (
     <AbsoluteFill>
       <Layer>
-        <Mate id="m" f={f} {...MC} noYerba />
+        <Person id="pibe" who="pibe" f={f} x={PB.x} y={PB.y} scale={PB.s} mood="feliz" talk={f >= 8 && f < 80} part="body" enterT0={0} />
+        {f >= 7.5 && <Mate id="m" f={f} {...M} noYerba />}
+        <Person id="pibe" who="pibe" f={f} x={PB.x} y={PB.y} scale={PB.s} {...pibeHold(M, PB.x, PB.y, PB.s)} part="arms" enterT0={0} />
+        <Globo f={f} t0={10} x={640} y={890} text="¡MIRÁ!" tail={[430, 1030]} />
       </Layer>
-      <NuevoTag f={f} />
+      {f >= 7.5 && <NuevoTag f={f} />}
       <HookTitle f={f} t0={15} line="¿Estrenás" tape="MATE?" />
+      {void hold}
     </AbsoluteFill>
   );
 };
 
+const AB2 = {x: 880, y: 1650, s: 1.2};
 const S2: React.FC = () => {
   const f = useF();
   return (
     <AbsoluteFill>
       <Layer>
         <RipScraps f={f} />
-        <Mate id="m" f={f} {...MC} noYerba />
-        <Arrow id="ar" f={f} t0={40} from={[950, 1470]} to={[760, 1150]} />
+        <Person id="abuela" who="abuela" f={f} x={AB2.x} y={AB2.y} scale={AB2.s} mood="serio" talk={f >= 8} part="body" enterT0={0} from="right" />
+        <Person id="pibe" who="pibe" f={f} x={PB.x} y={PB.y} scale={PB.s} mood="sorpresa" part="body" />
+        <Mate id="m" f={f} {...MN} noYerba />
+        <Person id="pibe" who="pibe" f={f} x={PB.x} y={PB.y} scale={PB.s} {...pibeHold(MN, PB.x, PB.y, PB.s)} part="arms" />
+        <Person
+          id="abuela"
+          who="abuela"
+          f={f}
+          x={AB2.x}
+          y={AB2.y}
+          scale={AB2.s}
+          left={{to: [-250, -470]}}
+          right={{a: 0}}
+          part="arms"
+          enterT0={0}
+          from="right"
+        />
+        <Globo f={f} t0={5} t1={62.5} x={860} y={880} text="¡PARÁ!" tail={[840, 1030]} />
       </Layer>
-      <NuevoTag f={f} />
       <HookTitle f={f} t0={-10} rip={0} line="¿Estrenás" tape="MATE?" />
       <SpoilerCard f={f} tape="PRIMERO" bottom="se cura" />
-      <Note id="n2" f={f} t0={40} x={470} y={1486} rot={2} lines={['si es de calabaza']} size={46} />
+      <Note id="n2" f={f} t0={40} x={110} y={800} rot={-2} lines={['si es de calabaza']} size={44} />
     </AbsoluteFill>
   );
 };
 
 const S3: React.FC = () => {
   const f = useF();
-  const tip = bombTipWorld(M3, B1);
+  const sipping = f >= 25 && f < 45;
+  const M: Xf = {x: 640, y: 1430, rot: -22, scale: 0.6};
+  const B: BombState = {x: 0, y: 110, ang: -22};
+  const tip = bombTipWorld(M, B);
+  const ps = 1.3;
+  // el pibe acerca la boca a la bombilla mientras toma
+  const px = tip[0] + (sipping ? 0 : -30);
+  const py = tip[1] + 346 * ps + (sipping ? 0 : 20);
+  const mood = f < 25 ? 'normal' : f < 45 ? 'normal' : 'puaj';
+  const AB = {x: 930, y: 1660, s: 1.1};
   return (
     <AbsoluteFill>
       <Layer>
-        <Mate id="m" f={f} {...M3} bomb={{...B1, suck: f >= 10 ? f - 10 : -1}} crack={iv(f, 45, 75, 0, 1)} />
-        <Cloud f={f} t0={30} x={830} y={800} tail={[tip[0] + 40, tip[1] + 10]} text="¡PUAJ!" size={84} />
+        <Person id="abuela" who="abuela" f={f} x={AB.x} y={AB.y} scale={AB.s} mood="serio" talk={f >= 85} part="body" enterT0={70} from="right" />
+        <Person id="pibe" who="pibe" f={f} x={px} y={py} scale={ps} mood={mood} talk={(f < 25) || (f >= 47 && f < 80)} sip={sipping} part="body" />
+        <Mate id="m" f={f} {...M} bomb={{...B, suck: sipping ? f - 25 : -1}} crack={iv(f, 47, 75, 0, 1)} />
+        <Person id="pibe" who="pibe" f={f} x={px} y={py} scale={ps} {...pibeHold(M, px, py, ps)} part="arms" />
+        <Person id="abuela" who="abuela" f={f} x={AB.x} y={AB.y} scale={AB.s} left={{to: [-20, -420]}} right={{a: 0}} part="arms" enterT0={70} from="right" />
+        <Cloud f={f} t0={47.5} x={700} y={880} tail={[px + 90, py - 470]} text="¡PUAJ!" size={84} />
       </Layer>
       <Header f={f} text="El error" sub={['usarlo de una']} />
-      <Note id="n3" f={f} t0={85} x={600} y={1420} lines={['gusto feo y', 'se puede rajar']} />
+      <Note id="n3" f={f} t0={95} x={70} y={600} lines={['gusto feo y', 'se puede rajar']} />
       <Layer>
-        <RubberStamp id="no" f={f} t0={75} x={270} y={700} rot={-12} text="ASÍ NO" color={C.rojo} w={380} h={170} size={124} />
+        <RubberStamp id="no" f={f} t0={85} x={800} y={560} rot={-12} text="ASÍ NO" color={C.rojo} w={380} h={170} size={124} />
       </Layer>
     </AbsoluteFill>
   );
@@ -75,17 +119,23 @@ const S4: React.FC = () => {
   const tOut = iv(f, 52, 60, 0, 1);
   const tPos: P = [tipTarget[0] + 700 * (1 - tIn) + 700 * tOut, tipTarget[1] - 120 * (1 - tIn) - 200 * tOut];
   const tRot = iv(f, 10, 22, -25, -68) + 40 * tOut;
-  // paso 3: cuchara raspando por dentro
   const sc = f >= 115 ? Math.sin(((f - 115) / 18) * Math.PI * 2) : 0;
   const spoonPos: P = [-95 + sc * 30, 70 + sc * 45];
-  const spoon = f >= 115 ? (
-    <g transform={`translate(${spoonPos[0]} ${spoonPos[1]}) rotate(${-14 + sc * 8})`}>
-      <Cuchara />
-    </g>
-  ) : undefined;
+  const spoon =
+    f >= 115 ? (
+      <g transform={`translate(${spoonPos[0]} ${spoonPos[1]}) rotate(${-14 + sc * 8})`}>
+        <Cuchara />
+      </g>
+    ) : undefined;
+  const AB = {x: 975, y: 1670, s: 0.95};
+  const PI = {x: 105, y: 1690, s: 0.9};
+  // la abuela señala lo que está pasando en cada paso
+  const target: P = f < 62 ? [720, 1000] : f < 112 ? [860, 1000] : [700, 1210];
   return (
     <AbsoluteFill>
       <Layer>
+        <Person id="pibe" who="pibe" f={f} x={PI.x} y={PI.y} scale={PI.s} mood={f >= 130 ? 'feliz' : 'sorpresa'} left={{a: 0}} right={{a: 10}} />
+        <Person id="abuela" who="abuela" f={f} x={AB.x} y={AB.y} scale={AB.s} mood="normal" talk={f < 172} part="body" />
         <Mate
           id="m"
           f={f}
@@ -96,6 +146,7 @@ const S4: React.FC = () => {
           cutT0={f >= 112 ? 112 : undefined}
           cutChildren={<Raspaditos f={f} f0={118} from={[-130, 40]} />}
         />
+        <Person id="abuela" who="abuela" f={f} x={AB.x} y={AB.y} scale={AB.s} left={{to: toLocal(target, AB.x, AB.y, AB.s), hand: 'point'}} right={{a: 0}} part="arms" />
         {f >= 8 && f < 62 && <Termo id="termo" f={f} x={tPos[0]} y={tPos[1]} rot={tRot} />}
         {f >= 22 && f < 54 && <Chorro f={f} from={tPos} to={hueco} grow={iv(f, 22, 32, 0, 1)} cut={iv(f, 46, 54, 0, 1)} />}
         <Reloj f={f} t0={64} x={840} y={800} />
@@ -118,13 +169,19 @@ const S4: React.FC = () => {
 
 const S5: React.FC = () => {
   const f = useF();
+  const PI = {x: 270, y: 1665, s: 1.15};
+  const AB = {x: 830, y: 1665, s: 1.15};
+  const M: Xf = {x: 490, y: 1440, rot: 0, scale: 0.5};
   return (
     <AbsoluteFill>
       <Layer>
-        <Mate id="m" f={f} x={540} y={1290} rot={0} scale={0.85} wet={1} />
-        <Dia f={f} t0={15} x={210} y={790} n={1} rot={-6} check={f >= 25} />
-        <Dia f={f} t0={35} x={540} y={770} n={2} rot={3} check={f >= 45} />
-        <Dia f={f} t0={55} x={870} y={790} n={3} rot={-3} check={f >= 65} />
+        <Dia f={f} t0={10} x={210} y={790} n={1} rot={-6} check={f >= 20} />
+        <Dia f={f} t0={25} x={540} y={770} n={2} rot={3} check={f >= 35} />
+        <Dia f={f} t0={40} x={870} y={790} n={3} rot={-3} check={f >= 50} />
+        <Person id="abuela" who="abuela" f={f} x={AB.x} y={AB.y} scale={AB.s} mood={f >= 80 ? 'feliz' : 'normal'} talk={f < 75} right={f >= 80 ? {to: [140, -440], hand: 'thumb'} : {a: 0}} left={{a: 0}} />
+        <Person id="pibe" who="pibe" f={f} x={PI.x} y={PI.y} scale={PI.s} mood={f >= 78 ? 'feliz' : 'normal'} talk={f >= 80 && f < 115} part="body" />
+        <Mate id="m" f={f} {...M} bomb={{x: 0, y: 110, ang: 3}} />
+        <Person id="pibe" who="pibe" f={f} x={PI.x} y={PI.y} scale={PI.s} {...pibeHold(M, PI.x, PI.y, PI.s)} part="arms" />
       </Layer>
       <Paper id="t5" f={f} t0={2.5} x={60} y={285} rot={-2} pad="16px 36px 26px">
         <Big size={118}>Repetilo</Big>
@@ -140,7 +197,19 @@ const S6: React.FC = () => {
   const f = useF();
   return (
     <Closing f={f} l1="Mandáselo" l2="al que estrena" tape="MATE NUEVO">
-      <Mate id="m" f={f} x={340} y={1330} rot={-6} scale={0.8} bomb={{x: 110, y: 130, ang: 10}} />
+      <Person
+        id="abuela"
+        who="abuela"
+        f={f}
+        x={290}
+        y={1665}
+        scale={1.05}
+        mood={f >= 70 ? 'guino' : 'feliz'}
+        talk={f >= 4 && f < 66}
+        right={{to: [150, -640], hand: 'point'}}
+        left={{a: 0}}
+        enterT0={0}
+      />
     </Closing>
   );
 };
