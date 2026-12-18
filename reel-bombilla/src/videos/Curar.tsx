@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill} from 'remotion';
+import {AbsoluteFill, Audio, staticFile} from 'remotion';
 import {C, P, iv, toWorld, Xf} from '../lib';
 import {Paper, Big, PriceTag} from '../paper';
 import {Mate, Cloud, RubberStamp, Termo, Chorro, BombState} from '../objects';
@@ -232,4 +232,10 @@ const S6: React.FC = () => {
 // duración de cada escena (frames a 30 fps), ajustada a las voces grabadas
 export const CURAR_DURS = [90, 135, 275, 310, 135, 100];
 export const CURAR_FRAMES = CURAR_DURS.reduce((a, b) => a + b, 0);
-export const Curar: React.FC = () => <SixScenes scenes={[S1, S2, S3, S4, S5, S6]} durs={CURAR_DURS} />;
+// música de fondo generada con tools/musica.py (ya trae la bajada de volumen bajo las voces)
+export const Curar: React.FC = () => (
+  <>
+    <SixScenes scenes={[S1, S2, S3, S4, S5, S6]} durs={CURAR_DURS} />
+    <Audio src={staticFile('musica/curar.wav')} />
+  </>
+);
