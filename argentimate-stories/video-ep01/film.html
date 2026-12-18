@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Raúl, el mate que nunca se retiró</title>
+<style>html,body{margin:0;background:#000}svg{display:block}</style></head>
+<body>
+<svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+{
+const W = 1080, H = 1920, CT = 1490; // counter top (world y)
+const svg = document.getElementById('s');
+const cx = document.createElement('canvas').getContext('2d');
+const F = "Inter, 'DejaVu Sans', sans-serif";
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+const ease = x => x * x * (3 - 2 * x);
+const lerp = (a, b, k) => a + (b - a) * k;
+const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+// ---------------- dialogue ----------------
+const LINES = [
+  {w:'B',t0:2.7,t1:5.6,s:'Che, ¿te acordás del mate que nos quedó esperando a una clienta?',h:['esperando']},
+  {w:'A',t0:5.7,t1:8.5,s:'¿Cuál? ¿El que ya tiene más antigüedad que nosotros?',h:['antigüedad']},
+  {w:'B',t0:8.7,t1:13.0,s:'Era una clienta de siempre, nos había comprado como cuatro veces… así que le hice el grabado sin seña.',h:['sin','seña.'],y:230},
+  {w:'A',t0:13.1,t1:15.2,s:'Pará, pará… ¿vos hiciste un grabado sin seña?',h:['sin','seña?'],y:200},
+  {w:'B',t0:15.3,t1:17.0,s:'Sí. ¿Qué podía salir mal?',h:['salir','mal?'],y:230},
+  {w:'B',t0:17.4,t1:20.3,s:'El trabajo quedó espectacular. Pero cuando llegó el momento de retirarlo…',h:['espectacular.'],off:'l',y:200},
+  {w:'A',t0:20.3,t1:21.5,s:'Empezaron las vueltas.',h:['vueltas.'],off:'r',y:260},
+  {w:'R',t0:25.4,t1:28.0,s:'“Mañana paso”, me dijo. Nunca aclaró qué mañana.',h:['qué','mañana.'],y:200},
+  {w:'A',t0:28.2,t1:31.6,s:'Este mate lleva tanto tiempo acá que ya conoce todos los secretos del negocio.',h:['secretos']},
+  {w:'R',t0:31.7,t1:33.8,s:'Sé quién se comió las medialunas del lunes.',h:['medialunas']},
+  {w:'B',t0:34.5,t1:36.2,s:'Para mí ya le tenemos que pagar aguinaldo.',h:['aguinaldo.'],y:220},
+  {w:'R',t0:36.4,t1:38.4,s:'¿Y las vacaciones cuándo me las dan?',h:['vacaciones']},
+  {w:'A',t0:39.7,t1:42.5,s:'Bueno. Después de tanta espera, decidimos darle una segunda oportunidad.',h:['segunda','oportunidad.']},
+  {w:'B',t0:42.6,t1:44.8,s:'Se llama Raúl y está buscando un nuevo dueño.',h:['Raúl']},
+  {w:'A',t0:44.9,t1:46.6,s:'Detalle: viene con grabado personalizado.',h:['personalizado.']},
+  {w:'B',t0:46.7,t1:48.9,s:'Personalizadísimo. Tanto que lo tuvimos que censurar.',h:['censurar.']},
+  {w:'A',t0:49.0,t1:51.4,s:'Si lo querés, comentá RAÚL y te pasamos todo por privado.',h:['RAÚL']},
+  {w:'B',t0:51.5,t1:52.3,s:'Eso sí…',h:[]},
+  {w:'AB',t0:52.4,t1:54.0,s:'…esta vez, con seña.',h:['con','seña.']},
+  {w:'R',t0:54.5,t1:57.6,s:'Hago envíos a todo el país. Ya tengo experiencia esperando.',h:['todo','el','país.'],y:560},
+];
+const END = 58.2;
+
+const talking = (who, t) => LINES.some(l => l.w.includes(who) && t >= l.t0 && t < l.t1 - 0.12);
+const mouth = (who, t) => talking(who, t) ? 0.2 + 0.8 * Math.abs(Math.sin(t * 15.3) * Math.sin(t * 6.1 + 1)) : 0;
+const blinkF = (t, o) => { const p = (t + o) % 3.6; return p < 0.13 ? Math.abs(p - 0.065) / 0.065 : 1; };
+
+// ---------------- palette ----------------
+const P = {wall:'#1c2a4b', panel:'#223358', shelf:'#eef1f6', ink:'#14203a', hl:'#c4d8ff',
+  skinA:'#f6cdb6', skinB:'#efc3a2', hairA:'#9a6a41', hairAd:'#76502f', hairB:'#3b2417', hairBd:'#22140c',
+  black:'#1e1f26', black2:'#2b2d36', apron:'#24386b', burg:'#7b2433'};
+
+// ---------------- defs ----------------
+const DEFS = `<defs>
+<radialGradient id="gB" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="#a7405a"/><stop offset=".55" stop-color="#7b2433"/><stop offset="1" stop-color="#4b1420"/></radialGradient>
+<linearGradient id="gS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f9"/><stop offset=".55" stop-color="#b3bbc6"/><stop offset="1" stop-color="#e2e6eb"/></linearGradient>
+<linearGradient id="gR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9d0d8"/><stop offset=".35" stop-color="#f7f8fa"/><stop offset="1" stop-color="#aeb6c1"/></linearGradient>
+<radialGradient id="gG" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#e6cf8f"/><stop offset="1" stop-color="#b99a52"/></radialGradient>
+<linearGradient id="gAm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b8681c"/><stop offset=".4" stop-color="#e79a3a"/><stop offset="1" stop-color="#a95c15"/></linearGradient>
+<linearGradient id="gSv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9aa3ae"/><stop offset=".45" stop-color="#eef1f4"/><stop offset="1" stop-color="#8e97a3"/></linearGradient>
+<radialGradient id="gLamp" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".55"/><stop offset="1" stop-color="#ffe7a8" stop-opacity="0"/></radialGradient>
+<linearGradient id="gCone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity=".12"/></linearGradient>
+<radialGradient id="gSpot" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".6" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#03060f" stop-opacity=".93"/></radialGradient>
+<linearGradient id="gSweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff6d8" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<clipPath id="cBand"><rect x="-104" y="-258" width="208" height="40"/></clipPath>
+<clipPath id="cTop"><ellipse cx="0" cy="-258" rx="108" ry="30"/><rect x="-104" y="-258" width="208" height="40"/></clipPath>
+</defs>`;
+
+// ---------------- shop background ----------------
+function lamp(x, y, on = 1) {
+  return `<line x1="${x}" y1="-10" x2="${x}" y2="${y - 60}" stroke="#0e1628" stroke-width="5"/>
+  <path d="M${x - 95},${y + 30} Q${x - 85},${y - 62} ${x},${y - 64} Q${x + 85},${y - 62} ${x + 95},${y + 30} Z" fill="#c7cdd6"/>
+  <path d="M${x - 95},${y + 30} Q${x},${y + 46} ${x + 95},${y + 30} Q${x},${y + 18} ${x - 95},${y + 30}Z" fill="${on ? '#fff3cf' : '#6f7684'}"/>
+  ${on ? `<ellipse cx="${x}" cy="${y + 150}" rx="230" ry="190" fill="url(#gLamp)"/>` : ''}`;
+}
+function shelfMate(x, y, k) {
+  if (k % 3 === 1) // silver cup
+    return `<path d="M${x - 34},${y} L${x - 40},${y - 92} L${x + 40},${y - 92} L${x + 34},${y} Z" fill="url(#gSv)"/>
+    <ellipse cx="${x}" cy="${y - 92}" rx="40" ry="8" fill="#5b6370"/>`;
+  const c = k % 3 === 2 ? '#2a2c33' : 'url(#gAm)';
+  return `<path d="M${x - 26},${y} Q${x - 50},${y - 40} ${x - 36},${y - 70} L${x + 36},${y - 70} Q${x + 50},${y - 40} ${x + 26},${y} Z" fill="${c}"/>
+  <rect x="${x - 38}" y="${y - 92}" width="76" height="24" rx="3" fill="url(#gSv)"/>
+  <ellipse cx="${x}" cy="${y - 92}" rx="38" ry="7" fill="#5a3a1c"/>
+  <path d="M${x - 22},${y - 58} q-8,22 2,44" stroke="#ffd79a" stroke-width="5" fill="none" opacity=".5"/>`;
+}
+function bg(head = true) {
+  let g = `<rect width="${W}" height="${H}" fill="${P.wall}"/>`;
+  for (let x = 45; x < W; x += 90) g += `<rect x="${x}" y="0" width="4" height="${H}" fill="${P.panel}"/>`;
+  g += `<path d="M380,0 L540,300 L700,0 Z" fill="#203058" opacity=".6"/>`;
+  if (head) g += `<text x="540" y="182" text-anchor="middle" font-family="${F}" font-weight="800" font-size="86" letter-spacing="18" fill="#c9d0dc">ARGENTIMATE</text>
+  <text x="540" y="238" text-anchor="middle" font-family="${F}" font-weight="600" font-size="27" letter-spacing="9" fill="#8f9bb0">MATES Y BOMBILLAS · ROSARIO</text>`;
+  g += lamp(40, 100) + lamp(1040, 100);
+  for (const [sy, n0] of [[640, 0], [930, 5]]) {
+    for (let i = 0; i < 6; i++) g += shelfMate(95 + i * 178 + (n0 ? 89 : 0) - (n0 ? 89 : 0) + (n0 % 2) * 0, sy, i + n0);
+    g += `<rect x="0" y="${sy}" width="${W}" height="22" fill="${P.shelf}"/><rect x="0" y="${sy + 22}" width="${W}" height="10" fill="#000" opacity=".2"/>`;
+  }
+  return g;
+}
+function counter(y = CT) {
+  let g = `<rect x="0" y="${y + 22}" width="${W}" height="${H - y}" fill="#18264a"/>`;
+  for (let x = 30; x < W; x += 75) g += `<rect x="${x}" y="${y + 22}" width="3" height="${H - y}" fill="#203159"/>`;
+  g += `<rect x="0" y="${y - 12}" width="${W}" height="36" rx="6" fill="#f2f4f8"/><rect x="0" y="${y + 18}" width="${W}" height="6" fill="#c9d0db"/>
+  <text x="540" y="${y + 345}" text-anchor="middle" font-family="${F}" font-weight="800" font-size="70" letter-spacing="16" fill="#aab4c7">ARGENTIMATE</text>`;
+  return g;
+}
+
+// ---------------- characters ----------------
+// o: {who,x,y,t,talk,blink,brow,ex,ey,tilt,wide,smile,wink,cough,shrug,hands:[[x,y],[x,y]],finger,pen,gourd}
+function head(o) {
+  const A = o.who === 'A', skin = A ? P.skinA : P.skinB;
+  const rx = A ? 118 : 104, ry = A ? 130 : 136;
+  let g = '';
+  // ears
+  g += `<ellipse cx="${-rx + 4}" cy="12" rx="${A ? 30 : 24}" ry="34" fill="${skin}"/><ellipse cx="${rx - 4}" cy="12" rx="${A ? 30 : 24}" ry="34" fill="${skin}"/>
+  <ellipse cx="${-rx + 2}" cy="14" rx="12" ry="18" fill="#d9a084" opacity=".6"/><ellipse cx="${rx - 2}" cy="14" rx="12" ry="18" fill="#d9a084" opacity=".6"/>`;
+  // hair back (B sides)
+  g += `<ellipse cx="0" cy="0" rx="${rx}" ry="${ry}" fill="${skin}"/>`;
+  if (!A) g += `<path d="M-100,40 Q-104,110 -20,134 Q0,138 20,134 Q104,110 100,40" fill="none" stroke="#d9a586" stroke-width="5" opacity=".5"/>`;
+  // cheeks
+  const bl = A ? .55 : .3 + (o.cough ? .4 : 0);
+  g += `<ellipse cx="-66" cy="52" rx="${A ? 30 : 24}" ry="18" fill="#ef9a96" opacity="${bl}"/><ellipse cx="66" cy="52" rx="${A ? 30 : 24}" ry="18" fill="#ef9a96" opacity="${bl}"/>`;
+  if (!A) for (let i = 0; i < 9; i++) g += `<circle cx="${(i % 2 ? 1 : -1) * (42 + rnd(i) * 40)}" cy="${30 + rnd(i + 9) * 26}" r="2.6" fill="#c88a68" opacity=".7"/>`;
+  // eyes
+  const open = o.blink * (o.wide ? 1.3 : 1);
+  for (const s of [-1, 1]) {
+    const ex = s * 45, wk = o.wink && s === 1;
+    if (wk || open < .15) { g += `<path d="M${ex - 22},4 Q${ex},${wk ? -8 : 12} ${ex + 22},4" stroke="#3b2a22" stroke-width="5" fill="none" stroke-linecap="round"/>`; continue; }
+    g += `<ellipse cx="${ex}" cy="4" rx="23" ry="${16 * open}" fill="#fff"/>`;
+    g += `<g transform="translate(${ex + o.ex * 8},${4 + o.ey * 5}) scale(1,${Math.min(1, open)})"><circle r="12.5" fill="${A ? '#6f8ea3' : '#4a2c1a'}"/><circle r="6.5" fill="#15110f"/><circle cx="4" cy="-4" r="3.4" fill="#fff"/></g>`;
+    g += `<path d="M${ex - 24},${4 - 13 * open} Q${ex},${4 - 22 * open} ${ex + 24},${4 - 13 * open}" stroke="#3b2a22" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+  }
+  // brows
+  const by = -40 - o.brow * 14 - (o.wide ? 6 : 0);
+  if (A) g += `<path d="M-74,${by + 4} L-20,${by} L-20,${by + 10} L-74,${by + 14}Z M74,${by + 4} L20,${by} L20,${by + 10} L74,${by + 14}Z" fill="${P.hairAd}"/>`;
+  else g += `<path d="M-72,${by + 10} Q-46,${by - 6} -18,${by + 4}" stroke="#2a170d" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M72,${by + 10} Q46,${by - 6} 18,${by + 4}" stroke="#2a170d" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+  // nose
+  g += `<path d="M2,14 Q-12,44 -4,50 Q4,54 14,48" stroke="${A ? '#d79a80' : '#cf9372'}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  // mouth
+  const m = o.talk;
+  if (o.smile) {
+    const k = .75 + .45 * m;
+    g += `<g transform="translate(0,78) scale(1,${k})"><path d="M-52,-8 Q0,52 52,-8 Q0,6 -52,-8Z" fill="#6b2427"/><path d="M-46,-5 Q0,6 46,-5 L42,8 Q0,16 -42,8Z" fill="#fff"/><path d="M-22,26 Q0,36 22,26 Q0,18 -22,26Z" fill="#d06a6a"/></g>`;
+  } else if (m > .05) {
+    g += `<ellipse cx="0" cy="80" rx="${20 + m * 4}" ry="${5 + m * 17}" fill="#6b2427"/><ellipse cx="0" cy="${84 + m * 10}" rx="${12 + m * 2}" ry="${2 + m * 5}" fill="#d06a6a"/>`;
+  } else if (o.cough) {
+    g += `<ellipse cx="0" cy="82" rx="16" ry="12" fill="#6b2427"/>`;
+  } else {
+    g += A ? `<path d="M-26,80 Q2,88 28,76" stroke="#b25a55" stroke-width="5.5" fill="none" stroke-linecap="round"/>`
+           : `<path d="M-30,76 Q0,96 30,76" stroke="#a54b48" stroke-width="5.5" fill="none" stroke-linecap="round"/>`;
+  }
+  // hair
+  if (A) {
+    g += `<path d="M-124,10 Q-150,-70 -118,-128 Q-92,-176 -40,-188 Q8,-206 52,-186 Q112,-172 136,-112 Q154,-52 126,10 Q118,-30 108,-44 Q88,-30 74,-58 Q58,-34 38,-48 Q22,-26 4,-56 Q-14,-30 -34,-50 Q-52,-28 -70,-56 Q-88,-30 -104,-46 Q-114,-20 -124,10Z" fill="${P.hairA}"/>`;
+    g += `<path d="M-90,-150 q20,-30 50,-28 M-20,-182 q30,-14 58,4 M50,-170 q34,6 54,40 M-118,-96 q6,-34 30,-52 M110,-120 q14,20 16,52" stroke="${P.hairAd}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+    g += `<path d="M-60,-196 q-6,-22 8,-34 M10,-208 q4,-20 22,-26 M80,-186 q14,-12 30,-10" stroke="${P.hairA}" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+  } else {
+    g += `<path d="M-108,-6 Q-122,-70 -104,-116 Q-86,-178 -10,-206 Q60,-232 104,-180 Q128,-140 112,-90 Q118,-50 106,-8 Q100,-50 92,-70 Q40,-112 -20,-104 Q-70,-98 -92,-70 Q-100,-40 -108,-6Z" fill="${P.hairB}"/>`;
+    g += `<path d="M-70,-110 Q-20,-170 70,-176 M-50,-96 Q10,-150 96,-140 M-90,-134 Q-40,-196 40,-206" stroke="${P.hairBd}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+    g += `<path d="M-30,52 Q0,46 30,52" stroke="#8a5a3e" stroke-width="5" fill="none" opacity=".35" transform="translate(0,6)"/>`;
+  }
+  return g;
+}
+function body(o) {
+  const A = o.who === 'A', sh = o.shrug ? -18 : 0;
+  let g = `<g transform="translate(0,${sh})">`;
+  g += `<path d="M-180,560 L-172,290 Q-160,200 -60,182 L60,182 Q160,200 172,290 L180,560Z" fill="${P.black}"/>`;
+  if (A) g += `<rect x="-40" y="100" width="80" height="80" fill="${P.skinA}"/><rect x="-66" y="128" width="132" height="76" rx="26" fill="${P.black2}"/>
+    <path d="M-50,150 h100 M-54,170 h108 M-50,190 h100" stroke="#17181e" stroke-width="4"/>`;
+  else g += `<rect x="-38" y="100" width="76" height="96" fill="${P.skinB}"/><path d="M-58,184 Q0,226 58,184" stroke="${P.black2}" stroke-width="12" fill="none"/>`;
+  g += `<path d="M-112,262 L112,262 L136,560 L-136,560Z" fill="${P.apron}"/>
+  <path d="M-98,276 L98,276 L118,560 M-98,276 L-118,560" stroke="#6f87bd" stroke-width="3" stroke-dasharray="10 8" fill="none"/>
+  <path d="M-100,264 L-58,${A ? 200 : 190} M100,264 L58,${A ? 200 : 190}" stroke="${P.apron}" stroke-width="16"/>
+  <text x="0" y="450" text-anchor="middle" font-family="${F}" font-weight="800" font-size="24" letter-spacing="5" fill="#c9d3ea">ARGENTIMATE</text>`;
+  return g + '</g>';
+}
+function arm(sx, sy, hx, hy, side, skin, finger) {
+  const mx = (sx + hx) / 2, my = (sy + hy) / 2, dx = hx - sx, dy = hy - sy, L = Math.hypot(dx, dy) || 1;
+  const ex = mx + (-dy / L) * 50 * side, ey = my + (dx / L) * 50 * side;
+  let g = `<path d="M${sx},${sy} Q${ex},${ey} ${hx},${hy}" stroke="${P.black}" stroke-width="80" stroke-linecap="round" fill="none"/>`;
+  g += `<circle cx="${hx}" cy="${hy}" r="36" fill="${skin}"/><ellipse cx="${hx - side * 26}" cy="${hy - 8}" rx="13" ry="20" fill="${skin}" stroke="#d39c80" stroke-width="2"/>`;
+  if (finger) g += `<rect x="${hx - 11}" y="${hy - 92}" width="22" height="66" rx="11" fill="${skin}" stroke="#d39c80" stroke-width="2"/>`;
+  return g;
+}
+function person(o) { // returns {back, front}
+  const bob = Math.sin(o.t * 2.2 + (o.who === 'A' ? 0 : 1.7)) * 3 + (o.cough ? Math.sin(o.t * 70) * 6 : 0);
+  const back = `<g transform="translate(${o.x},${o.y + bob})">${body(o)}<g transform="translate(${o.jx || 0},0) rotate(${o.tilt || 0})">${head(o)}</g></g>`;
+  const skin = o.who === 'A' ? P.skinA : P.skinB, sy = o.y + 262 + (o.shrug ? -18 : 0) + bob;
+  const hs = o.hands || [[o.x - 135, CT + 2], [o.x + 135, CT + 2]];
+  let front = arm(o.x - 150, sy, hs[0][0], hs[0][1], -1, skin, o.finger === 0) + arm(o.x + 150, sy, hs[1][0], hs[1][1], 1, skin, o.finger === 1);
+  return {back, front};
+}
+const base = (who, t, ex = {}) => Object.assign({who, t, x: who === 'A' ? 760 : 320, y: 1012, talk: mouth(who, t), blink: blinkF(t, who === 'A' ? 0 : 1.4), brow: 0, ex: 0, ey: 0, smile: who === 'B'}, ex);
+
+// ---------------- Raúl ----------------
+function mate(x, y, s, o = {}) {
+  const ph = o.ph || 0;
+  let g = `<g transform="translate(${x},${y}) rotate(${o.rot || 0}) scale(${s})">`;
+  g += `<ellipse cx="0" cy="3" rx="125" ry="15" fill="#000" opacity=".28"/>`;
+  const leg = (x1, x2, f) => `<path d="M${x1 - 14},-120 L${x1 + 14},-120 L${x2 + 14},-6 L${x2 - 14},-6Z" fill="#5d1a27"/><rect x="${x2 - 20}" y="-14" width="40" height="16" rx="5" fill="${f}"/>`;
+  g += leg(-84, -104, '#4f1521') + leg(84, 104, '#4f1521');
+  g += `<circle cx="0" cy="-140" r="112" fill="url(#gB)"/>`;
+  for (let i = 0; i < 14; i++) { const ex = (rnd(i) - .5) * 150, ey = -140 + (rnd(i + 20) - .5) * 150; g += `<ellipse cx="${ex}" cy="${ey}" rx="${8 + rnd(i + 40) * 14}" ry="${4 + rnd(i + 60) * 7}" fill="#5c1925" opacity=".35" transform="rotate(${rnd(i + 80) * 90} ${ex} ${ey})"/>`; }
+  g += `<path d="M-70,-200 Q-96,-150 -78,-96" stroke="#c4627a" stroke-width="12" fill="none" stroke-linecap="round" opacity=".45"/>`;
+  // front leg with braided stitching
+  g += `<path d="M-13,-222 L13,-222 L16,-6 L-16,-6Z" fill="#6c2030"/><rect x="-24" y="-14" width="48" height="16" rx="5" fill="#541824"/>`;
+  for (let k = 0; k < 9; k++) { const yy = -212 + k * 22; g += `<path d="M-19,${yy} l6,9 M19,${yy} l-6,9" stroke="#8f3446" stroke-width="4" stroke-linecap="round" opacity=".8"/>`; }
+  // chiselled band
+  g += `<rect x="-104" y="-258" width="208" height="40" fill="url(#gS)"/><g clip-path="url(#cBand)">`;
+  const off = ((ph * 60) % 60 + 60) % 60;
+  for (let k = -3; k <= 3; k++) {
+    const c = k * 60 + off;
+    g += `<path d="M${c - 22},-236 c0,-16 22,-16 22,-2 s-12,10 -12,0 M${c + 4},-232 c8,10 22,8 24,-6" stroke="#848d99" stroke-width="3" fill="none"/>
+    <path d="M${c + 30},-250 l8,12 l-8,12 l-8,-12Z" fill="none" stroke="#848d99" stroke-width="2.5"/><circle cx="${c - 6}" cy="-224" r="2" fill="#848d99"/><circle cx="${c + 14}" cy="-246" r="2" fill="#848d99"/>`;
+  }
+  const sx = 100 * Math.sin(ph * 0.7 + 0.9);
+  if (Math.cos(ph * 0.7 + 0.9) > 0) g += `<line x1="${sx}" y1="-258" x2="${sx}" y2="-218" stroke="#7e8793" stroke-width="3"/>`;
+  g += `</g>`;
+  // flat rim + engraving (always censored)
+  g += `<ellipse cx="0" cy="-258" rx="108" ry="30" fill="url(#gR)" stroke="#8d96a2" stroke-width="3"/>
+  <ellipse cx="0" cy="-256" rx="72" ry="18" fill="url(#gG)"/><path d="M-70,-256 Q0,-282 70,-256 Q0,-268 -70,-256" fill="#9c7f3e" opacity=".5"/>`;
+  const pal = ['#6b4c33', '#c9b8a6', '#dfe3e8', '#8e7560', '#a99482'];
+  const j = o.glitch ? Math.floor(o.glitch * 7) : 0;
+  for (let i = -6; i < 6; i++) for (let r = 0; r < 2; r++) g += `<rect x="${i * 10}" y="${-240 + r * 6}" width="10" height="6" fill="${pal[Math.floor(rnd(i * 3 + r * 17 + j) * 5)]}"/>`;
+  for (let i = -4; i < 4; i++) g += `<rect x="${i * 9}" y="${-286}" width="9" height="5" fill="${pal[Math.floor(rnd(i * 5 + 99 + j) * 5)]}"/>`;
+  for (const side of [-1, 1]) for (let r = 0; r < 2; r++) for (let i = 0; i < 2; i++) g += `<rect x="${side * 86 + (i - 1) * 8}" y="${-266 + r * 7}" width="8" height="7" fill="${pal[Math.floor(rnd(side * 9 + r * 5 + i * 3 + j) * 5)]}"/>`;
+  if (o.sweep !== undefined) g += `<g clip-path="url(#cTop)"><rect x="${-260 + o.sweep * 520}" y="-300" width="110" height="120" fill="url(#gSweep)" transform="skewX(-20)"/></g>`;
+  return g + '</g>';
+}
+
+// ---------------- props ----------------
+const box = (x, t) => `<g transform="translate(${x},${CT - 4}) rotate(${Math.sin(t * 6) * 1.5})"><rect x="-90" y="-92" width="180" height="92" rx="6" fill="#c49a64"/><rect x="-90" y="-92" width="180" height="22" fill="#b0854f"/><rect x="-8" y="-92" width="16" height="92" fill="#e8d6b4"/></g>`;
+const notebook = x => `<g transform="translate(${x},${CT - 4})"><path d="M-110,0 L-90,-26 L110,-26 L120,0Z" fill="#fbfbf6"/><path d="M-80,-10 h170 M-84,-18 h168" stroke="#9fb6e0" stroke-width="2"/></g>`;
+const pen = (x, y) => `<rect x="${x - 6}" y="${y - 70}" width="12" height="90" rx="5" fill="#2f5bb7" transform="rotate(-20 ${x} ${y})"/>`;
+const gourd = (x, y) => `<g transform="translate(${x},${y})"><path d="M-30,0 Q-44,-34 -26,-56 L26,-56 Q44,-34 30,0Z" fill="#8a5a2b"/><rect x="-28" y="-66" width="56" height="14" fill="url(#gSv)"/><line x1="8" y1="-60" x2="-30" y2="-100" stroke="#c9ced6" stroke-width="7" stroke-linecap="round"/></g>`;
+
+// ---------------- speech bubbles (screen space) ----------------
+function wrap(words, max, font) {
+  cx.font = font; const rows = []; let cur = [];
+  for (const w of words) { const test = [...cur, w].join(' '); if (cx.measureText(test).width > max && cur.length) { rows.push(cur); cur = [w]; } else cur.push(w); }
+  if (cur.length) rows.push(cur); return rows;
+}
+function bubble(l, t, targets) {
+  const fs = 58, font = `800 ${fs}px Inter`, R = l.w === 'R';
+  const words = l.s.split(' '), rows = wrap(words, 800, font);
+  cx.font = font; const sp = cx.measureText(' ').width, lh = fs * 1.22;
+  const widths = rows.map(r => cx.measureText(r.join(' ')).width);
+  const bw = Math.max(...widths) + 90, bh = rows.length * lh + 64;
+  let tx = targets.length ? targets.reduce((a, p) => a + p[0], 0) / targets.length : 540;
+  const bx = clamp(lerp(540, tx, .35), 40 + bw / 2, W - 40 - bw / 2), by = l.y || 300;
+  const ap = ease(seg(t, l.t0, l.t0 + .16)), fo = 1 - seg(t, l.t1 - .05, l.t1 + .15);
+  const sc = .85 + .15 * ap;
+  const fill = R ? '#6e1f2d' : '#ffffff', done = R ? '#fbecd0' : '#16223f', todo = R ? '#b88a92' : '#b3bcca', hl = R ? '#e2ad55' : P.hl;
+  let g = `<g opacity="${ap * fo}" transform="translate(${bx},${by + bh / 2}) scale(${sc}) translate(${-bx},${-(by + bh / 2)})">`;
+  g += `<rect x="${bx - bw / 2 + 6}" y="${by + 10}" width="${bw}" height="${bh}" rx="38" fill="#000" opacity=".25"/>`;
+  for (const p of targets) {
+    const dx = p[0] - bx, dy = p[1] - (by + bh), L = Math.hypot(dx, dy) || 1, k = Math.min(L, 110) / L;
+    const tipx = bx + dx * k * .9 + (p[0] > bx ? 30 : -30) * 0, tipy = by + bh + Math.max(dy * k, 60);
+    const bx0 = clamp(lerp(bx, p[0], .45), bx - bw / 2 + 60, bx + bw / 2 - 60);
+    g += `<path d="M${bx0 - 30},${by + bh - 4} L${clamp(tipx, 30, W - 30)},${tipy} L${bx0 + 30},${by + bh - 4}Z" fill="${fill}"/>`;
+  }
+  g += `<rect x="${bx - bw / 2}" y="${by}" width="${bw}" height="${bh}" rx="38" fill="${fill}" ${R ? 'stroke="#e2ad55" stroke-width="5"' : ''}/>`;
+  if (R) g += `<rect x="${bx - bw / 2 + 34}" y="${by - 22}" width="128" height="42" rx="21" fill="#e2ad55"/><text x="${bx - bw / 2 + 98}" y="${by + 8}" text-anchor="middle" font-family="${F}" font-weight="800" font-size="26" letter-spacing="3" fill="#3a1016">RAÚL</text>`;
+  const prog = seg(t, l.t0 + .1, l.t0 + .1 + (l.t1 - l.t0) * .78) * words.length;
+  let wi = 0;
+  rows.forEach((r, ri) => {
+    let x = bx - widths[ri] / 2; const y = by + 32 + lh * ri + fs * .95;
+    for (const w of r) {
+      const ww = cx.measureText(w).width, isH = l.h.includes(w), said = wi < prog;
+      if (isH) g += `<rect x="${x - 8}" y="${y - fs * .86}" width="${ww + 16}" height="${fs * 1.08}" rx="10" fill="${hl}" opacity="${said ? 1 : .45}"/>`;
+      g += `<text x="${x}" y="${y}" font-family="${F}" font-weight="800" font-size="${fs}" fill="${said ? (isH && R ? '#3a1016' : done) : todo}">${w.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</text>`;
+      x += ww + sp; wi++;
+    }
+  });
+  return g + '</g>';
+}
+
+// ---------------- scenes ----------------
+// each returns {world, cam:{x,y,z}, talkers:{A:[x,y],B:[x,y],R:[x,y]} (world), over:'' (screen)}
+function shop(t, A, B, M, opt = {}) {
+  let g = bg(!opt.nohead);
+  const pa = A && person(A), pb = B && person(B);
+  if (pa) g += pa.back; if (pb) g += pb.back;
+  g += counter();
+  if (opt.props) g += opt.props;
+  if (M && !M.held) g += mate(M.x, M.y, M.s, M);
+  if (pa) g += pa.front;
+  if (M && M.held) g += mate(M.x, M.y, M.s, M);
+  if (pb) g += pb.front;
+  if (opt.top) g += opt.top;
+  return g;
+}
+const mouthPt = o => [o.x, o.y + 80];
+
+function scene(t) {
+  // S1 night cold open
+  if (t < 2.5) {
+    const k = ease(seg(t, 0, 2.5));
+    let w = bg() + counter() + `<rect width="${W}" height="${H}" fill="#050a18" opacity=".82"/>`;
+    w += `<line x1="540" y1="-10" x2="540" y2="760" stroke="#0e1628" stroke-width="5"/><path d="M450,840 Q455,752 540,750 Q625,752 630,840Z" fill="#c7cdd6"/>
+      <path d="M450,840 L250,${CT + 30} L830,${CT + 30} L630,840Z" fill="url(#gCone)"/><ellipse cx="540" cy="842" rx="90" ry="10" fill="#fff3cf"/>`;
+    w += mate(540, CT, 1.05, {rot: t > 2.05 ? Math.sin((t - 2.05) * 20) * 2.2 * (1 - seg(t, 2.05, 2.45)) : 0});
+    for (let i = 0; i < 26; i++) { const px = 330 + rnd(i) * 420, py = 900 + ((rnd(i + 5) * 560 + t * 22 * (0.5 + rnd(i + 9))) % 560); w += `<circle cx="${px + Math.sin(t + i) * 8}" cy="${py}" r="${1.5 + rnd(i + 3) * 2.5}" fill="#ffe9b0" opacity="${.3 + rnd(i + 7) * .5}"/>`; }
+    const txt = 'Este mate lleva meses esperando.', n = Math.floor(seg(t, .2, 1.7) * txt.length);
+    const over = `<text x="540" y="330" text-anchor="middle" font-family="${F}" font-weight="800" font-size="62" fill="#f3e6c4">${txt.slice(0, n)}</text>`;
+    return {world: w, cam: {x: 540, y: lerp(1150, 1260, k), z: lerp(1.0, 1.22, k)}, over, T: {}};
+  }
+  // S2 hook
+  if (t < 8.6) {
+    const A = base('A', t, {ey: t < 8.0 ? 1 : 0, brow: t > 7.8 ? .7 : 0, hands: [[625, CT - 8], [870 + Math.sin(t * 9) * 6, CT - 30]]});
+    const B = base('B', t, {ex: .5, brow: t > 2.6 && t < 5.6 ? .5 : 0, hands: [[230 + Math.sin(t * 5) * 14, CT - 60], [410 - Math.sin(t * 5) * 14, CT - 60]]});
+    const props = box(320, t) + notebook(760);
+    return {world: shop(t, A, B, null, {props, top: pen(890 + Math.sin(t * 9) * 6, CT - 40)}), cam: {x: 540, y: 960, z: 1}, T: {A: mouthPt(A), B: mouthPt(B)}};
+  }
+  // S3 context: B medium close-up
+  if (t < 13.0) {
+    const k = ease(seg(t, 8.6, 13));
+    const cnt = Math.floor(seg(t, 10.0, 11.0) * 4);
+    const B = base('B', t, {ex: .3, brow: .4, hands: t > 9.4 && t < 10.0 ? [[230, CT - 40], [330, 1300]] : [[230, CT - 40], [440, 1330 - cnt * 6]]});
+    const A = base('A', t, {ex: -1, ey: .3});
+    return {world: shop(t, A, B, null, {props: notebook(760)}), cam: {x: lerp(300, 345, k), y: 1080, z: 1.55}, T: {B: mouthPt(B)}};
+  }
+  // S4 freeze + crash zoom on A
+  if (t < 15.25) {
+    const k = ease(seg(t, 13.0, 13.18)), turn = ease(seg(t, 13.2, 14.0));
+    const A = base('A', t, {ex: -turn, wide: true, brow: .9, tilt: -6 * turn, hands: [[625, CT - 8], [880, 1330]]});
+    const B = base('B', t);
+    return {world: shop(t, A, B, null, {props: notebook(760), top: pen(880, 1330)}), cam: {x: lerp(540, 755, k), y: lerp(960, 1040, k), z: lerp(1, 2.15, k)}, T: {A: mouthPt(A)}};
+  }
+  // S5 shrug
+  if (t < 17.0) {
+    const k = ease(seg(t, 15.25, 15.55));
+    const B = base('B', t, {shrug: k > .5, brow: .9, hands: [[lerp(200, 105, k), lerp(CT - 20, 1230, k)], [lerp(440, 545, k), lerp(CT - 20, 1230, k)]]});
+    return {world: shop(t, base('A', t), B, null), cam: {x: 330, y: 1060, z: 1.95}, T: {B: mouthPt(B)}};
+  }
+  // S6 hero product
+  if (t < 21.5) {
+    let w = `<rect width="${W}" height="${H}" fill="#121d38"/>`;
+    for (let i = 0; i < 16; i++) w += `<circle cx="${rnd(i) * W}" cy="${200 + rnd(i + 3) * 1100}" r="${30 + rnd(i + 6) * 70}" fill="${i % 3 ? '#f2b85a' : '#9fb6ff'}" opacity="${.07 + rnd(i + 2) * .1}"/>`;
+    w += `<path d="M0,1480 L1080,1480 L1080,1920 L0,1920Z" fill="#e9edf3"/><path d="M0,1480 L1080,1480" stroke="#fff" stroke-width="6"/>`;
+    const sp = seg(t, 18.6, 20.8);
+    w += mate(540, 1500, 2.15, {ph: t * .8, sweep: sp > 0 && sp < 1 ? sp : undefined});
+    let over = '';
+    if (t < 18.4) {
+      const rx = 540 + Math.sin(t * 13) * 70, ry = 1500 - 2.15 * 237;
+      w += `<rect x="440" y="80" width="200" height="120" rx="14" fill="#2b3346"/><rect x="520" y="200" width="40" height="40" fill="#4a5368"/>
+        <line x1="540" y1="240" x2="${rx}" y2="${ry}" stroke="#ff3d3d" stroke-width="5" opacity=".85"/><circle cx="${rx}" cy="${ry}" r="${10 + Math.sin(t * 40) * 3}" fill="#fff0f0"/><circle cx="${rx}" cy="${ry}" r="26" fill="#ff5a5a" opacity=".35"/>`;
+      for (let i = 0; i < 6; i++) { const a = (t * 3 + i) % 1; w += `<circle cx="${rx + Math.sin(i * 2 + t * 4) * 30 * a}" cy="${ry - a * 160}" r="${8 + a * 18}" fill="#c8cdd6" opacity="${.35 * (1 - a)}"/>`; }
+    }
+    if (t > 18.5) {
+      const a = ease(seg(t, 18.5, 18.8));
+      over += `<g opacity="${a}"><rect x="300" y="1560" width="480" height="76" rx="38" fill="#16223f"/><rect x="336" y="1590" width="30" height="24" rx="4" fill="#e2ad55"/><path d="M341,1592 v-8 a10,10 0 0 1 20,0 v8" stroke="#e2ad55" stroke-width="5" fill="none"/>
+        <text x="570" y="1610" text-anchor="middle" font-family="${F}" font-weight="700" font-size="32" fill="#fff">grabado personalizado</text></g>`;
+    }
+    return {world: w, cam: {x: 540, y: 960, z: lerp(1, 1.06, seg(t, 17, 21.5))}, over, T: {B: [40, 1700], A: [1040, 1700]}};
+  }
+  // S7 the run-around: door montage
+  if (t < 28.1) {
+    const ph = t < 23.1 ? 0 : t < 24.7 ? 1 : t < 26.3 ? 2 : 3;
+    const sky = [['#8fd0ff', '#d7f0ff'], ['#f08a4b', '#ffd27a'], ['#6b7686', '#98a3b2'], ['#0b1430', '#1c2a55']][ph];
+    const tint = ['#000', '#5a2a10', '#0a1020', '#02050f'][ph], to = [0, .15, .3, .55][ph];
+    let w = `<rect width="${W}" height="${H}" fill="${P.wall}"/>`;
+    for (let x = 45; x < W; x += 90) w += `<rect x="${x}" y="0" width="4" height="${H}" fill="${P.panel}"/>`;
+    w += `<defs><linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient><clipPath id="cDoor"><rect x="290" y="360" width="500" height="1000"/></clipPath></defs>`;
+    w += `<rect x="260" y="330" width="560" height="1060" fill="#0f1830"/><rect x="290" y="360" width="500" height="1000" fill="url(#gSky)"/><g clip-path="url(#cDoor)">`;
+    if (ph === 0) w += `<circle cx="680" cy="520" r="60" fill="#fff6c8"/>`;
+    if (ph === 1) w += `<circle cx="420" cy="1000" r="110" fill="#ffe1a0" opacity=".9"/>`;
+    if (ph === 3) for (let i = 0; i < 30; i++) w += `<circle cx="${300 + rnd(i) * 480}" cy="${380 + rnd(i + 1) * 600}" r="${1.5 + rnd(i + 2) * 2}" fill="#fff" opacity="${.4 + .6 * Math.abs(Math.sin(t * 3 + i))}"/>`;
+    w += `<rect x="290" y="1080" width="500" height="280" fill="#2a3346" opacity=".9"/><rect x="290" y="1060" width="500" height="20" fill="#596277"/>`;
+    if (ph === 2) {
+      const px = lerp(200, 900, seg(t, 24.75, 26.1));
+      w += `<g transform="translate(${px},1060)"><circle cy="-330" r="48" fill="#141a28"/><path d="M-70,-270 Q0,-300 70,-270 L80,0 L-80,0Z" fill="#141a28"/></g>`;
+      for (let i = 0; i < 60; i++) { const rx = 290 + rnd(i) * 520, ry = 360 + ((rnd(i + 4) * 1000 + t * 1400) % 1000); w += `<line x1="${rx}" y1="${ry}" x2="${rx - 10}" y2="${ry + 40}" stroke="#dfe8f5" stroke-width="3" opacity=".6"/>`; }
+    }
+    w += `</g><path d="M300,370 L480,370 L330,700 L300,700Z" fill="#fff" opacity=".12"/><rect x="740" y="820" width="22" height="120" rx="10" fill="#c9a24a"/>`;
+    const bell = t > 24.8 && t < 26 ? Math.sin((t - 24.8) * 22) * 18 * (1 - seg(t, 24.8, 26)) : 0;
+    w += `<g transform="translate(540,300) rotate(${bell})"><line x1="0" y1="-30" x2="0" y2="0" stroke="#c9a24a" stroke-width="4"/><path d="M-26,40 Q-26,0 0,0 Q26,0 26,40Z" fill="#d6ac4c"/><circle cy="44" r="7" fill="#a88634"/></g>`;
+    w += `<rect width="${W}" height="${H}" fill="${tint}" opacity="${to}"/>`;
+    if (ph === 3) w += `<path d="M640,0 L560,1560 L1080,1560 L1080,0Z" fill="#ffd98a" opacity=".08"/>`;
+    w += counter(1560).replace(/ARGENTIMATE<\/text>/, '</text>');
+    // phone
+    const vib = [21.9, 23.4, 25.0].some(v => t > v && t < v + .45) ? Math.sin(t * 90) * 4 : 0;
+    w += `<g transform="translate(${290 + vib},1556) rotate(-6)"><rect x="-130" y="-470" width="260" height="470" rx="34" fill="#111"/><rect x="-116" y="-450" width="232" height="430" rx="24" fill="#eef1f5"/>`;
+    const msgs = [[21.9, 'Mañana paso,'], [21.9, 'lo juro'], [23.4, 'Esta semana'], [23.4, 'sin falta'], [25.0, 'Uy, me surgió'], [25.0, 'algo']];
+    let my = -420;
+    for (let i = 0; i < msgs.length; i += 2) if (t > msgs[i][0]) { const a = ease(seg(t, msgs[i][0], msgs[i][0] + .2)); w += `<g opacity="${a}"><rect x="-104" y="${my}" width="190" height="94" rx="18" fill="#fff" stroke="#d2d8e2" stroke-width="2"/><text x="-90" y="${my + 38}" font-family="${F}" font-weight="600" font-size="25" fill="#222">${msgs[i][1]}</text><text x="-90" y="${my + 74}" font-family="${F}" font-weight="600" font-size="25" fill="#222">${msgs[i + 1][1]}</text></g>`; my += 120; }
+    w += `</g>`;
+    const lean = -3 - seg(t, 21.5, 23) * 3 + (ph === 3 ? 4 : 0);
+    w += mate(770, 1560, 1.3, {rot: lean});
+    const z = lerp(1, 1.04, seg(t, 21.5, 28.1));
+    return {world: w, cam: {x: 540, y: 960, z}, T: {R: [700, 1100]}};
+  }
+  // S8a two-shot "secrets"
+  if (t < 31.65) {
+    const A = base('A', t, {ex: -.4, ey: .8});
+    const B = base('B', t, {ex: .4, ey: .8, hands: [[200, CT - 10], [430, CT - 10]]});
+    return {world: shop(t, A, B, {x: 540, y: CT, s: 1.05}), cam: {x: 540, y: 1000, z: 1.05}, T: {A: mouthPt(A)}};
+  }
+  // S8b insert on Raúl
+  if (t < 33.85) {
+    const r = ease(seg(t, 31.7, 32.0)) * -6;
+    return {world: shop(t, base('A', t), base('B', t), {x: 540, y: CT, s: 1.05, rot: r}), cam: {x: 540, y: 1330, z: 2.15}, T: {R: [540, 1260]}};
+  }
+  // S8c choke + aguinaldo
+  if (t < 36.3) {
+    const choke = t > 33.95 && t < 34.6;
+    const B = base('B', t, {cough: choke, wide: choke, smile: !choke && t > 34.6, ex: choke ? -1 : 0, brow: choke ? 1 : .3,
+      hands: [[220, CT - 10], t < 34.6 ? [372, 1185] : [440, CT - 10]]});
+    const props = '';
+    const top = t < 34.6 ? gourd(372, 1205) : '';
+    return {world: shop(t, base('A', t), B, {x: 540, y: CT, s: 1.05}, {top}), cam: {x: 330, y: 1060, z: 1.9}, T: {B: mouthPt(B)}};
+  }
+  // S9a spotlight
+  if (t < 38.5) {
+    let w = shop(t, base('A', t), base('B', t), null) + `<rect width="${W}" height="${H}" fill="#03060f" opacity=".9"/>`;
+    w += `<path d="M500,700 L360,${CT + 20} L720,${CT + 20} L580,700Z" fill="url(#gCone)"/>`;
+    const wob = t > 36.35 && t < 36.9 ? Math.sin((t - 36.35) * 26) * 3 : 0;
+    w += mate(540, CT, 1.05, {rot: wob});
+    return {world: w, cam: {x: 540, y: lerp(1320, 1300, seg(t, 36.3, 38.5)), z: lerp(1.9, 2.05, seg(t, 36.3, 38.5))}, T: {R: [540, 1250]}};
+  }
+  // S9b awkward stare
+  if (t < 39.6) {
+    const turn = ease(seg(t, 38.5, 38.9));
+    const A = base('A', t, {ex: -turn, tilt: -5 * turn, blink: blinkF(t, 0.9)});
+    const B = base('B', t, {ex: turn, tilt: 5 * turn, brow: .3});
+    return {world: shop(t, A, B, {x: 540, y: CT, s: 1.05}), cam: {x: 540, y: 1000, z: 1.05 + seg(t, 38.5, 39.6) * .05}, T: {}};
+  }
+  // S10 adoption
+  if (t < 48.95) {
+    const k = ease(seg(t, 39.6, 48.9));
+    const thumb = t > 47.5 ? ease(seg(t, 47.5, 47.75)) : 0;
+    const my = 1478, mx = 350;
+    const B = base('B', t, {wink: t > 44.0 && t < 44.6, brow: .3, ex: .2, hands: [[mx - 122, my - 135], [lerp(mx + 122, mx + 25, thumb), lerp(my - 135, my - 228, thumb)]]});
+    const A = base('A', t, {ex: t > 45 && t < 46.6 ? -.6 : 0, hands: [[820, 1350], [700, 1335]]});
+    const glitch = t > 47.8 && t < 48.6 ? t : 0;
+    return {world: shop(t, A, B, {x: mx, y: my, s: 0.98, held: true, rot: Math.sin(t * 2) * 1.5, glitch, ph: t * .3}), cam: {x: lerp(540, 470, k), y: lerp(1000, 1120, k), z: lerp(1.05, 1.28, k)}, T: {A: mouthPt(A), B: mouthPt(B)}};
+  }
+  // S11 CTA
+  if (t < 54.2) {
+    const fing = t > 51.45 && t < 52.4;
+    const A = base('A', t, {ex: t > 52.3 ? -.8 : 0, brow: t > 52.3 ? .4 : 0});
+    const B = base('B', t, {finger: fing ? 1 : undefined, hands: fing ? [[220, CT - 10], [470, 1180]] : undefined, brow: fing ? .8 : 0});
+    let over = '';
+    if (t > 52.9) { const a = 1 - seg(t, 53.4, 54); over = `<text x="540" y="1600" text-anchor="middle" font-family="${F}" font-weight="800" font-size="90" fill="#f2c14e" opacity="${a}" transform="rotate(-6 540 1600)">¡SEÑA!</text>`; }
+    return {world: shop(t, A, B, {x: 540, y: CT, s: 1.05}), cam: {x: 540, y: 1000, z: 1.05}, over, T: {A: mouthPt(A), B: mouthPt(B)}};
+  }
+  // S12 end card
+  {
+    const k = ease(seg(t, 54.2, 58.2));
+    let w = `<rect width="${W}" height="${H}" fill="${P.wall}"/>`;
+    for (let x = 45; x < W; x += 90) w += `<rect x="${x}" y="0" width="4" height="${H}" fill="${P.panel}"/>`;
+    w += shelfMate(150, 1300, 0) + shelfMate(300, 1300, 1) + shelfMate(780, 1300, 2) + shelfMate(930, 1300, 3);
+    w += mate(540, 1300, 1.25, {rot: Math.sin(t * 2) * 1});
+    w += `<rect x="0" y="1300" width="${W}" height="26" fill="${P.shelf}"/><rect x="0" y="1326" width="${W}" height="10" fill="#000" opacity=".2"/>`;
+    const la = ease(seg(t, 54.25, 54.6));
+    w += `<image href="${window.LOGO || ''}" x="${540 - 170 * la}" y="${110 + 178 * (1 - la)}" width="${340 * la}" height="${357 * la}"/>`;
+    w += `<text x="540" y="1480" text-anchor="middle" font-family="${F}" font-weight="800" font-size="64" fill="#fff">@argentimate</text>
+      <text x="540" y="1550" text-anchor="middle" font-family="${F}" font-weight="600" font-size="36" fill="#9fb0cf">Envíos a todo el país</text>
+      <text x="540" y="1700" text-anchor="middle" font-family="${F}" font-weight="700" font-size="28" letter-spacing="6" fill="#6d7d9d">ARGENTIMATE STORIES · EP. 1</text>`;
+    const fade = seg(t, 57.7, 58.2);
+    w += `<rect width="${W}" height="${H}" fill="#000" opacity="${fade}"/>`;
+    return {world: w, cam: {x: 540, y: 960, z: lerp(1.06, 1, k)}, T: {R: [540, 900]}};
+  }
+}
+
+function frame(t) {
+  const sc = scene(t), c = sc.cam;
+  c.x = clamp(c.x, 540 / c.z, W - 540 / c.z); c.y = clamp(c.y, 960 / c.z, H - 960 / c.z);
+  const toS = p => [(p[0] - c.x) * c.z + W / 2, (p[1] - c.y) * c.z + H / 2];
+  let out = DEFS + `<g transform="translate(${W / 2},${H / 2}) scale(${c.z}) translate(${-c.x},${-c.y})">${sc.world}</g>`;
+  if (sc.over) out += sc.over;
+  for (const l of LINES) {
+    if (t < l.t0 || t > l.t1 + .15) continue;
+    const tg = [];
+    for (const who of l.w) { const p = sc.T && sc.T[who]; if (p) tg.push(l.off ? p : toS(p)); }
+    out += bubble(l, t, tg);
+  }
+  return out;
+}
+window.renderAt = t => { svg.innerHTML = frame(t); };
+window.END = END;
+}
+</script>
+</body></html>
