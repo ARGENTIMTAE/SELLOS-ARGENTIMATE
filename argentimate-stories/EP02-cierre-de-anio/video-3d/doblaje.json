@@ -1,0 +1,151 @@
+{
+ "1": [
+  {
+   "frase": "C01",
+   "canva": [
+    0.62,
+    5.94
+   ],
+   "velocidad": 1.07,
+   "fin_voz": 5.95
+  },
+  {
+   "frase": "N01",
+   "canva": [
+    7.72,
+    10.6
+   ],
+   "velocidad": 1.39,
+   "fin_voz": 10.62
+  }
+ ],
+ "2": [
+  {
+   "frase": "C02",
+   "canva": [
+    0.19,
+    5.21
+   ],
+   "velocidad": 1.4,
+   "fin_voz": 5.42
+  },
+  {
+   "frase": "N02",
+   "canva": [
+    5.9,
+    7.46
+   ],
+   "velocidad": 1.4,
+   "fin_voz": 8.13
+  },
+  {
+   "frase": "C03",
+   "canva": [
+    8.63,
+    11.6
+   ],
+   "velocidad": 0.8,
+   "fin_voz": 11.27
+  }
+ ],
+ "3": [
+  {
+   "frase": "N03",
+   "canva": [
+    0.4,
+    4.16
+   ],
+   "velocidad": 1.16,
+   "fin_voz": 4.17
+  },
+  {
+   "frase": "C04",
+   "canva": [
+    5.05,
+    8.63
+   ],
+   "velocidad": 1.36,
+   "fin_voz": 8.64
+  }
+ ],
+ "4": [
+  {
+   "frase": "N04",
+   "canva": [
+    0.2,
+    6.23
+   ],
+   "velocidad": 0.94,
+   "fin_voz": 6.22
+  },
+  {
+   "frase": "C05",
+   "canva": [
+    6.22,
+    11.91
+   ],
+   "velocidad": 1.15,
+   "fin_voz": 11.93
+  }
+ ],
+ "5": [
+  {
+   "frase": "N05",
+   "canva": [
+    0.26,
+    6.06
+   ],
+   "velocidad": 1.01,
+   "fin_voz": 6.08
+  }
+ ],
+ "6": [
+  {
+   "frase": "C06",
+   "canva": [
+    0.31,
+    2.48
+   ],
+   "velocidad": 1.21,
+   "fin_voz": 2.49
+  },
+  {
+   "frase": "N06",
+   "canva": [
+    3.58,
+    10.1
+   ],
+   "velocidad": 0.94,
+   "fin_voz": 10.08
+  }
+ ],
+ "7": [
+  {
+   "frase": "C07",
+   "canva": [
+    0.15,
+    5.8
+   ],
+   "velocidad": 1.17,
+   "fin_voz": 5.82
+  },
+  {
+   "frase": "N07",
+   "canva": [
+    5.82,
+    8.19
+   ],
+   "velocidad": 1.4,
+   "fin_voz": 9.34
+  },
+  {
+   "frase": "C08+N08",
+   "canva": [
+    9.33,
+    11.37
+   ],
+   "velocidad": 1.23,
+   "fin_voz": 11.37
+  }
+ ]
+}
