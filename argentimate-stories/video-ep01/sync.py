@@ -58,7 +58,7 @@ with wave.open('voces.wav', 'wb') as w:
 
 nf = int(round(NEW_END * FPS))
 mouth = {}
-for k in 'AB':
+for k in 'ABR':
     x = tracks[k]; hop = SR // FPS
     rms = np.array([np.sqrt(np.mean(x[i * hop:(i + 1) * hop] ** 2)) for i in range(nf)])
     ref = np.percentile(rms[rms > 1e-4], 90) if (rms > 1e-4).any() else 1
