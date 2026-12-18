@@ -111,6 +111,7 @@ export type PersonProps = {
   mood?: Mood;
   talk?: boolean;
   sip?: boolean; // boca cerrada en la bombilla
+  mouth?: number; // amplitud de la voz grabada (0..1); -1 = callado
   left?: Arm; // brazo izquierdo de la pantalla
   right?: Arm;
   part?: 'body' | 'arms' | 'all';
@@ -153,16 +154,17 @@ const ArmEl: React.FC<{side: 'l' | 'r'; arm: Arm; color: string; f: number}> = (
 };
 
 export const Person: React.FC<PersonProps> = (p) => {
-  const {id, who, f, scale = 1, mood = 'normal', talk, sip, left = {a: 0}, right = {a: 0}, part = 'all', enterT0, from = 'left'} = p;
+  const {id, who, f, scale = 1, mood = 'normal', talk, sip, mouth, left = {a: 0}, right = {a: 0}, part = 'all', enterT0, from = 'left'} = p;
   if (enterT0 !== undefined && f < enterT0) return null;
   const k = stepN(f);
   const j = jit(id, f);
   const slide = enterT0 === undefined ? 0 : 1 - iv(f, enterT0, enterT0 + 7.5, 0, 1);
   const x = p.x + (from === 'left' ? -1 : 1) * 700 * slide + j.x;
   const y = p.y + j.y;
-  const open = !!talk && !sip && random(`${id}mouth${k}`) > 0.38;
+  const speaking = mouth !== undefined ? mouth > 0.12 : !!talk;
+  const open = mouth !== undefined ? !sip && mouth > 0.12 : !!talk && !sip && random(`${id}mouth${k}`) > 0.38;
   const blink = random(`${id}blink${k}`) < 0.07;
-  const bob = talk ? (random(`${id}bob${k}`) - 0.5) * 6 : 0;
+  const bob = speaking ? (random(`${id}bob${k}`) - 0.5) * 6 : 0;
   const shirt = who === 'pibe' ? C.rojo : C.verde;
   const showBody = part !== 'arms';
   const showArms = part !== 'body';

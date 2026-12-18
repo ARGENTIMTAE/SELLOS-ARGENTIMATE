@@ -1,5 +1,6 @@
 import React from 'react';
-import {AbsoluteFill, Sequence, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Sequence, useCurrentFrame, Audio, staticFile} from 'remotion';
+import VOCES from './voces.json';
 import {C, W, H, P, stepF, iv, toWorld, rotP, Xf} from './lib';
 import {Kraft, Grain, Paper, Tape, Big, Typed} from './paper';
 import {CommonDefs, Scraps, BOMB_TIP, BombState, HardShadow} from './objects';
@@ -142,14 +143,33 @@ export const SCENES = [
   [630, 90],
 ] as const;
 
-export const SixScenes: React.FC<{scenes: React.FC[]}> = ({scenes}) => (
+export const SixScenes: React.FC<{scenes: React.FC[]; durs?: number[]}> = ({scenes, durs}) => {
+  const d = durs ?? SCENES.map((x) => x[1]);
+  const starts = d.map((_, i) => d.slice(0, i).reduce((a, b) => a + b, 0));
+  return (
   <AbsoluteFill style={{background: C.kraft}}>
     <Kraft />
     {scenes.map((S, i) => (
-      <Sequence key={i} from={SCENES[i][0]} durationInFrames={SCENES[i][1]}>
+      <Sequence key={i} from={starts[i]} durationInFrames={d[i]}>
         <S />
       </Sequence>
     ))}
     <Grain />
   </AbsoluteFill>
+  );
+};
+
+/* Voces grabadas: audio + volumen por cuadro para mover la boca */
+export type Voz = keyof typeof VOCES;
+export const vozLen = (v: Voz) => (VOCES[v] as number[]).length;
+// amplitud (0..1) de la voz v en el frame f de la escena si arrancó en start; -1 si no está sonando
+export const amp = (v: Voz, f: number, start: number) => {
+  const env = VOCES[v] as number[];
+  const i = Math.floor(f - start);
+  return i < 0 || i >= env.length ? -1 : env[i];
+};
+export const Voice: React.FC<{v: Voz; at: number}> = ({v, at}) => (
+  <Sequence from={at} durationInFrames={vozLen(v) + 2}>
+    <Audio src={staticFile(`voces/${v}.mp3`)} />
+  </Sequence>
 );
