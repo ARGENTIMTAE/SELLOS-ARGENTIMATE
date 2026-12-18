@@ -325,7 +325,7 @@ Y esta vez… sin seña.
 - **Diálogo:** P2-04, P1-03 (en off).
 - **SFX:** zumbido del láser; "shing" metálico al girar; música que sube.
 - **Referencias:** R9 (grabado), R7 y R8 (forma y patas).
-- **⚠ Recomendación fuerte:** este plano conviene **filmarlo con el Raúl real** (celular en 4K, giratoria de torta o a mano lenta) en vez de generarlo. Es el plano donde más se nota si el grabado sale distinto.
+- **⚠ Plano más delicado del video:** acá es donde más se nota si el mate cambia de forma. Generen varias tomas y quédense con la que tenga el mate **idéntico a R7/R8** (tres patas, banda cincelada, cuero bordó). Usen la función de *primer y último fotograma* con la misma imagen del mate en ambos extremos, para que la órbita no lo deforme.
 
 ### ESCENA 7: "Las vueltas" (montaje)
 - **Duración:** 6 s (4 planos de 1,5 s) · **Personajes:** Raúl
@@ -404,11 +404,15 @@ Y esta vez… sin seña.
    - **Paso 1. Fotograma clave (keyframe):** generen la imagen fija de cada escena con el *Keyframe prompt* + las referencias indicadas.
    - **Paso 2. Animación:** pasen ese fotograma a una herramienta de imagen a video con el *Motion prompt*.
    - **Paso 3. Lip-sync:** después de generar los audios (sección 3), usen una herramienta de sincronización labial sobre el clip de cada personaje.
-3. **Producto:** para los planos de detalle de Raúl (escenas 1, 6, 9b y 12), **la opción más fiel es filmar el mate real** y, si hace falta, darle el movimiento con edición. La IA tiende a inventar letras en grabados. Los prompts igual están, para cuando lo generen.
+3. **Todo es animación, el mate también.** Cómo animar a Raúl sin que se deforme:
+   - **Primero la hoja de producto (0-C):** genérenla, elijan la más fiel a R7–R9 y úsenla como referencia en **todas** las escenas donde aparece Raúl, junto con R7 y R9.
+   - **Movimientos chicos:** tambaleo, giro de pocos grados, inclinación hacia la puerta. Cuanto más chico el movimiento, menos se deforma. La "actuación" de Raúl la completan la voz, la cámara y el sonido.
+   - **Si el modelo lo deforma** (cambian las patas, desaparece la banda cincelada o le aparecen ojos), descarten la toma y regeneren con el mismo fotograma. No lo corrijan en edición.
+   - **Control de fidelidad por toma:** cuero bordó graneado · tres patas de cuero con costura trenzada · banda plateada cincelada con una unión vertical · virola plana pulida · grabado ilegible. Si falla uno, se regenera.
 4. **Siempre carguen las referencias en el orden indicado** (personaje → producto → escenografía).
 5. Ningún prompt genera texto, subtítulos, logos ni voces: todo eso se agrega en edición.
 
-> 🔒 **Grabado:** ningún prompt genera texto legible en la virola. En edición, el grabado se **pixela en todos los planos** donde aparezca, sea generado o filmado.
+> 🔒 **Grabado:** ningún prompt genera texto legible en la virola. En edición, el grabado se **pixela en todos los planos** donde aparezca, en todas las tomas.
 
 ---
 
@@ -439,7 +443,7 @@ Expression: two versions in the sheet: neutral, and wide open smile showing teet
 
 ```
 Product reference sheet of one single mate cup, 4 views (front with rim engraving facing camera, three-quarter, side, top-down into the cup), seamless warm-grey studio background, soft product lighting, true-to-life color.
-{{JONAS}}
+{{MATE}}
 {{STYLE}}
 {{NEG}}
 ```
@@ -452,7 +456,7 @@ Product reference sheet of one single mate cup, 4 views (front with rim engravin
 **Keyframe prompt**
 ```
 Night inside a closed mate shop. A single pendant lamp is on, casting a hard warm cone of light onto the center of a long white counter, where one mate cup sits completely alone. Everything else falls into deep navy shadow; shelves full of mates are barely visible behind. Dust particles float in the light beam. Lonely, melancholic, slightly comic mood. Medium-wide shot at counter height, 50mm lens.
-{{JONAS}}
+{{MATE}}
 {{SET}}
 Lighting: low-key, single warm 3200K overhead practical, background almost black navy, soft falloff, no other people.
 {{STYLE}}
@@ -539,12 +543,12 @@ Static frontal close-up. Character B shrugs, raising both palms, says a short li
 ```
 
 ### ESCENA 6 (6a + 6b)
-**Referencias:** R9, R8, R7 · **⚠ Preferible filmar el mate real**
+**Referencias:** R9, R8, R7, (hoja 0-C) · **⚠ Plano delicado: generen varias tomas**
 
 **Keyframe prompt 6a**
 ```
 Extreme macro shot of the flat polished silver rim of the mate cup inside a small laser engraving machine; a thin bright laser point finishes engraving dark-brown line art on the metal, with a faint wisp of smoke. Only the area being engraved is in focus.
-{{JONAS}}
+{{MATE}}
 Lighting: dark machine interior, bright laser point, warm rim highlights.
 {{STYLE}}
 {{NEG}}
@@ -552,7 +556,7 @@ Lighting: dark machine interior, bright laser point, warm rim highlights.
 **Keyframe prompt 6b**
 ```
 Hero product shot: the mate cup alone on the white counter, three-quarter view, flat silver rim facing camera with its small personalized engraving rendered soft and unreadable, golden backlight tracing the edge of the polished silver rim, soft front fill, navy background with warm bokeh from pendant lamps.
-{{JONAS}}
+{{MATE}}
 {{SET}}
 {{STYLE}}
 {{NEG}}
@@ -570,7 +574,7 @@ Slow 90-degree orbit around the mate cup on the white counter; a golden light sw
 ```
 Over-the-shoulder shot from just behind the mate cup, which sits in the foreground at frame right-bottom, three-quarter back view, slightly leaning toward the glass front door of the shop in the background (soft focus). Next to the mate, a smartphone lies face up with its screen glowing blank white (no interface, no text). Locked-off camera, 35mm lens, counter height.
 TIME OF DAY: [7a: bright sunny midday, cool daylight through the door] [7b: golden sunset light through the door] [7c: grey rainy afternoon, raindrops on the door glass, an unknown blurred silhouette opening the door] [7d: blue night outside, only the warm pendant lamp on]
-{{JONAS}}
+{{MATE}}
 {{SET}}
 {{STYLE}}
 {{NEG}}
@@ -589,7 +593,7 @@ Locked-off camera, identical framing. The mate cup in the foreground stays still
 Two-shot from behind the mate cup: the mate is in the out-of-focus foreground at the bottom of frame; behind the counter, both young adults lean on their elbows staring at it. Character A (right) looks at it contemplatively and talks seriously; Character B (left) holds a traditional mate gourd with a metal straw and smiles. Medium shot, 35mm.
 {{P1}}
 {{P2}}
-{{JONAS}}
+{{MATE}}
 {{SET}}
 Lighting: warm daytime, pendant lamps on, soft daylight from the door.
 {{STYLE}}
@@ -626,7 +630,7 @@ Close-up: Character B chokes on a sip of mate, coughs naturally, eyes go wide wi
 **Keyframe prompt 9a**
 ```
 Close-up of the mate cup on the white counter. The background lights are off; a single cold-warm spotlight from directly above isolates the mate like someone about to make a formal union demand. Dramatic, comic, solemn.
-{{JONAS}}
+{{MATE}}
 {{SET}}
 {{STYLE}}
 {{NEG}}
@@ -661,7 +665,7 @@ Static symmetrical two-shot. Both characters slowly turn their heads toward each
 Behind the counter, Character B holds the mate cup up toward the camera with both hands, gently, like presenting a puppy for adoption; the flat silver rim faces the lens; its small dark-brown personalized engraving is rendered soft and unreadable (it will be pixelated in post). Character B smiles warmly. Character A stands beside them with arms crossed, solemn, with a tiny smile. The mate is in sharp focus in the foreground, both characters slightly softer behind. Medium close shot, 50mm.
 {{P2}}
 {{P1}}
-{{JONAS}}
+{{MATE}}
 {{SET}}
 Lighting: the most beautiful light of the episode: warm golden key, backlight making the silver rim glow.
 {{STYLE}}
@@ -683,7 +687,7 @@ Slow push-in toward the mate held up by Character B, who speaks warmly with natu
 Frontal medium two-shot behind the white counter, both looking straight into the camera; the mate cup sits on the counter between them, rim engraving facing the lens. Character B raises an index finger as if saying "one more thing"; Character A gives a sideways glance at B with a firm half-smile. 35mm, eye level.
 {{P1}}
 {{P2}}
-{{JONAS}}
+{{MATE}}
 {{SET}}
 Lighting: warm daytime, pendants on.
 {{STYLE}}
@@ -703,7 +707,7 @@ Static frontal two-shot. Character A speaks directly to camera in a close, frien
 **Keyframe prompt**
 ```
 The mate cup placed proudly on a light pine wooden shelf among many other real Argentine mates (as in reference photo 5), front view with the rim engraving facing camera, warm clean light. Leave clear empty space in the upper third of the frame (navy wall) for a logo to be added in post.
-{{JONAS}}
+{{MATE}}
 {{SET}}
 {{STYLE}}
 {{NEG}}
@@ -800,7 +804,7 @@ Raúl pidió que aclaremos: no está enojado con nadie, solo quiere una casa con
   → Prueben la 1 en Instagram y la 3 en TikTok.
 - **Cuándo publicar:** **antes del 24/12** (aguinaldo + regalos de Navidad). Martes a jueves, de 19 a 21 h.
 - **Primera hora:** respondan **todos** los comentarios con la voz de Raúl (*"Raúl dice: ¿me adoptás? 🧉"*). Los "RAÚL" se contestan **por privado** con precio, fotos reales y medios de pago.
-- **Historias:** el mismo día, encuesta "¿Le damos vacaciones a Raúl? Sí / Que siga trabajando", y una historia con la foto real de Raúl (R6) y el link al privado.
+- **Historias:** el mismo día, encuesta "¿Le damos vacaciones a Raúl? Sí / Que siga trabajando", y una historia con un fotograma del video donde se vea Raúl (con el grabado pixelado) y el link al privado.
 - **Cuando se venda:** publiquen una historia de "Raúl se jubila / Raúl consiguió casa", con la caja de envío. Eso alimenta el episodio 2 y cierra la historia (la gente pregunta).
 - **Si nadie lo compra en 7 días:** pasan al cierre B (sorteo) como episodio 1.5 corto. La historia sigue.
 - **CTA natural:** nunca "comprá ya". El CTA siempre sale del chiste (adoptalo, etiquetá al amigo del "mañana paso", comentá su nombre).
@@ -836,8 +840,7 @@ Raúl pidió que aclaremos: no está enojado con nadie, solo quiere una casa con
 - [ ] **Confirmar el sorteo:** ¿sí o no? Define si se usa el cierre A (venta) o el B (sorteo).
 - [ ] **Precio de Raúl** listo para responder por privado.
 - [x] Fotos de frente, 3/4 y cenital de Raúl (R7–R9). ✔
-- [ ] Opcional: un **video de 360°** con el celular (giratoria o a mano), útil para las escenas 6 y 10.
-- [ ] **Filmar con el Raúl real** las escenas 1, 6, 9a y 12 (o al menos la 6): es la mejor garantía de fidelidad.
+- [ ] Generar primero la **hoja de producto 0-C** y aprobarla antes de animar cualquier escena con Raúl.
 - [x] **Privacidad:** el grabado original (con datos de la persona a quien iba a regalarse) está tapado en las referencias y se pixela en el video. El mate se llama **Raúl** solo como personaje. **Antes de publicar, revisen cuadro por cuadro que el grabado no se lea en ningún plano.**
 - [ ] **Decidir qué pasa con el grabado real al venderlo:** ¿se vende así o le cambian la virola y la regraban para el nuevo dueño? Si se puede regrabar, usen la línea opcional **P2-OPC** (sección 3).
 - [ ] **HEX exacto del azul** del logo para subtítulos y placas.
@@ -857,7 +860,7 @@ Raúl pidió que aclaremos: no está enojado con nadie, solo quiere una casa con
 ```
 **Raúl**
 ```
-{{JONAS}}
+{{MATE}}
 ```
 **Set**
 ```
