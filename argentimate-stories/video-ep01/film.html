@@ -118,7 +118,7 @@ function head(o) {
   g += `<ellipse cx="0" cy="0" rx="${rx}" ry="${ry}" fill="${skin}"/>`;
   if (!A) g += `<path d="M-100,40 Q-104,110 -20,134 Q0,138 20,134 Q104,110 100,40" fill="none" stroke="#d9a586" stroke-width="5" opacity=".5"/>`;
   // cheeks
-  const bl = A ? .55 : .3 + (o.cough ? .4 : 0);
+  const bl = A ? .55 : .3 + (o.guilty ? .45 : 0);
   g += `<ellipse cx="-66" cy="52" rx="${A ? 30 : 24}" ry="18" fill="#ef9a96" opacity="${bl}"/><ellipse cx="66" cy="52" rx="${A ? 30 : 24}" ry="18" fill="#ef9a96" opacity="${bl}"/>`;
   if (!A) for (let i = 0; i < 9; i++) g += `<circle cx="${(i % 2 ? 1 : -1) * (42 + rnd(i) * 40)}" cy="${30 + rnd(i + 9) * 26}" r="2.6" fill="#c88a68" opacity=".7"/>`;
   // eyes
@@ -143,8 +143,8 @@ function head(o) {
     g += `<g transform="translate(0,78) scale(1,${k})"><path d="M-52,-8 Q0,52 52,-8 Q0,6 -52,-8Z" fill="#6b2427"/><path d="M-46,-5 Q0,6 46,-5 L42,8 Q0,16 -42,8Z" fill="#fff"/><path d="M-22,26 Q0,36 22,26 Q0,18 -22,26Z" fill="#d06a6a"/></g>`;
   } else if (m > .05) {
     g += `<ellipse cx="0" cy="80" rx="${20 + m * 4}" ry="${5 + m * 17}" fill="#6b2427"/><ellipse cx="0" cy="${84 + m * 10}" rx="${12 + m * 2}" ry="${2 + m * 5}" fill="#d06a6a"/>`;
-  } else if (o.cough) {
-    g += `<ellipse cx="0" cy="82" rx="16" ry="12" fill="#6b2427"/>`;
+  } else if (o.guilty) {
+    g += `<path d="M-26,82 q9,-8 17,0 q9,8 17,0 q9,-8 17,0" stroke="#a54b48" stroke-width="5" fill="none" stroke-linecap="round"/>`;
   } else {
     g += A ? `<path d="M-26,80 Q2,88 28,76" stroke="#b25a55" stroke-width="5.5" fill="none" stroke-linecap="round"/>`
            : `<path d="M-30,76 Q0,96 30,76" stroke="#a54b48" stroke-width="5.5" fill="none" stroke-linecap="round"/>`;
@@ -175,18 +175,27 @@ function body(o) {
   return g + '</g>';
 }
 function arm(sx, sy, hx, hy, side, skin, finger) {
-  const mx = (sx + hx) / 2, my = (sy + hy) / 2, dx = hx - sx, dy = hy - sy, L = Math.hypot(dx, dy) || 1;
-  const ex = mx + (-dy / L) * 50 * side, ey = my + (dx / L) * 50 * side;
-  let g = `<path d="M${sx},${sy} Q${ex},${ey} ${hx},${hy}" stroke="${P.black}" stroke-width="80" stroke-linecap="round" fill="none"/>`;
-  g += `<circle cx="${hx}" cy="${hy}" r="36" fill="${skin}"/><ellipse cx="${hx - side * 26}" cy="${hy - 8}" rx="13" ry="20" fill="${skin}" stroke="#d39c80" stroke-width="2"/>`;
-  if (finger) g += `<rect x="${hx - 11}" y="${hy - 92}" width="22" height="66" rx="11" fill="${skin}" stroke="#d39c80" stroke-width="2"/>`;
+  // elbow hangs below the shoulder, a little outward; forearm goes to the hand
+  const ex = sx + side * 22, ey = Math.max(sy + 150, Math.min(hy + 40, sy + 210));
+  const ax = hx - ex, ay = hy - ey, L = Math.hypot(ax, ay) || 1, ux = ax / L, uy = ay / L;
+  const cx = hx - ux * 34, cy = hy - uy * 34; // cuff point
+  const ang = Math.atan2(uy, ux) * 180 / Math.PI;
+  let g = `<path d="M${sx},${sy} L${ex},${ey} L${cx},${cy}" stroke="#121318" stroke-width="66" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+  g += `<path d="M${sx},${sy} L${ex},${ey} L${cx},${cy}" stroke="${P.black2}" stroke-width="56" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+  g += `<path d="M${ex - side * 8},${ey - 30} q${side * 10},20 0,46" stroke="#17181f" stroke-width="4" fill="none" opacity=".6"/>`;
+  g += `<g transform="translate(${cx},${cy}) rotate(${ang})"><rect x="-12" y="-30" width="22" height="60" rx="8" fill="#17181f"/></g>`;
+  g += `<g transform="translate(${hx},${hy}) rotate(${ang - 90})">
+    <ellipse cx="0" cy="4" rx="27" ry="31" fill="${skin}" stroke="#c98f72" stroke-width="2.5"/>
+    <ellipse cx="${-side * 24}" cy="-4" rx="10" ry="18" transform="rotate(${-side * 30} ${-side * 24} -4)" fill="${skin}" stroke="#c98f72" stroke-width="2.5"/>
+    <path d="M-12,26 v8 M0,28 v8 M12,26 v8" stroke="#c98f72" stroke-width="2.5" stroke-linecap="round"/></g>`;
+  if (finger) g += `<rect x="${hx - 10}" y="${hy - 84}" width="20" height="62" rx="10" fill="${skin}" stroke="#c98f72" stroke-width="2.5"/>`;
   return g;
 }
 function person(o) { // returns {back, front}
-  const bob = Math.sin(o.t * 2.2 + (o.who === 'A' ? 0 : 1.7)) * 3 + (o.cough ? Math.sin(o.t * 70) * 6 : 0);
+  const bob = Math.sin(o.t * 2.2 + (o.who === 'A' ? 0 : 1.7)) * 3 ;
   const back = `<g transform="translate(${o.x},${o.y + bob})">${body(o)}<g transform="translate(${o.jx || 0},0) rotate(${o.tilt || 0})">${head(o)}</g></g>`;
   const skin = o.who === 'A' ? P.skinA : P.skinB, sy = o.y + 262 + (o.shrug ? -18 : 0) + bob;
-  const hs = o.hands || [[o.x - 135, CT + 2], [o.x + 135, CT + 2]];
+  const hs = o.hands || [[o.x - 115, CT + 4], [o.x + 115, CT + 4]];
   let front = arm(o.x - 150, sy, hs[0][0], hs[0][1], -1, skin, o.finger === 0) + arm(o.x + 150, sy, hs[1][0], hs[1][1], 1, skin, o.finger === 1);
   return {back, front};
 }
@@ -404,10 +413,8 @@ function scene(t) {
   // S8c choke + aguinaldo
   if (t < 36.3) {
     const choke = t > 33.95 && t < 34.6;
-    const B = base('B', t, {cough: choke, wide: choke, smile: !choke && t > 34.6, ex: choke ? -1 : 0, brow: choke ? 1 : .3,
-      hands: [[220, CT - 10], t < 34.6 ? [372, 1185] : [440, CT - 10]]});
-    const props = '';
-    const top = t < 34.6 ? gourd(372, 1205) : '';
+    const B = base('B', t, {guilty: choke, wide: choke, smile: !choke && t > 34.6, ex: choke ? -1 : 0, brow: choke ? 1 : .3});
+    const top = choke ? `<path d="M428,${915 + seg(t, 33.95, 34.6) * 30} q14,22 0,32 q-14,-10 0,-32Z" fill="#9fd3ff" stroke="#5aa0d8" stroke-width="3"/>` : '';
     return {world: shop(t, base('A', t), B, {x: 540, y: CT, s: 1.05}, {top}), cam: {x: 330, y: 1060, z: 1.9}, T: {B: mouthPt(B)}};
   }
   // S9a spotlight

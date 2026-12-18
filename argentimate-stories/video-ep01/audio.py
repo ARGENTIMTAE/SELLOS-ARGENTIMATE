@@ -173,9 +173,6 @@ def crickets(t0, d, g=0.12):
     s = np.sin(2 * np.pi * 4300 * tt) * (np.sin(2 * np.pi * 30 * tt) > .3) * (np.sin(2 * np.pi * 1.6 * tt) > 0)
     add(sfx, t0, s * env(len(tt), .05, .1), g)
 crickets(26.3, 1.8)
-add(sfx, 33.85, lowpass(noise(.4), .3) * env(int(.4 * SR), .02, .1), 0.3)  # sip
-for k in range(3):  # cough
-    add(sfx, 34.0 + k * .18, lowpass(noise(.12), .25) * env(int(.12 * SR), .003, .08), 0.5)
 crickets(38.5, 1.1, 0.14)
 tt = np.arange(int(.55 * SR)) / SR
 add(sfx, 47.85, np.sin(2 * np.pi * 1000 * tt) * env(len(tt), .005, .01), 0.25)  # censor beep
@@ -191,7 +188,7 @@ lvl = np.abs(vo)
 k = int(0.25 * SR)
 duck = np.convolve(lvl > 0.02, np.ones(k) / k, mode='same')
 duck = 1 - 0.6 * np.clip(duck * 3, 0, 1)
-mix = mus * 0.75 * duck + sfx * 0.7 + vo * 1.0
+mix = sfx * 0.6 + vo * 1.0  # sin música: la pone el usuario en edición
 mix /= max(1e-9, np.max(np.abs(mix))) / 0.85
 fo = int(.5 * SR)
 mix[-fo:] *= np.linspace(1, 0, fo)
