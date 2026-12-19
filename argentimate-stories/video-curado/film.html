@@ -288,9 +288,10 @@ function calendar(x, y, n, a, check) {
 }
 
 // ================= scene helpers =================
+const BOY = [[.3, 3.0], [29.72, 31.2]];   // tramos del audio que dice el chico: "¡Mirá!" y "¡Ahora sí!"
 const talking = (who, t) => {
-  if (who === 'C') return (t > .3 && t < 3.0);
-  return !(t > .3 && t < 3.0);
+  const boy = BOY.some(([a, b]) => t > a && t < b);
+  return who === 'C' ? boy : !boy;
 };
 function people(t, cfg) {
   // cfg: {C:{...} or null, V:{...} or null, cArms:[[hx,hy,point?],[...]], vArms, mate:{x,y,s,o, front:true}, scale}
@@ -402,16 +403,18 @@ function frame(t) {
   if (t < 31.5) {
     // F: repeat 2 or 3 days
     const happy = t > 29.5;
-    const C = {x: 310, y: 1100, bob: bob(0), eyes: happy ? 'happy' : 'open', smile: true, grin: happy, talk: 0, blink: blinkF(t, 0)};
+    const C = {x: 310, y: 1100, bob: bob(0), eyes: happy ? 'happy' : 'open', smile: true, grin: happy, talk: tk('C'), brow: t > 29.72 ? .5 : 0, tilt: t > 29.72 ? -4 : 0, blink: blinkF(t, 0)};
     const V = {x: 780, y: 1090, bob: bob(1.4), eyes: happy ? 'happy' : 'open', talk: tk('V'), smile: true, blink: blinkF(t, .7)};
     const mx = 380, my = 1530;
     g += bg();
     g += people(t, {C, V, ...holdArms(mx, my, .82), vArms: [[V.x - 110, CT - 6], [V.x + 110, CT - 6]],
       mate: {x: mx, y: my, s: .82, o: {held: true, yerba: .8, bombilla: true, interior: 'cured'}}});
     over += card([['REPETILO'], ['2 O 3 DÍAS', 'red']], 300, pop(t, 27.05, .3));
-    over += calendar(270, 780, 1, pop(t, 27.1), seg(t, 28.4, 28.7));
-    over += calendar(540, 780, 2, pop(t, 27.9), seg(t, 28.9, 29.2));
-    over += calendar(810, 780, 3, pop(t, 28.1), seg(t, 29.4, 29.7));
+    const calOut = 1 - seg(t, 29.65, 29.85);
+    over += calendar(270, 780, 1, pop(t, 27.1) * calOut, seg(t, 28.4, 28.7));
+    over += calendar(540, 780, 2, pop(t, 27.9) * calOut, seg(t, 28.9, 29.2));
+    over += calendar(810, 780, 3, pop(t, 28.1) * calOut, seg(t, 29.4, 29.7));
+    if (t > 29.72) { const [hx, hy] = toS(C.x, C.y + 112); over += speech('¡Ahora sí!', ['sí!'], 1, [470, hx + 150, hy - 70, 430], 640, pop(t, 29.75) * (1 - seg(t, 31.25, 31.5)), 80); }
     return g + over;
   }
   // G: share it
