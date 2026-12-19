@@ -28,8 +28,9 @@ const DEFS = `<defs>
 <linearGradient id="gHood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6f7f99"/><stop offset=".5" stop-color="#8495b0"/><stop offset="1" stop-color="#6c7c96"/></linearGradient>
 <linearGradient id="gBlouse" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#dfe4ee"/><stop offset=".5" stop-color="#f6f8fb"/><stop offset="1" stop-color="#dde2ec"/></linearGradient>
 <linearGradient id="gKettle" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9aa3ae"/><stop offset=".4" stop-color="#f1f3f6"/><stop offset="1" stop-color="#8a939f"/></linearGradient>
-<clipPath id="cBand"><path d="M-112,-268 L112,-268 L106,-206 L-106,-206Z"/></clipPath>
-<clipPath id="cIn"><ellipse cx="0" cy="-268" rx="84" ry="18"/></clipPath>
+<clipPath id="cBand"><path d="M-108,-306 L108,-306 L100,-250 L-100,-250Z"/></clipPath>
+<clipPath id="cIn"><ellipse cx="0" cy="-311" rx="80" ry="11"/></clipPath>
+<linearGradient id="gShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff" stop-opacity=".9"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 </defs>`;
 
 // ================= set =================
@@ -74,42 +75,51 @@ function counter() {
 // o: held, crack, yerba (0..1 heap), water (0..1), bombilla, interior: 'fresh'|'wet'|'cured', spoon (angle phase), nuevo
 function mate(x, y, s, o = {}) {
   let g = `<g transform="translate(${x},${y}) rotate(${o.rot || 0}) scale(${s})">`;
-  if (!o.held) g += `<ellipse cx="0" cy="4" rx="124" ry="15" fill="#000" opacity=".28"/>`;
-  g += `<path d="M-96,-110 Q-104,-50 -110,-6 L-64,-6 Q-56,-50 -44,-70Z" fill="#1b1b20"/>
-  <path d="M96,-110 Q104,-50 110,-6 L64,-6 Q56,-50 44,-70Z" fill="#1b1b20"/>
-  <path d="M-22,-50 Q-24,-26 -28,-4 L28,-4 Q24,-26 22,-50Z" fill="#26262d"/>
-  <path d="M-110,-6 L110,-6 L104,4 L-104,4Z" fill="#141418"/>
-  <path d="M-100,-100 Q-106,-52 -104,-12 M100,-100 Q106,-52 104,-12" stroke="#3a3a44" stroke-width="3" fill="none" stroke-dasharray="6 6"/>`;
-  g += `<path d="M-108,-206 Q-128,-150 -104,-96 Q-80,-48 0,-44 Q80,-48 104,-96 Q128,-150 108,-206Z" fill="url(#gLeather)"/>
-  <path d="M-80,-190 Q-102,-150 -84,-108" stroke="#6a6a74" stroke-width="10" fill="none" stroke-linecap="round" opacity=".55"/>`;
-  for (let i = 0; i < 12; i++) g += `<circle cx="${(rnd(i) - .5) * 160}" cy="${-170 + rnd(i + 9) * 110}" r="${1.5 + rnd(i + 3) * 2}" fill="#000" opacity=".35"/>`;
-  if (o.crack) { const k = o.crack; g += `<path d="M48,-200 L36,-170 L56,-150 L40,-120 L58,-96" stroke="#f6e2bf" stroke-width="${7 * k}" fill="none" stroke-linejoin="round" opacity="${k}"/><path d="M48,-200 L36,-170 L56,-150 L40,-120 L58,-96" stroke="#3a2a1a" stroke-width="${1.6 * k}" fill="none" opacity="${k}"/>`; }
-  g += `<path d="M-112,-268 L112,-268 L106,-206 L-106,-206Z" fill="url(#gBand)"/><g clip-path="url(#cBand)">`;
+  if (!o.held) g += `<ellipse cx="0" cy="4" rx="118" ry="14" fill="#000" opacity=".28"/>`;
+  // leather legs flowing out of the body + cross base
+  g += `<path d="M-74,-112 C-84,-70 -92,-34 -100,-2 L-56,-2 C-52,-30 -44,-62 -36,-84Z" fill="#18181d"/>
+  <path d="M74,-112 C84,-70 92,-34 100,-2 L56,-2 C52,-30 44,-62 36,-84Z" fill="#18181d"/>
+  <path d="M-24,-74 C-26,-46 -28,-22 -30,-2 L30,-2 C28,-22 26,-46 24,-74Z" fill="#232329"/>
+  <path d="M-104,-6 L104,-6 L100,6 L-100,6Z" fill="#111115"/>
+  <path d="M-82,-80 C-88,-50 -94,-26 -98,-8 M82,-80 C88,-50 94,-26 98,-8 M-22,-60 L-26,-8 M22,-60 L26,-8" stroke="#3b3b45" stroke-width="2.5" stroke-dasharray="5 6" fill="none"/>`;
+  // egg-shaped leather body
+  g += `<path d="M-100,-252 C-126,-192 -116,-124 -72,-90 C-40,-66 40,-66 72,-90 C116,-124 126,-192 100,-252Z" fill="url(#gLeather)"/>
+  <path d="M-74,-236 C-96,-196 -94,-150 -70,-118" stroke="#7a7a86" stroke-width="12" fill="none" stroke-linecap="round" opacity=".5"/>
+  <path d="M60,-236 C74,-206 76,-170 66,-140" stroke="#000" stroke-width="16" fill="none" stroke-linecap="round" opacity=".25"/>`;
+  for (let i = 0; i < 14; i++) g += `<circle cx="${(rnd(i) - .5) * 150}" cy="${-220 + rnd(i + 9) * 110}" r="${1.2 + rnd(i + 3) * 1.8}" fill="#000" opacity=".35"/>`;
+  if (o.crack) { const k = o.crack; g += `<path d="M44,-246 L30,-212 L52,-188 L34,-156 L54,-128" stroke="#f6e2bf" stroke-width="${7 * k}" fill="none" stroke-linejoin="round" opacity="${k}"/><path d="M44,-246 L30,-212 L52,-188 L34,-156 L54,-128" stroke="#3a2a1a" stroke-width="${1.6 * k}" fill="none" opacity="${k}"/>`; }
+  // wide chiselled band (diamond chain like the photo)
+  g += `<path d="M-108,-306 L108,-306 L100,-250 L-100,-250Z" fill="url(#gBand)"/><g clip-path="url(#cBand)">`;
   for (let i = -3; i <= 3; i++) {
-    const c = i * 64;
-    g += `<path d="M${c - 30},-237 L${c},-258 L${c + 30},-237 L${c},-216Z" fill="none" stroke="#7d8692" stroke-width="3"/>
-    <path d="M${c - 14},-237 L${c},-247 L${c + 14},-237 L${c},-227Z" fill="none" stroke="#7d8692" stroke-width="2.5"/>
-    <path d="M${c + 34},-262 q8,10 0,20 q-8,10 0,20" stroke="#8b94a0" stroke-width="2" fill="none"/>`;
+    const c = i * 70;
+    g += `<path d="M${c - 35},-278 L${c},-298 L${c + 35},-278 L${c},-258Z" fill="none" stroke="#727b88" stroke-width="3.5"/>
+    <path d="M${c - 18},-278 L${c},-288 L${c + 18},-278 L${c},-268Z" fill="#8a939f" opacity=".6"/>
+    <path d="M${c + 35},-278 L${c + 70 - 35},-278" stroke="#727b88" stroke-width="3"/>`;
   }
-  g += `</g><path d="M-112,-268 L112,-268" stroke="#f8f9fb" stroke-width="3"/>`;
-  g += `<ellipse cx="0" cy="-270" rx="122" ry="30" fill="url(#gSv)" stroke="#8d96a2" stroke-width="3"/>`;
+  g += `<rect x="-120" y="-306" width="240" height="56" fill="url(#gShine)" opacity=".5"/></g>
+  <path d="M-108,-306 L108,-306" stroke="#fafbfc" stroke-width="3"/><path d="M-100,-250 L100,-250" stroke="#6f7884" stroke-width="3"/>`;
+  // thin smooth flat rim + opening
+  g += `<path d="M-114,-306 L114,-306 L114,-312 L-114,-312Z" fill="#aeb6c1"/>
+  <ellipse cx="0" cy="-312" rx="114" ry="17" fill="url(#gSv)" stroke="#8d96a2" stroke-width="2.5"/>`;
   const inC = o.interior === 'cured' ? '#c9a868' : o.interior === 'wet' ? '#8a7340' : '#efe0b4';
-  g += `<ellipse cx="0" cy="-268" rx="84" ry="18" fill="${inC}"/><path d="M-82,-268 Q0,-292 82,-268 Q0,-280 -82,-268" fill="#000" opacity=".18"/>`;
-  if (o.water) g += `<g clip-path="url(#cIn)"><ellipse cx="0" cy="${-262 - 10 * o.water}" rx="84" ry="18" fill="#9fc6e8" opacity="${.5 + .3 * o.water}"/></g>`;
+  g += `<ellipse cx="0" cy="-311" rx="80" ry="11" fill="${inC}"/><path d="M-78,-311 Q0,-326 78,-311 Q0,-318 -78,-311" fill="#000" opacity=".2"/>`;
+  if (o.water) g += `<g clip-path="url(#cIn)"><ellipse cx="0" cy="${-306 - 8 * o.water}" rx="80" ry="11" fill="#9fc6e8" opacity="${.5 + .3 * o.water}"/></g>`;
   if (o.yerba) {
     const k = o.yerba;
-    g += `<path d="M-80,-268 Q-60,${-268 - 40 * k} 0,${-270 - 52 * k} Q60,${-268 - 40 * k} 80,-268Z" fill="#6f8f3a"/>`;
-    for (let i = 0; i < 14; i++) g += `<circle cx="${(rnd(i + 30) - .5) * 140 * k}" cy="${-270 - rnd(i + 40) * 40 * k}" r="${3 + rnd(i) * 3}" fill="${i % 2 ? '#8fae4c' : '#557029'}"/>`;
+    g += `<path d="M-76,-311 Q-56,${-311 - 34 * k} 0,${-313 - 46 * k} Q56,${-311 - 34 * k} 76,-311Z" fill="#6f8f3a"/>`;
+    for (let i = 0; i < 14; i++) g += `<circle cx="${(rnd(i + 30) - .5) * 130 * k}" cy="${-313 - rnd(i + 40) * 36 * k}" r="${3 + rnd(i) * 3}" fill="${i % 2 ? '#8fae4c' : '#557029'}"/>`;
   }
   if (o.spoon != null) {
-    const a = Math.sin(o.spoon) * 40;
-    g += `<g transform="translate(${a},-276) rotate(${-25 + a * .4})"><rect x="-5" y="-170" width="10" height="160" rx="5" fill="url(#gSv)"/><ellipse cx="0" cy="-6" rx="16" ry="22" fill="url(#gSv)" stroke="#8a939f" stroke-width="2"/></g>`;
-    for (let i = 0; i < 5; i++) g += `<circle cx="${a + (rnd(i + Math.floor(o.spoon * 3)) - .5) * 60}" cy="${-262 - rnd(i * 7) * 10}" r="3" fill="#8a7340"/>`;
+    const a = Math.sin(o.spoon) * 38;
+    g += `<g transform="translate(${a},-318) rotate(${-25 + a * .4})"><rect x="-5" y="-170" width="10" height="160" rx="5" fill="url(#gSv)"/><ellipse cx="0" cy="-6" rx="16" ry="22" fill="url(#gSv)" stroke="#8a939f" stroke-width="2"/></g>`;
+    for (let i = 0; i < 5; i++) g += `<circle cx="${a + (rnd(i + Math.floor(o.spoon * 3)) - .5) * 60}" cy="${-306 - rnd(i * 7) * 8}" r="3" fill="#8a7340"/>`;
   }
-  if (o.bombilla) g += `<g transform="translate(26,-284) rotate(18)"><rect x="-6" y="-190" width="12" height="200" rx="6" fill="url(#gSv)"/><rect x="-9" y="-196" width="18" height="16" rx="5" fill="#d7dce3"/></g>`;
-  if (o.nuevo) g += `<g transform="translate(150,-210) rotate(14) scale(${o.nuevo})"><rect x="-70" y="-30" width="140" height="60" rx="10" fill="#e2475f"/><text x="0" y="12" text-anchor="middle" font-family="${F}" font-weight="800" font-size="34" fill="#fff">NUEVO</text></g>`;
+  if (o.bombilla) g += `<g transform="translate(24,-322) rotate(18)"><rect x="-6" y="-190" width="12" height="200" rx="6" fill="url(#gSv)"/><rect x="-9" y="-196" width="18" height="16" rx="5" fill="#d7dce3"/></g>`;
+  if (o.nuevo) g += `<g transform="translate(150,-250) rotate(14) scale(${o.nuevo})"><rect x="-70" y="-30" width="140" height="60" rx="10" fill="#e2475f"/><text x="0" y="12" text-anchor="middle" font-family="${F}" font-weight="800" font-size="34" fill="#fff">NUEVO</text></g>`;
   return g + '</g>';
 }
+// tip of the bombilla in mate coordinates (used to bring it to the mouth)
+const STRAW_TIP = [24 + 196 * Math.sin(18 * Math.PI / 180), -322 - 196 * Math.cos(18 * Math.PI / 180)];
 
 // ================= characters =================
 function hand(x, y, ang, skin, sh, point) {
@@ -167,30 +177,36 @@ function cliente(o) {
   <path d="M-10,-150 Q10,-200 50,-196 Q30,-176 26,-150Z" fill="#3a2418"/><path d="M-60,-120 Q0,-150 70,-118" stroke="#29180f" stroke-width="6" fill="none"/>`;
   return g + `</g></g>`;
 }
-function vendedora(o) {
-  const skin = '#c98f6b', b = o.brow || 0;
+function vendedora(o) {   // la señora del video original: pelo gris con rodete, anteojos, saco verde
+  const skin = '#f3cfb3', b = o.brow || 0, hair = '#b8bcc6', hairD = '#9599a5';
   let g = `<g transform="translate(${o.x},${o.y + (o.bob || 0)})">`;
-  g += `<path d="M-150,-40 Q-170,160 -150,330 L150,330 Q170,160 150,-40Z" fill="#3a2418"/>`;
-  g += `<path d="M-200,520 L-190,300 Q-172,214 -76,198 L76,198 Q172,214 190,300 L200,520Z" fill="url(#gBlouse)"/>
-  <rect x="-38" y="120" width="76" height="96" fill="${skin}"/><path d="M-70,200 L0,290 L70,200" fill="${skin}"/><path d="M-76,198 L0,292 L76,198" stroke="#cfd6e2" stroke-width="10" fill="none"/>
-  <path d="M-116,300 L116,300 L136,520 L-136,520Z" fill="#24376a"/><path d="M-102,316 L102,316 L120,520 M-102,316 L-120,520 M-110,440 L110,440" stroke="#7a90c4" stroke-width="3" stroke-dasharray="10 8" fill="none"/>
-  <path d="M-108,300 L-96,200 M108,300 L96,200" stroke="#24376a" stroke-width="18"/><path d="M-108,300 L-96,200 M108,300 L96,200" stroke="#7a90c4" stroke-width="2.5" stroke-dasharray="8 6"/>
-  <text x="0" y="500" text-anchor="middle" font-family="${F}" font-weight="800" font-size="26" letter-spacing="5" fill="#d7def0">ARGENTIMATE</text>`;
+  g += `<path d="M-200,520 L-190,300 Q-172,214 -76,198 L76,198 Q172,214 190,300 L200,520Z" fill="#5d7d3c"/>
+  <path d="M-80,198 L80,198 L92,520 L-92,520Z" fill="#f1ead8"/><path d="M-80,198 L-30,250 L0,214 L30,250 L80,198" fill="#e7dfca" stroke="#d2c9b1" stroke-width="3"/>
+  ${[300, 370, 440, 505].map(yy => `<circle cx="0" cy="${yy}" r="9" fill="#1e1e22"/>`).join('')}
+  <path d="M-92,520 L-80,198 M92,520 L80,198" stroke="#46602c" stroke-width="10"/><path d="M-150,330 L-150,520 M150,330 L150,520" stroke="#4f6c32" stroke-width="5" stroke-dasharray="12 9" opacity=".7"/>
+  <rect x="-36" y="120" width="72" height="84" fill="${skin}"/>`;
   g += `<g transform="rotate(${o.tilt || 0})">`;
-  g += `<ellipse cx="-114" cy="20" rx="22" ry="32" fill="${skin}"/><ellipse cx="114" cy="20" rx="22" ry="32" fill="${skin}"/>
-  <circle cx="-116" cy="72" r="18" fill="none" stroke="#f2f4f8" stroke-width="6"/><circle cx="116" cy="72" r="18" fill="none" stroke="#f2f4f8" stroke-width="6"/>
+  g += `<ellipse cx="-114" cy="22" rx="22" ry="30" fill="${skin}"/><ellipse cx="114" cy="22" rx="22" ry="30" fill="${skin}"/>
   <path d="M-116,-20 Q-118,100 -56,138 Q0,158 56,138 Q118,100 116,-20 Q112,-128 0,-132 Q-112,-128 -116,-20Z" fill="${skin}"/>
-  <ellipse cx="-66" cy="64" rx="28" ry="16" fill="#e08a86" opacity=".45"/><ellipse cx="66" cy="64" rx="28" ry="16" fill="#e08a86" opacity=".45"/>`;
-  g += eye(-46, 30, {...o, skin}, '#3a2418', -1) + eye(46, 30, {...o, skin}, '#3a2418', 1);
-  g += `<path d="M-72,${-20 - b * 12} Q-46,${-32 - b * 12} -20,${-24 - b * 10}" stroke="#2c1a10" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M72,${-20 - b * 12} Q46,${-32 - b * 12} 20,${-24 - b * 10}" stroke="#2c1a10" stroke-width="9" fill="none" stroke-linecap="round"/>`;
-  g += `<path d="M2,40 Q-10,70 -2,76 Q8,80 16,74" stroke="#a96f50" stroke-width="5" fill="none" stroke-linecap="round"/>`;
-  g += `<g transform="translate(0,104)">${mouth(o, '#8a3d38')}</g>`;
-  g += `<path d="M-120,0 Q-132,-110 -30,-140 Q60,-156 116,-90 Q130,-50 120,0 Q110,-70 30,-96 Q-40,-102 -90,-60 Q-110,-34 -120,0Z" fill="#3a2418"/>
-  <circle cx="0" cy="-168" r="52" fill="#3a2418"/><path d="M-40,-178 Q0,-210 40,-178" stroke="#2a170d" stroke-width="6" fill="none"/>`;
+  <ellipse cx="-68" cy="70" rx="26" ry="15" fill="#ee9f9a" opacity=".5"/><ellipse cx="68" cy="70" rx="26" ry="15" fill="#ee9f9a" opacity=".5"/>
+  <path d="M-92,96 q10,10 22,10 M92,96 q-10,10 -22,10" stroke="#d9a88c" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  g += eye(-46, 30, {...o, skin}, '#4b3a30', -1) + eye(46, 30, {...o, skin}, '#4b3a30', 1);
+  // round glasses
+  g += `<circle cx="-46" cy="30" r="40" fill="none" stroke="#1f1f24" stroke-width="5"/><circle cx="46" cy="30" r="40" fill="none" stroke="#1f1f24" stroke-width="5"/>
+  <path d="M-6,26 Q0,20 6,26" stroke="#1f1f24" stroke-width="5" fill="none"/><path d="M-86,24 L-112,16 M86,24 L112,16" stroke="#1f1f24" stroke-width="4"/>`;
+  const ang = o.angry ? 1 : 0;
+  g += `<path d="M-80,${-22 - b * 10 - ang * 6} L-18,${-26 - b * 10 + ang * 10}" stroke="${hairD}" stroke-width="9" stroke-linecap="round"/><path d="M80,${-22 - b * 10 - ang * 6} L18,${-26 - b * 10 + ang * 10}" stroke="${hairD}" stroke-width="9" stroke-linecap="round"/>`;
+  g += `<path d="M2,46 Q-8,72 0,78 Q8,82 16,76" stroke="#c99478" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  g += `<g transform="translate(0,108)">${mouth(o, '#a3524c')}</g>`;
+  // grey hair: fringe, sides and bun
+  g += `<path d="M-124,30 Q-140,-100 -40,-136 Q40,-158 110,-112 Q142,-80 124,30 Q118,-20 106,-44 Q60,-66 0,-62 Q-60,-66 -104,-44 Q-118,-20 -124,30Z" fill="${hair}"/>
+  <path d="M-104,-44 Q0,-82 106,-44 Q60,-56 0,-54 Q-60,-56 -104,-44Z" fill="${hairD}" opacity=".6"/>
+  <ellipse cx="0" cy="-160" rx="54" ry="46" fill="${hair}"/><path d="M-36,-176 Q0,-204 36,-176 M-40,-150 Q0,-128 40,-150" stroke="${hairD}" stroke-width="5" fill="none"/>
+  <path d="M-70,-110 Q-20,-130 30,-120 M20,-130 Q70,-120 96,-88" stroke="${hairD}" stroke-width="5" fill="none" opacity=".8"/>`;
   return g + `</g></g>`;
 }
 const CS = ['#7d8eaa', '#5f6f89', '#f0c4a4', '#d9a07e'];   // customer sleeve, edge, skin, skin shade
-const VS = ['#eef1f6', '#cfd6e2', '#c98f6b', '#a96f50'];   // shop assistant
+const VS = ['#5d7d3c', '#46602c', '#f3cfb3', '#d9a888'];   // la señora (saco verde)
 
 // ================= graphics =================
 function wrap(words, max, font) {
@@ -295,8 +311,18 @@ function people(t, cfg) {
   let g = `<g transform="${SC}">${back}${cfg.armsBehindCounter ? mid : ''}</g>` + counter() + `<g transform="${SC}">${cfg.armsBehindCounter ? '' : mid}`;
   if (cfg.mate) g += mate(cfg.mate.x, cfg.mate.y, cfg.mate.s, cfg.mate.o);
   g += hands(cfg.vArms, VS) + hands(cfg.cArms, CS);
-  if (cfg.fingers) { const [fx, fy] = cfg.fingers; g += `<g transform="translate(${fx},${fy}) rotate(8)"><ellipse cx="20" cy="0" rx="34" ry="44" fill="${CS[2]}" stroke="${CS[3]}" stroke-width="2.5"/>${[0, 1, 2, 3].map(i => `<rect x="-26" y="${-34 + i * 20}" width="46" height="19" rx="9.5" fill="${CS[2]}" stroke="${CS[3]}" stroke-width="2.5"/>`).join('')}</g>`; }
+  if (cfg.fingers) {
+    const [fx, fy, fr] = cfg.fingers;
+    g += `<g transform="translate(${fx},${fy}) rotate(${fr || 0})"><path d="M18,-44 Q48,-30 46,6 Q44,40 14,48 L8,-40Z" fill="${CS[2]}" stroke="${CS[3]}" stroke-width="2.5"/>`;
+    [[-40, 52], [-19, 58], [2, 56], [23, 48]].forEach(([yy, len]) => g += `<path d="M${22},${yy} Q${22 - len * .55},${yy - 4} ${22 - len},${yy + 6}" stroke="${CS[3]}" stroke-width="21" stroke-linecap="round" fill="none"/><path d="M${22},${yy} Q${22 - len * .55},${yy - 4} ${22 - len},${yy + 6}" stroke="${CS[2]}" stroke-width="16" stroke-linecap="round" fill="none"/>`);
+    g += `<path d="M30,-46 Q4,-62 -14,-54" stroke="${CS[3]}" stroke-width="22" stroke-linecap="round" fill="none"/><path d="M30,-46 Q4,-62 -14,-54" stroke="${CS[2]}" stroke-width="17" stroke-linecap="round" fill="none"/></g>`;
+  }
   return g + `</g>`;
+}
+function holdArms(mx, my, s, rot = 0) {
+  const r = rot * Math.PI / 180, P = (lx, ly) => [mx + s * (lx * Math.cos(r) - ly * Math.sin(r)), my + s * (lx * Math.sin(r) + ly * Math.cos(r))];
+  const palm = P(-30, 10), side = P(104, -175);
+  return {cArms: [[palm[0], palm[1]], [side[0] + 26, side[1] + 6]], fingers: [side[0], side[1], rot]};
 }
 // screen point -> world (people layer scaled around (540,CT))
 const toS = (x, y, sc = 1.2) => [540 + (x - 540) * sc, CT + (y - CT) * sc];
@@ -309,12 +335,12 @@ function frame(t) {
     // A + B + C: "¡Mirá!" / "¿Estrenás mate?" / "¡Pará!" / "Spoiler: primero se cura"
     const vin = ease(seg(t, 3.25, 3.7));                // shop assistant slides in
     const C = {x: lerp(540, 310, ease(seg(t, 3.2, 3.6))), y: 1100, bob: bob(0), eyes: t < 3.3 ? (tk('C') > .05 || t < 2.2 ? 'happy' : 'open') : 'wide', brow: t > 3.3 ? .8 : .2, talk: tk('C'), smile: t < 3.3, oh: t > 3.35 && t < 7.5 && !(t > 5 && t < 6), blink: blinkF(t, 0)};
-    const V = vin > 0 ? {x: lerp(1300, 780, vin), y: 1090, bob: bob(1.4), eyes: t < 4.8 ? 'open' : 'closed', brow: t < 4.8 ? .6 : .3, talk: tk('V'), smile: true, blink: blinkF(t, .7)} : null;
+    const V = vin > 0 ? {x: lerp(1300, 780, vin), y: 1090, bob: bob(1.4), eyes: t < 4.8 ? 'open' : 'happy', angry: t < 4.8, brow: t < 4.8 ? 0 : .3, talk: tk('V'), smile: true, blink: blinkF(t, .7)} : null;
     const mx = C.x + 40, my = 1530 - 30 * ease(seg(t, .0, .4)) + Math.sin(t * 3) * 6;
     g += bg();
     const vPoint = V ? [V.x - 230, 1290 - 40 * Math.sin(t * 6) * seg(t, 3.3, 3.6) * (1 - seg(t, 4.6, 5))] : null;
-    g += people(t, {C, V, cArms: [[mx - 46, my + 4], [mx + 92, my - 128]], vArms: V ? [[vPoint[0], vPoint[1], true, -60], [V.x + 110, CT - 6]] : null,
-      mate: {x: mx, y: my, s: .9, o: {held: true, nuevo: t < 3.3 ? pop(t, .4) : 0}}, fingers: [mx + 92 - 22, my - 130]});
+    g += people(t, {C, V, ...holdArms(mx, my, .85), vArms: V ? [[vPoint[0], vPoint[1], true, -60], [V.x + 110, CT - 6]] : null,
+      mate: {x: mx, y: my, s: .85, o: {held: true, nuevo: t < 3.3 ? pop(t, .4) : 0}}});
     if (t < 3.3) {
       const [hx, hy] = toS(C.x + 100, C.y + 40);
       over += speech('¡Mirá!', [], 1, [hx + 120, hx + 40, hy - 20, 820], 650, pop(t, .25) * (1 - seg(t, 3.0, 3.25)), 76);
@@ -333,11 +359,20 @@ function frame(t) {
     const vin = ease(seg(t, 11.3, 11.8));
     const C = {x: lerp(540, 330, ease(seg(t, 11.2, 11.7))), y: 1100, bob: bob(0), eyes: puaj ? 'squeeze' : 'closed', puaj: puaj && t < 13.2, brow: puaj ? -.4 : 0, talk: 0, tilt: puaj ? -6 : 4, oh: false};
     if (t >= 13.2) Object.assign(C, {eyes: 'open', puaj: false, oh: true, brow: .6});
-    const V = vin > 0 ? {x: lerp(1300, 800, vin), y: 1090, bob: bob(1.4), eyes: 'open', ex: -.8, brow: .4, talk: tk('V'), smile: false, blink: blinkF(t, .7)} : null;
-    const mx = C.x + 70, my = drink ? 1440 : 1520, rot = drink ? -18 : 0;
+    const V = vin > 0 ? {x: lerp(1300, 800, vin), y: 1090, bob: bob(1.4), eyes: 'open', ex: -.8, angry: t < 13.4, brow: 0, talk: tk('V'), smile: false, blink: blinkF(t, .7)} : null;
+    const rot = drink ? -16 : 0, ms = .8;
+    let mx = C.x + 70, my = 1525;
+    if (drink) {   // bring the bombilla tip to his mouth
+      const r = rot * Math.PI / 180, tx = STRAW_TIP[0] * Math.cos(r) - STRAW_TIP[1] * Math.sin(r), ty = STRAW_TIP[0] * Math.sin(r) + STRAW_TIP[1] * Math.cos(r);
+      const k = ease(seg(t, 7.55, 7.95)), mouthX = C.x - 6, mouthY = C.y + 112 + C.bob;
+      mx = lerp(C.x + 70, mouthX - ms * tx, k); my = lerp(1525, mouthY - ms * ty, k);
+    } else { const k = ease(seg(t, 9.3, 9.7)); const r = -16 * Math.PI / 180;
+      const tx = STRAW_TIP[0] * Math.cos(r) - STRAW_TIP[1] * Math.sin(r), ty = STRAW_TIP[0] * Math.sin(r) + STRAW_TIP[1] * Math.cos(r);
+      mx = lerp(C.x - 6 - ms * tx, C.x + 70, k); my = lerp(C.y + 112 - ms * ty, 1525, k); }
     g += bg();
-    g += people(t, {C, V, cArms: [[mx - 40, my + 6], [mx + 96, my - 126]], vArms: V ? [[C.x + 180, 1250, true, -80], [V.x + 110, CT - 6]] : null,
-      mate: {x: mx, y: my, s: .82, o: {held: true, yerba: 1, bombilla: true, rot, crack: seg(t, 11.0, 11.6)}}, fingers: [mx + 74, my - 128]});
+    const rr = drink ? rot : rot * (1 - ease(seg(t, 9.3, 9.7)));
+    g += people(t, {C, V, ...holdArms(mx, my, ms, rr), vArms: V ? [[C.x + 190, 1250, true, -80], [V.x + 110, CT - 6]] : null,
+      mate: {x: mx, y: my, s: ms, o: {held: true, yerba: 1, bombilla: true, rot: rr, crack: seg(t, 11.0, 11.6)}}});
     over += card([['EL ERROR']], 300, pop(t, 7.55, .3), 'usarlo de una');
     if (t > 10.9) over += pill(90, 590, 'gusto feo y se puede rajar', pop(t, 10.9, .3));
     if (puaj && t < 13.2) { const [hx, hy] = toS(C.x - 60, C.y - 150); over += speech('¡PUAJ!', [], 1, [hx, hx + 20, hy + 10, 300], 700, pop(t, 9.35), 70, true); }
@@ -355,7 +390,7 @@ function frame(t) {
     const V = {x: 900, y: 1250, bob: bob(1.4), eyes: t > 22.7 ? 'happy' : 'open', ex: -1, talk: tk('V'), smile: true, blink: blinkF(t, .7)};
     g += people(t, {C, V, scale: 1.0, armsBehindCounter: true, cArms: [[C.x - 110, CT - 6], [C.x + 110, CT - 6]],
       vArms: [[V.x - 120, 1260 + Math.sin(t * 4) * 8, true, -40], [V.x + 110, CT - 6]]});
-    g += mate(540, CT + 10, 1.75, {yerba, water, interior, spoon: step === 3 && t > 20.3 && t < 22.6 ? t * 9 : null, crack: 0});
+    g += mate(540, CT + 10, 1.55, {yerba, water, interior, spoon: step === 3 && t > 20.3 && t < 22.6 ? t * 9 : null, crack: 0});
     if (step === 1 && t < 17.9) { const k = ease(seg(t, 16.75, 17.0)); g += kettle(lerp(1150, 880, k), 830, lerp(0, -38, ease(seg(t, 16.9, 17.1))), 1); if (t > 17.0) g += `<path d="M${710},${780} Q${600},${820} ${560},${CT - 470}" stroke="#bfe3ff" stroke-width="14" fill="none" stroke-dasharray="26 12" stroke-dashoffset="${-t * 200}" opacity=".9"/>`; }
     over += pill(50, 300, 'Yerba usada y agua caliente', pop(t, 16.75, .3), 1);
     over += pill(50, 420, 'Dejalo 24 horas', pop(t, 17.9, .3), 2);
@@ -368,11 +403,11 @@ function frame(t) {
     // F: repeat 2 or 3 days
     const happy = t > 29.5;
     const C = {x: 310, y: 1100, bob: bob(0), eyes: happy ? 'happy' : 'open', smile: true, grin: happy, talk: 0, blink: blinkF(t, 0)};
-    const V = {x: 780, y: 1090, bob: bob(1.4), eyes: happy ? 'happy' : 'closed', talk: tk('V'), smile: true};
+    const V = {x: 780, y: 1090, bob: bob(1.4), eyes: happy ? 'happy' : 'open', talk: tk('V'), smile: true, blink: blinkF(t, .7)};
     const mx = 380, my = 1530;
     g += bg();
-    g += people(t, {C, V, cArms: [[mx - 46, my + 4], [mx + 92, my - 128]], vArms: [[V.x - 110, CT - 6], [V.x + 110, CT - 6]],
-      mate: {x: mx, y: my, s: .85, o: {held: true, yerba: .8, bombilla: true, interior: 'cured'}}, fingers: [mx + 70, my - 130]});
+    g += people(t, {C, V, ...holdArms(mx, my, .82), vArms: [[V.x - 110, CT - 6], [V.x + 110, CT - 6]],
+      mate: {x: mx, y: my, s: .82, o: {held: true, yerba: .8, bombilla: true, interior: 'cured'}}});
     over += card([['REPETILO'], ['2 O 3 DÍAS', 'red']], 300, pop(t, 27.05, .3));
     over += calendar(270, 780, 1, pop(t, 27.1), seg(t, 28.4, 28.7));
     over += calendar(540, 780, 2, pop(t, 27.9), seg(t, 28.9, 29.2));
