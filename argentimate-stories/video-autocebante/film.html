@@ -409,8 +409,8 @@ function auto(x, y, s, o = {}) {
     <rect x="-70" y="${-24 - 440 * o.water}" width="140" height="${440 * o.water}" fill="#5aa5e6" opacity=".8"/><path d="M-70,${-24 - 440 * o.water} q35,-10 70,0 t70,0" fill="none" stroke="#bfe3ff" stroke-width="4"/></g>`;
   if (o.engrave) {
     const k = clamp(o.engraveA == null ? 1 : o.engraveA, 0, 1);
-    g += `<g opacity="${k}"><text x="0" y="-250" text-anchor="middle" font-family="${F}" font-weight="800" font-size="${o.engrave.length > 9 ? 30 : 40}" letter-spacing="4" fill="#d7dce3">${o.engrave}</text>
-      <path d="M-50,-226 L50,-226" stroke="#d7dce3" stroke-width="3" opacity=".7"/></g>`;
+    g += `<g opacity="${k}" transform="translate(14,-270) rotate(-90)"><text x="0" y="0" text-anchor="middle" font-family="${F}" font-weight="800" font-size="${o.engrave.length > 9 ? 44 : 52}" letter-spacing="6" fill="#d7dce3">${o.engrave}</text></g>
+      <path d="M-34,-470 L-34,-70" stroke="#d7dce3" stroke-width="2.5" opacity="${.5 * k}"/>`;
   }
   // chrome threaded neck + gasket
   g += `<rect x="-80" y="-574" width="160" height="56" rx="6" fill="url(#gChrome)"/>
@@ -461,6 +461,17 @@ function deskScene(t, C, o) {
   }
   return g + (o.fx || '');
 }
+function pourFront(t, t0, t1, t2, C) {
+  const k = ease(seg(t, t0, t1)), pour = t > t1 && t < t2;
+  const mx = lerp(150, 330, k), my = lerp(DT + 6, 1430, k);          // mate comes up from the desk to his left hand
+  const hR = [lerp(560, 470, k), lerp(DT - 14, 1300, k)];            // right hand brings the termo in front
+  const rT = lerp(0, -70, ease(seg(t, t1 - .2, t1))) * (1 - ease(seg(t, t2, t2 + .2)));
+  const hL = [mx - 15, my + 6];
+  const held = mate(mx, my, .5, {held: true, wood: true, yerba: 1, bombilla: true}) + `<g transform="translate(${hR[0]},${hR[1]}) rotate(${rT})">${termo(0, 150, .7, 0)}</g>`;
+  const r = rT * Math.PI / 180, sx = hR[0] + 28 * Math.cos(r) + 137 * Math.sin(r), sy = hR[1] + 28 * Math.sin(r) - 137 * Math.cos(r);
+  const fx = pour ? `<path d="M${sx},${sy} Q${(sx + mx) / 2},${(sy + my - 123) / 2 + 10} ${mx},${my - 120}" stroke="#bfe3ff" stroke-width="10" fill="none" stroke-dasharray="14 8" stroke-dashoffset="${-t * 160}"/>` : '';
+  return {arms: [hL, hR], held, fx, steam: seg(t, t1 + .3, t1 + .9)};
+}
 const typing = (t, C) => [[C.x - 70 + Math.sin(t * 22) * 8, DT - 14 - Math.abs(Math.sin(t * 22)) * 10], [C.x + 90 - Math.sin(t * 19) * 8, DT - 14 - Math.abs(Math.cos(t * 19)) * 10]];
 function atMouth(C, tip, s, rot) {
   const r = rot * Math.PI / 180, tx = tip[0] * Math.cos(r) - tip[1] * Math.sin(r), ty = tip[0] * Math.sin(r) + tip[1] * Math.cos(r);
@@ -476,7 +487,7 @@ function frame(t) {
     const ms = .62, rot = -16, [mx, my] = atMouth(C, STRAW_TIP, ms, rot);
     const k = ease(seg(t, 1.6, 2.2)), mx2 = lerp(mx, mx + 30, k), my2 = lerp(my, my + 160, k);
     const ha = holdArms(mx2, my2, ms, rot * (1 - k));
-    g += deskScene(t, C, {arms: [ha.cArms[0], [C.x + 110, DT - 14]], held: mate(mx2, my2, ms, {held: true, wood: true, yerba: 1, bombilla: true, rot: rot * (1 - k), frost: seg(t, .9, 1.4)}), fingers: ha.fingers,
+    g += deskScene(t, C, {arms: ha.cArms, held: mate(mx2, my2, ms, {held: true, wood: true, yerba: 1, bombilla: true, rot: rot * (1 - k), frost: seg(t, .9, 1.4)}), fingers: ha.fingers,
       objs: termo(90, DT + 6, .75, 0), fx: snow(C.x, C.y - 40, seg(t, .9, 1.2), t) + (t > .9 ? `<g opacity="${seg(t, .9, 1.1)}"><path d="M${C.x - 150},${C.y - 60} q-20,10 0,20 q20,10 0,20 M${C.x + 150},${C.y - 60} q20,10 0,20 q-20,10 0,20" stroke="#bfe3ff" stroke-width="6" fill="none"/></g>` : '')});
     if (t > .9) g += `<rect width="${W}" height="${H}" fill="#9fd3ff" opacity="${.14 * seg(t, .9, 1.1) * (1 - seg(t, 2.6, 3))}"/>`;
     over += card([['¿TE PASA'], ['ESTO?', 'blue']], 300, pop(t, .15, .35) * (1 - seg(t, 2.8, 3.0)));
@@ -489,17 +500,13 @@ function frame(t) {
     let arms, held = '', objs = '', fx = '', mateSteam = 0;
     const mateOnDesk = mate(150, DT + 6, .5, {wood: true, yerba: 1, bombilla: true});
     if (t < 5.0) {           // he pours water from the termo into the mate, then types
-      const pour = t > 3.4 && t < 4.6;
-      const hp = [300, 1290];
       if (t < 4.7) {
-        arms = [hp, typing(t, C)[1]];
-        const rotT = pour ? -105 : lerp(0, -105, seg(t, 3.15, 3.4));
-        held = `<g transform="translate(${hp[0]},${hp[1]}) rotate(${rotT})">${termo(0, 165, .75, 0)}</g>`;
-        if (pour) fx += `<path d="M155,1308 Q152,1345 150,1378" stroke="#bfe3ff" stroke-width="10" fill="none" stroke-dasharray="14 8" stroke-dashoffset="${-t * 160}"/>`;
-        objs = mateOnDesk;
+        const P = pourFront(t, 3.15, 3.45, 4.55, C);
+        arms = P.arms; held = P.held; fx += P.fx;
+        mateSteam = P.steam;
       } else { arms = typing(t, C); objs = mateOnDesk + termo(70, DT + 6, .75, 0); }
-      mateSteam = 1;
-      C.ex = t < 4.7 ? -.6 : .8; C.ey = t < 4.7 ? .6 : .2;
+      if (t >= 4.7) mateSteam = 1;
+      C.ex = t < 4.7 ? -.3 : .8; C.ey = t < 4.7 ? .7 : .2;
     } else if (t < 8.2) {    // phone call while typing; the mate stops steaming
       const answered = t > 5.5;
       C.eyes = 'open'; C.ex = answered ? .9 : -.5; C.talk = answered ? .2 + .8 * Math.abs(Math.sin(t * 13) * Math.sin(t * 5)) : 0; C.smile = false;
@@ -515,16 +522,13 @@ function frame(t) {
       if (answered) over += speech('¡Sí, sí! Ya te lo mando…', ['mando…'], seg(t, 5.6, 7.4), [300, 230, 1050, 520], 650, pop(t, 5.6) * (1 - seg(t, 7.9, 8.2)), 64);
     } else {                 // hangs up, cold mate again, has to refill: wasted time
       C.eyes = 'tired'; C.smile = false; C.ex = -.7; C.ey = .5; C.brow = -.2;
-      const hp = [300, 1290], pour = t > 8.8 && t < 10.0;
-      arms = [hp, [C.x + 110, DT - 14]];
-      held = `<g transform="translate(${hp[0]},${hp[1]}) rotate(${pour ? -105 : lerp(0, -105, seg(t, 8.4, 8.8))})">${termo(0, 165, .75, 0)}</g>`;
-      if (pour) fx += `<path d="M155,1308 Q152,1345 150,1378" stroke="#bfe3ff" stroke-width="10" fill="none" stroke-dasharray="14 8" stroke-dashoffset="${-t * 160}"/>`;
-      objs = mateOnDesk;
-      mateSteam = seg(t, 9.0, 9.6);
+      const P = pourFront(t, 8.3, 8.75, 10.0, C);
+      arms = P.arms; held = P.held; fx += P.fx;
+      mateSteam = P.steam;
       over += speech('Otra vez a cebar…', ['cebar…'], 1, [380, 330, 1000, 540], 660, pop(t, 8.3) * (1 - seg(t, 10.2, 10.5)), 66, true);
       over += `<g transform="translate(830,820) scale(${clamp(pop(t, 8.6), 0, 1)})"><rect x="-120" y="-50" width="240" height="100" rx="50" fill="#e2475f"/><text x="0" y="18" text-anchor="middle" font-family="${F}" font-weight="900" font-size="52" fill="#fff">−10 min</text></g>`;
     }
-    fx += steam(150, DT - 140, mateSteam, t, .8);
+    { const up = (t > 3.15 && t < 4.7) || (t > 8.3 && t < 10.6); fx += up ? steam(330, 1300, mateSteam, t, .7) : steam(150, DT - 140, mateSteam, t, .8); }
     g += deskScene(t, C, {arms, held, objs, fx, busy: true});
     if (t < 4.4) over += card([['10 MINUTOS'], ['ANTES…', 'blue']], 300, pop(t, 3.05, .3) * (1 - seg(t, 4.1, 4.4)));
     if (t > 10.5) over += card([['¿Y SI EL MATE'], ['SE CEBARA', 'red'], ['SOLO?']], 300, pop(t, 10.55, .35));
@@ -569,7 +573,7 @@ function frame(t) {
     const ni = t < 30.8 ? 0 : t < 31.6 ? 1 : t < 32.4 ? 2 : 3;
     const swap = Math.min(seg(t, [0, 30.8, 31.6, 32.4][ni], [0, 30.8, 31.6, 32.4][ni] + .2), 1);
     g += auto(780, CT + 6, 1.0, {capped: true, engrave: t > 29.8 ? names[ni] : '', engraveA: ni === 0 ? seg(t, 29.8, 30.3) : swap});
-    if (t > 29.8 && t < 30.4) { const lx = 780 + Math.sin(t * 30) * 70; g += `<line x1="${lx}" y1="700" x2="${lx}" y2="${CT - 250}" stroke="#ff3d3d" stroke-width="5" opacity=".8"/><circle cx="${lx}" cy="${CT - 250}" r="12" fill="#fff0f0"/>`; }
+    if (t > 29.8 && t < 30.6) { const ly = CT - 270 + Math.sin(t * 14) * 190; g += `<rect x="560" y="640" width="120" height="70" rx="10" fill="#3b4459"/><line x1="620" y1="710" x2="794" y2="${ly}" stroke="#ff3d3d" stroke-width="5" opacity=".85"/><circle cx="794" cy="${ly}" r="12" fill="#fff0f0"/><circle cx="794" cy="${ly}" r="26" fill="#ff5a5a" opacity=".35"/>`; }
     g += stopper(480, CT + 6, 1.25) + cupAcc(480, CT - 152, 1.1);
     ['Acero inoxidable', 'Mantiene la temperatura', 'Termo y mate en uno', 'Incluye tapón y vaso', 'Grabado láser personalizado'].forEach((s, i) => over += pill(36, 300 + i * 116, s, pop(t, 27.2 + i * .65, .3), '✓'));
     return g + over;
