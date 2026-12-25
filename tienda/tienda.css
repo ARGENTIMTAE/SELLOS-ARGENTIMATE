@@ -147,7 +147,6 @@ p[class*="__product-tranfer-discount"]::before,p[class*="__product-additional"]:
 /* premium y empresas: mismos botones que el resto */
 #am-prem-strip .c,#am-emp-home .c,#am-emp-home .in a,#am-emp-home .btn{border-radius:10px!important;text-transform:none!important;letter-spacing:0!important}
 /* filtros */
-@media(min-width:960px){.products-feed__filter{max-height:1500px;overflow-y:auto;scrollbar-width:thin}}
 .products-feed__filter-items .checkbox__label,.products-feed__filter-items label{text-transform:none!important}
 /* producto */
 .product-vip__attribute-item--selected{background:var(--azul)!important;color:#fff!important;border-color:var(--azul)!important}
@@ -160,6 +159,7 @@ p[class*="__product-tranfer-discount"]::before,p[class*="__product-additional"]:
 .am-dark .newsletter{background:#141416!important}.am-dark .newsletter__container__title{color:#ececee!important}
 .am-dark .footer,.am-dark .footer__top,.am-dark .footer__bottom{background:#0a0a0b!important}
 .am-dark .footer .footer__top__title,.am-dark .footer a,.am-dark .footer p,.am-dark .footer span{color:#d8d8dc!important}
+.am-dark .footer__bottom__copyright-empretienda-logo{filter:invert(1)}
 /* páginas de información */
 .page{font-size:17px;line-height:1.6}
 .page ul,.page ol{padding-left:22px!important}
