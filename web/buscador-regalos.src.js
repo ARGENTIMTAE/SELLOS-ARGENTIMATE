@@ -55,20 +55,15 @@
     ["/mates/acero/imperial-deluxe", "mate", "acero", "moderno", "pareja,papa", 29094],
     ["/mates/acero/camionero-deluxe-negro", "mate", "acero", "moderno", "papa,hermano", 30070],
     // Mate + bombilla (iniciación)
-    ["/mates/acero/combo-navidad-mate-de-acero-negro-bombilla-pico-de-loro-15cm", "inicio", "acero", "moderno,perso", "amigo,trabajo,hermano", 22800],
-    ["/mates/madera/combo-navidad-imperial-de-guayubira-bombilla-pico-de-loro-dorada", "inicio", "madera", "clasico,perso", "papa,amigo,trabajo", 31470],
+    ["/mates/acero/combo-mate-de-acero-negro-bombilla-pico-de-loro-15cm", "inicio", "acero", "moderno,perso", "amigo,trabajo,hermano", 22800],
     ["/mate-y-bombilla/mate-camionero-de-algarrobo-bombilla-pico-de-loro-caja-de-regalo", "inicio", "madera", "clasico,perso", "papa,amigo,trabajo", 33120],
-    ["/mates/criollos/combo-navidad-mate-criollo-de-calabaza-bombilla-chata", "inicio", "calabaza", "clasico", "amigo,mama", 29200],
+    ["/mates/criollos/combo-mate-criollo-de-calabaza-bombilla-chata", "inicio", "calabaza", "clasico", "amigo,mama", 28567],
     ["/mate-y-bombilla/mate-de-calabaza-imperial-bombilla-pico-de-loro", "inicio", "calabaza", "clasico,perso", "papa,pareja", 38200],
-    ["/mates/madera/combo-navidad-torpedo-de-guayubira-bombilla-pdl-dorada-caja-de-regalo", "inicio", "madera", "clasico", "pareja,papa", 43500],
-    ["/mates/calabazas/camioneros/combo-navidad-camionero-negro-bombilla-pico-de-loro-dorada-caja-de-regalo", "inicio", "calabaza", "clasico,perso", "papa,hermano", 45500],
-    ["/mates/calabazas/imperiales/combo-navidad-imperial-negro-liso-bombillon-pico-de-loro-caja-de-regalo", "inicio", "calabaza", "clasico,perso", "papa,pareja", 62895],
-    ["/mates/calabazas/imperiales/combo-navidad-imperial-de-tu-club-bombilla-pdl-futbol-caja-de-regalo", "inicio", "calabaza", "clasico,perso", "papa,hermano,amigo", 70298],
-    ["/mates/calabazas/torpedos/combo-navidad-torpedo-cuero-crudo-bombilla-sol-de-mayo-caja-de-regalo", "inicio", "calabaza", "clasico", "papa,pareja", 52698],
-    ["/mates/criollos/combo-navidad-criollo-imperial-bombillon-pdl-de-alpaca-caja-de-regalo", "inicio", "calabaza", "clasico", "papa,pareja", 121669],
-    ["/mates/calabazas/torpedos/combo-navidad-torpedo-negro-premium-bombillon-de-alpaca-caja-de-regalo", "inicio", "calabaza", "clasico", "papa,pareja", 112669],
+    ["/mates/calabazas/imperiales/combo-imperial-negro-liso-bombillon-pico-de-loro-caja-de-regalo", "inicio", "calabaza", "clasico,perso", "papa,pareja", 62895],
+    ["/mates/calabazas/imperiales/combo-imperial-de-tu-club-bombilla-pdl-futbol-caja-de-regalo", "inicio", "calabaza", "clasico,perso", "papa,hermano,amigo", 70298],
+    ["/mates/criollos/combo-criollo-imperial-bombillon-pdl-de-alpaca-caja-de-regalo", "inicio", "calabaza", "clasico", "papa,pareja", 99667],
     // Sets completos
-    ["/combos-y-sets/kit-navidad-mate-de-acero-bombilla-yerbero-barril-yerba-canarias", "set", "acero", "set,moderno,perso", "amigo,trabajo,hermano", 42300],
+    ["/combos-y-sets/kit-matero-mate-de-acero-bombilla-yerbero-barril-yerba-canarias", "set", "acero", "set,moderno,perso", "amigo,trabajo,hermano", 36435],
     ["/combos-y-sets/3x1-mate-ranchero-bombilla-pico-de-loro-yerbera-cuerina", "set", "madera", "set", "papa,hermano,amigo", 49870],
     ["/combos-y-sets/combo-imperial-negro-completo", "set", "calabaza", "set,clasico", "papa,pareja", 53500],
     ["/vamos-argentina/combo-matero-argentina", "set", "calabaza", "set,clasico", "papa,hermano,amigo", 53875],
@@ -99,7 +94,7 @@
     ["/bolsos-materos/matera-negra-morral", "otro", "-", "moderno", "mama,pareja", 37665],
     ["/bolsos-materos/porta-termo-y-mate-puffer-negro", "otro", "-", "moderno", "mama,pareja,amigo", 27867],
     ["/canastas-materas/media-canasta-matera-de-cuero", "otro", "-", "clasico", "papa,mama", 47700],
-    ["/yerbas-premium/regalito-navidad-yerba-canarias-serena-500g-yerbero-barril", "otro", "-", "set", "trabajo,amigo,mama", 19500],
+    ["/yerbas-premium/duo-matero-yerba-canarias-serena-500g-yerbero-barril", "otro", "-", "set", "trabajo,amigo,mama", 19500],
     ["/yerbas-premium/lata-baldo-1kg", "otro", "-", "clasico", "papa,trabajo", 36700],
     ["/bombillas/bombillon-de-alpaca-liso", "otro", "-", "clasico", "papa,pareja", 30999]
   ].map(function (r) { return { u: r[0], k: r[1], m: r[2], s: r[3].split(","), q: r[4].split(","), p: r[5] } });
@@ -207,6 +202,7 @@
   }
 
   function show(list) {
+    var max = BUDGETS[ans[4]][2];
     var h = head(100, "Tus regalos ideales") + "<h3>¡TENEMOS ALGUNAS IDEAS PARA VOS!</h3><p style='font-size:14px;color:#445;margin:0 0 6px'>Por lo que nos contaste, encontramos algunos regalos que pueden ser perfectos para esa persona.</p>";
     if (!list.length) h += "<p style='font-size:14px'>No encontramos opciones dentro de ese presupuesto en este momento. Probá con otro rango o escribinos y te ayudamos.</p>";
     list.forEach(function (it) {
@@ -214,6 +210,7 @@
     });
     if (ans[2] === "simple" && list.some(function (it) { return it.p.m === "madera" })) h += '<p style="font-size:13px;color:#445;margin:10px 0 0">Cuidado básico de los mates de madera: después de usarlo, vaciá la yerba, enjuagalo con agua y dejalo secar boca arriba, sin sol directo.</p>';
     else if (ans[3] === "perso" || list.some(function (it) { return it.p.s.indexOf("perso") > -1 })) h += '<p style="font-size:13px;color:#445;margin:10px 0 0">Podés grabarlo con su nombre o una frase. Elegí la opción "Con grabado" en el producto.</p>';
+    if (max >= 25000) h += '<a class="amg-r" href="/gift-cards/gift-card-argentimate"><div><b>¿Seguís con dudas? Regalá una gift card</b><span>Desde $25.000. Elige la persona que la recibe.</span><em>Ver gift card →</em></div></a>';
     h += '<a class="amg-cta" href="https://wa.me/543415964302?text=' + encodeURIComponent("Hola! Usé el asesor de regalos y quiero consultar por un regalo") + '" target="_blank" rel="noopener">Consultar por WhatsApp</a>';
     h += '<button class="amg-op" style="text-align:center;margin-top:8px" id="amg-again">Volver a empezar</button>';
     m.innerHTML = h; m.scrollTop = 0;
