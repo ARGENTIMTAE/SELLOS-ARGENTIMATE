@@ -16,6 +16,10 @@ body{color:var(--tinta);-webkit-font-smoothing:antialiased}
 .am-nav-emp a span::after{content:"Empresas"}.am-nav-prem a span::after{content:"Premium"}
 .am-nav-emp a:hover span::after,.am-nav-prem a:hover span::after{color:var(--azul)}
 .desktop-list__hover{background-image:none!important}.desktop-list__hover:hover{color:var(--azul)!important}
+.header-menu__desktop .desktop-list__menu.uk-grid{display:block!important;columns:4;column-gap:28px;margin:0!important}
+.header-menu__desktop .desktop-list__menu>ul{width:auto!important;padding:0!important;margin:0 0 12px!important;break-inside:avoid}
+.header-menu__desktop .desktop-list__menu a{font-size:16px!important;font-weight:500!important;line-height:1.35!important;padding:3px 0!important}
+.header-menu__desktop .desktop-list__menu ul ul a,.header-menu__desktop .desktop-list__menu .uk-nav-sub a{font-size:15px!important;font-weight:400!important}
 /* títulos: un solo estilo */
 .uk-section-block__title,.am-pers h2,.am-rev>h2,.am-faq>h2,.a27-head h2{font-size:34px!important;line-height:1.15!important;font-weight:500!important;letter-spacing:-.01em!important;text-transform:none!important;color:var(--tinta)!important;margin:0!important;text-align:left!important}
 .uk-section-block__title>span{background:none!important;letter-spacing:inherit!important;font-weight:inherit!important;padding:0!important;font-size:inherit!important}
