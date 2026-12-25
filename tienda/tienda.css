@@ -147,6 +147,7 @@ p[class*="__product-tranfer-discount"]::before,p[class*="__product-additional"]:
 /* premium y empresas: mismos botones que el resto */
 #am-prem-strip .c,#am-emp-home .c,#am-emp-home .in a,#am-emp-home .btn{border-radius:10px!important;text-transform:none!important;letter-spacing:0!important}
 /* filtros */
+.products-feed__categories-list{max-height:none!important;overflow:visible!important}
 .products-feed__filter-items .checkbox__label,.products-feed__filter-items label{text-transform:none!important}
 /* producto */
 .product-vip__attribute-item--selected{background:var(--azul)!important;color:#fff!important;border-color:var(--azul)!important}
