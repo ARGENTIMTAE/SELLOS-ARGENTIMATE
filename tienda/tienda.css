@@ -9,7 +9,7 @@ body{color:var(--tinta);-webkit-font-smoothing:antialiased}
 .header-menu__desktop-list{gap:6px}
 .header-menu__desktop-list .desktop-list__link{text-transform:none!important;font-weight:500!important;font-size:16px!important}
 .am-nav-emp a,.am-nav-prem a{background:none!important;border:0!important;padding:0!important;letter-spacing:0!important;border-radius:0!important}
-.am-nav-emp a,.am-nav-prem a{font-size:0!important}
+.header-menu__desktop-list .am-nav-emp a.desktop-list__link,.header-menu__desktop-list .am-nav-prem a.desktop-list__link{font-size:0!important}
 .am-nav-emp a span,.am-nav-prem a span{font-size:0!important;background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--tinta)!important}
 .am-nav-emp a span::after,.am-nav-prem a span::after{font-size:16px;font-weight:500;color:var(--tinta)}
 .am-nav-emp a span::after{content:"Empresas"}.am-nav-prem a span::after{content:"Premium"}
@@ -34,9 +34,9 @@ body:has(.a27-hero)>.block-purchase-info{order:3}
 body:has(.a27-hero)>.a27-cats{order:4}
 body:has(.a27-hero)>.block-products-set--1369860{order:5}
 body:has(.a27-hero)>.a27-duo{order:6}
-body:has(.a27-hero)>.a27-o7{order:7}
+body:has(.a27-hero)>.block-products-set--1369862{order:7}
 body:has(.a27-hero)>.am-pers{order:8}
-body:has(.a27-hero)>.a27-o9{order:9}
+body:has(.a27-hero)>.block-products-set--1369861{order:9}
 body:has(.a27-hero)>#am-prem-strip{order:10}
 body:has(.a27-hero)>.block-grill-images{order:11}
 body:has(.a27-hero)>#am-emp-home{order:12}
@@ -69,9 +69,9 @@ body:has(.a27-hero)>.am-faq{order:14}
 .a27-cats{padding-top:64px;padding-bottom:8px}
 .a27-cats__g{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:16px}
 .a27-cats__g a{color:var(--tinta);text-decoration:none;font-size:16px;font-weight:500;text-align:center;line-height:1.2}
-.a27-cats__g span{display:block;aspect-ratio:1;border-radius:14px;background:var(--arena);margin-bottom:10px;overflow:hidden;transition:opacity .2s}
+.a27-cats__g span{display:block;aspect-ratio:1;border-radius:14px;background:var(--arena);margin-bottom:10px;overflow:hidden;background:#ececec;transition:opacity .2s}
 .a27-cats__g a:hover span{opacity:.82}.a27-cats__g a:hover{color:var(--azul)}
-.a27-cats__g img{width:100%;height:100%;object-fit:cover}
+.a27-cats__g img{width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply}
 /* grabado + gift card */
 .a27-duo{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding-top:8px;padding-bottom:16px}
 .a27-duo>a{display:grid;grid-template-columns:1fr 1fr;background:var(--arena);border-radius:16px;overflow:hidden;text-decoration:none!important;color:var(--tinta)}
@@ -116,6 +116,7 @@ p[class*="__product-tranfer-discount"]::before,p[class*="__product-additional"]:
 .block-grill-images__image{filter:none!important;object-position:50% 22%!important}
 .block-grill-images__item{background:linear-gradient(transparent 55%,rgba(0,0,0,.72))!important;align-items:flex-end!important;justify-content:flex-start!important;padding:20px!important;box-sizing:border-box}
 .block-grill-images__item *{font-size:20px!important;font-weight:500!important;text-shadow:none!important;text-transform:capitalize!important;margin:0!important;letter-spacing:0!important}
+.block-grill-images__item::before{display:none!important}
 /* opiniones */
 .am-rev{padding-top:64px!important;padding-bottom:24px!important;text-align:left!important}
 .am-rev__track{margin-top:24px!important;gap:16px!important;scrollbar-width:none}
@@ -175,7 +176,9 @@ p[class*="__product-price"]{font-size:18px!important;flex-wrap:wrap}
 p[class*="__product-tranfer-discount"]{font-size:14px!important}
 p[class*="__product-additional"]{font-size:13px!important}
 .product-vip__title{font-size:25px!important}
-.block-products-set__slider-items.uk-child-width-1-1>li{width:50%!important}
+.block-products-set__slider-items.uk-child-width-1-1>li{width:46%!important}
+.block-products-set__slider{margin:0 0 0 8px!important}
+.block-products-set__slider .uk-slidenav{display:none!important}
 .block-products-set__container{padding-left:12px!important;padding-right:12px!important}
 .block-products-set__heading{padding-left:8px!important}
 .a27-head h2{font-size:24px!important}
