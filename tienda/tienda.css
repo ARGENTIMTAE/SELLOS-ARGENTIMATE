@@ -148,6 +148,10 @@ p[class*="__product-tranfer-discount"]::before,p[class*="__product-additional"]:
 .product-vip__title{font-size:32px!important;line-height:1.15!important;font-weight:500!important;letter-spacing:-.01em}
 .product-vip__price-value{font-size:28px!important;font-weight:500!important}
 .product-vip__images-grid-full-image{border-radius:14px}
+/* colección premium (fondo negro) */
+.am-dark p[class*="__product-tranfer-discount"],.am-dark p[class*="__product-tranfer-discount"] strong{color:#d8c08a!important}
+.am-dark p[class*="__product-additional"],.am-dark p[class*="__product-price"] del{color:#a9a9b0!important}
+.am-dark .newsletter{background:#141416!important}.am-dark .newsletter__container__title{color:#ececee!important}
 /* celular */
 @media(max-width:959px){
 .a27-hero{grid-template-columns:1fr;min-height:0}
