@@ -221,3 +221,18 @@
   b.onclick = function () { ans = []; step(0); o.style.display = "flex" };
   o.onclick = function (e) { if (e.target === o) close() };
 })();
+
+/* Argentimate - video de Empresas 2027: reemplaza el anterior en la home y en /regalos-empresariales */
+(function () {
+  var B = "https://cdn.jsdelivr.net/gh/ARGENTIMTAE/SELLOS-ARGENTIMATE@7ac1d1c050/tienda/empresas-2027", n = 0;
+  function sw() {
+    document.querySelectorAll('video').forEach(function (v) {
+      if (v.dataset.am27) return;
+      var s = v.querySelector("source"), u = (v.getAttribute("src") || "") + (s ? s.getAttribute("src") : "");
+      if (u.indexOf("emp-hero") < 0) return;
+      v.dataset.am27 = 1; v.poster = B + ".jpg"; if (s) s.remove(); v.muted = true; v.src = B + ".mp4"; v.load();
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
+    });
+  }
+  sw(); var t = setInterval(function () { sw(); if (++n > 40) clearInterval(t); }, 250);
+})();
