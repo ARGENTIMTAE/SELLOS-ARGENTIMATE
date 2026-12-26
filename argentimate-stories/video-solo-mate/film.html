@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>¿Qué pasaría si solo te alimentaras a base de mate?</title>
+<style>html,body{margin:0;background:#000}svg{display:block}</style></head>
+<body>
+<svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+{
+const W = 1080, H = 1920, CT = 1600;
+const svg = document.getElementById('s');
+const cx = document.createElement('canvas').getContext('2d');
+const F = "Inter, 'DejaVu Sans', sans-serif";
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+const ease = x => x * x * (3 - 2 * x);
+const back = x => { const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const pop = (t, t0, d = .28) => t < t0 ? 0 : back(seg(t, t0, t0 + d));
+const lerp = (a, b, k) => a + (b - a) * k;
+const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const ENV = () => (window.ENV && window.FI != null) ? (window.ENV[window.FI] || 0) : 0;
+const blinkF = (t, o) => { const p = (t + o) % 3.4; return p < .13 ? Math.abs(p - .065) / .065 : 1; };
+
+const DEFS = `<defs>
+<linearGradient id="gAm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b4651c"/><stop offset=".35" stop-color="#eaa043"/><stop offset=".6" stop-color="#d98a2e"/><stop offset="1" stop-color="#a65a15"/></linearGradient>
+<linearGradient id="gSv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8f98a4"/><stop offset=".45" stop-color="#f1f3f6"/><stop offset="1" stop-color="#8a939f"/></linearGradient>
+<linearGradient id="gBand" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9aa3ae"/><stop offset=".4" stop-color="#eef1f4"/><stop offset=".7" stop-color="#c7cdd5"/><stop offset="1" stop-color="#8e97a3"/></linearGradient>
+<radialGradient id="gLeather" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#4a4a52"/><stop offset=".5" stop-color="#26262c"/><stop offset="1" stop-color="#101013"/></radialGradient>
+<radialGradient id="gLamp" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".45"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></radialGradient>
+<linearGradient id="gHood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6f7f99"/><stop offset=".5" stop-color="#8495b0"/><stop offset="1" stop-color="#6c7c96"/></linearGradient>
+<linearGradient id="gBlouse" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#dfe4ee"/><stop offset=".5" stop-color="#f6f8fb"/><stop offset="1" stop-color="#dde2ec"/></linearGradient>
+<linearGradient id="gKettle" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9aa3ae"/><stop offset=".4" stop-color="#f1f3f6"/><stop offset="1" stop-color="#8a939f"/></linearGradient>
+<clipPath id="cBand"><path d="M-108,-306 L108,-306 L100,-250 L-100,-250Z"/></clipPath>
+<clipPath id="cIn"><ellipse cx="0" cy="-311" rx="80" ry="11"/></clipPath>
+<linearGradient id="gShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff" stop-opacity=".9"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="gMatte" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#121216"/><stop offset=".35" stop-color="#2e2e36"/><stop offset=".55" stop-color="#1d1d23"/><stop offset="1" stop-color="#0b0b0e"/></linearGradient>
+<linearGradient id="gSteel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e97a3"/><stop offset=".35" stop-color="#e9edf2"/><stop offset=".6" stop-color="#b9c1cb"/><stop offset="1" stop-color="#7d8692"/></linearGradient>
+<linearGradient id="gChrome" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6c7480"/><stop offset=".2" stop-color="#fbfcfd"/><stop offset=".45" stop-color="#9aa3ae"/><stop offset=".7" stop-color="#f4f6f8"/><stop offset="1" stop-color="#6c7480"/></linearGradient>
+<linearGradient id="gWood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5526"/><stop offset=".4" stop-color="#c98a45"/><stop offset="1" stop-color="#6e4019"/></linearGradient>
+</defs>`;
+
+// ================= set =================
+function lamp(x) {
+  return `<line x1="${x}" y1="-10" x2="${x}" y2="40" stroke="#121a2e" stroke-width="5"/>
+  <path d="M${x - 150},170 Q${x - 140},40 ${x},36 Q${x + 140},40 ${x + 150},170Z" fill="#8a919e"/>
+  <path d="M${x - 150},170 Q${x},196 ${x + 150},170 Q${x},152 ${x - 150},170Z" fill="#d9cfae"/>
+  <ellipse cx="${x}" cy="330" rx="300" ry="260" fill="url(#gLamp)"/>`;
+}
+function shelfMate(x, y, k) {
+  if (k % 3 === 1)
+    return `<path d="M${x - 40},${y} L${x - 46},${y - 110} L${x + 46},${y - 110} L${x + 40},${y}Z" fill="url(#gSv)"/><ellipse cx="${x}" cy="${y - 110}" rx="46" ry="9" fill="#6b737f"/>`;
+  return `<path d="M${x - 30},${y} Q${x - 30},${y - 10} ${x - 42},${y - 22} Q${x - 62},${y - 60} ${x - 46},${y - 92} L${x + 46},${y - 92} Q${x + 62},${y - 60} ${x + 42},${y - 22} Q${x + 30},${y - 10} ${x + 30},${y}Z" fill="url(#gAm)"/>
+  <rect x="${x - 34}" y="${y - 8}" width="68" height="8" rx="3" fill="#9b5a1c"/>
+  <path d="M${x - 28},${y - 80} q-12,28 0,52" stroke="#ffd8a0" stroke-width="7" fill="none" opacity=".55" stroke-linecap="round"/>
+  <rect x="${x - 50}" y="${y - 122}" width="100" height="32" rx="4" fill="url(#gSv)"/>
+  <ellipse cx="${x}" cy="${y - 122}" rx="50" ry="9" fill="#5a3a1c"/>`;
+}
+function bg(header = true) {
+  let g = `<rect width="${W}" height="${H}" fill="#1c2a4c"/>`;
+  for (let x = 60; x < W; x += 120) g += `<rect x="${x}" y="0" width="5" height="${H}" fill="#223259"/>`;
+  g += `<path d="M330,0 L540,320 L750,0Z" fill="#203059"/>`;
+  g += lamp(20) + lamp(1060);
+  if (header) g += `<text x="540" y="200" text-anchor="middle" font-family="${F}" font-weight="800" font-size="96" letter-spacing="20" fill="#c9cfda">ARGENTIMATE</text>
+  <text x="540" y="262" text-anchor="middle" font-family="${F}" font-weight="600" font-size="30" letter-spacing="10" fill="#aab3c3">MATES Y BOMBILLAS · ROSARIO</text>`;
+  const rows = [[790, [100, 300, 500, 700, 900, 1060], [0, 0, 1, 0, 0, 1]], [1130, [40, 260, 490, 700, 940], [2, 1, 0, 0, 0]]];
+  for (const [y, xs, ks] of rows) {
+    xs.forEach((x, i) => g += shelfMate(x, y, ks[i]));
+    g += `<rect x="0" y="${y}" width="${W}" height="22" fill="#eef1f6"/><rect x="0" y="${y + 22}" width="${W}" height="8" fill="#000" opacity=".2"/>`;
+  }
+  return g;
+}
+function counter() {
+  let g = `<rect x="0" y="${CT + 20}" width="${W}" height="${H - CT}" fill="#1b2848"/>`;
+  for (let x = 40; x < W; x += 90) g += `<rect x="${x}" y="${CT + 20}" width="4" height="${H - CT}" fill="#213157"/>`;
+  g += `<rect x="0" y="${CT - 14}" width="${W}" height="40" rx="6" fill="#f2f4f8"/><rect x="0" y="${CT + 20}" width="${W}" height="7" fill="#c6cdd8"/>
+  <text x="540" y="${CT + 250}" text-anchor="middle" font-family="${F}" font-weight="800" font-size="76" letter-spacing="18" fill="#aeb7c8">ARGENTIMATE</text>`;
+  return g;
+}
+
+// ================= the mate =================
+// o: held, crack, yerba (0..1 heap), water (0..1), bombilla, interior: 'fresh'|'wet'|'cured', spoon (angle phase), nuevo
+function mate(x, y, s, o = {}) {
+  let g = `<g transform="translate(${x},${y}) rotate(${o.rot || 0}) scale(${s})">`;
+  if (!o.held) g += `<ellipse cx="0" cy="4" rx="118" ry="14" fill="#000" opacity=".28"/>`;
+  g += `<g transform="translate(0,66)">`;   // sin patas: el cuerpo apoya directo en la base
+  g += `<ellipse cx="0" cy="-70" rx="60" ry="9" fill="#0c0c0f"/>`;
+  // egg-shaped leather body
+  g += `<path d="M-100,-252 C-126,-192 -116,-124 -72,-90 C-40,-66 40,-66 72,-90 C116,-124 126,-192 100,-252Z" fill="${o.wood ? 'url(#gWood)' : 'url(#gLeather)'}"/>${o.mold ? `<path d="M-100,-252 C-126,-192 -116,-124 -72,-90 C-40,-66 40,-66 72,-90 C116,-124 126,-192 100,-252Z" fill="#8fbf5a" opacity="${.45 * o.mold}"/>` : ''}${o.frost ? `<path d="M-100,-252 C-126,-192 -116,-124 -72,-90 C-40,-66 40,-66 72,-90 C116,-124 126,-192 100,-252Z" fill="#cfeaff" opacity="${.55 * o.frost}"/>` : ''}
+  <path d="M-74,-236 C-96,-196 -94,-150 -70,-118" stroke="#7a7a86" stroke-width="12" fill="none" stroke-linecap="round" opacity=".5"/>
+  <path d="M60,-236 C74,-206 76,-170 66,-140" stroke="#000" stroke-width="16" fill="none" stroke-linecap="round" opacity=".25"/>`;
+  for (let i = 0; i < 14; i++) g += `<circle cx="${(rnd(i) - .5) * 150}" cy="${-220 + rnd(i + 9) * 110}" r="${1.2 + rnd(i + 3) * 1.8}" fill="#000" opacity=".35"/>`;
+  if (o.crack) { const k = o.crack; g += `<path d="M44,-246 L30,-212 L52,-188 L34,-156 L54,-128" stroke="#f6e2bf" stroke-width="${7 * k}" fill="none" stroke-linejoin="round" opacity="${k}"/><path d="M44,-246 L30,-212 L52,-188 L34,-156 L54,-128" stroke="#3a2a1a" stroke-width="${1.6 * k}" fill="none" opacity="${k}"/>`; }
+  // wide chiselled band (diamond chain like the photo)
+  g += `<path d="M-108,-306 L108,-306 L100,-250 L-100,-250Z" fill="url(#gBand)"/><g clip-path="url(#cBand)">`;
+  for (let i = -3; i <= 3; i++) {
+    const c = i * 70;
+    g += `<path d="M${c - 35},-278 L${c},-298 L${c + 35},-278 L${c},-258Z" fill="none" stroke="#727b88" stroke-width="3.5"/>
+    <path d="M${c - 18},-278 L${c},-288 L${c + 18},-278 L${c},-268Z" fill="#8a939f" opacity=".6"/>
+    <path d="M${c + 35},-278 L${c + 70 - 35},-278" stroke="#727b88" stroke-width="3"/>`;
+  }
+  g += `<rect x="-120" y="-306" width="240" height="56" fill="url(#gShine)" opacity=".5"/></g>
+  <path d="M-108,-306 L108,-306" stroke="#fafbfc" stroke-width="3"/><path d="M-100,-250 L100,-250" stroke="#6f7884" stroke-width="3"/>`;
+  // thin smooth flat rim + opening
+  g += `<path d="M-114,-306 L114,-306 L114,-312 L-114,-312Z" fill="#aeb6c1"/>
+  <ellipse cx="0" cy="-312" rx="114" ry="17" fill="url(#gSv)" stroke="#8d96a2" stroke-width="2.5"/>`;
+  const inC = o.interior === 'cured' ? '#c9a868' : o.interior === 'wet' ? '#8a7340' : '#efe0b4';
+  g += `<ellipse cx="0" cy="-311" rx="80" ry="11" fill="${inC}"/><path d="M-78,-311 Q0,-326 78,-311 Q0,-318 -78,-311" fill="#000" opacity=".2"/>`;
+  if (o.water) g += `<g clip-path="url(#cIn)"><ellipse cx="0" cy="${-306 - 8 * o.water}" rx="80" ry="11" fill="#9fc6e8" opacity="${.5 + .3 * o.water}"/></g>`;
+  if (o.yerba) {
+    const k = o.yerba;
+    g += `<path d="M-76,-311 Q-56,${-311 - 34 * k} 0,${-313 - 46 * k} Q56,${-311 - 34 * k} 76,-311Z" fill="#6f8f3a"/>`;
+    for (let i = 0; i < 14; i++) g += `<circle cx="${(rnd(i + 30) - .5) * 130 * k}" cy="${-313 - rnd(i + 40) * 36 * k}" r="${3 + rnd(i) * 3}" fill="${i % 2 ? '#8fae4c' : '#557029'}"/>`;
+  }
+  if (o.spoon != null) {
+    const a = Math.sin(o.spoon) * 38;
+    g += `<g transform="translate(${a},-318) rotate(${-25 + a * .4})"><rect x="-5" y="-170" width="10" height="160" rx="5" fill="url(#gSv)"/><ellipse cx="0" cy="-6" rx="16" ry="22" fill="url(#gSv)" stroke="#8a939f" stroke-width="2"/></g>`;
+    for (let i = 0; i < 5; i++) g += `<circle cx="${a + (rnd(i + Math.floor(o.spoon * 3)) - .5) * 60}" cy="${-306 - rnd(i * 7) * 8}" r="3" fill="#8a7340"/>`;
+  }
+  if (o.bombilla) g += `<g transform="translate(24,-322) rotate(18)"><rect x="-6" y="-190" width="12" height="200" rx="6" fill="url(#gSv)"/><rect x="-9" y="-196" width="18" height="16" rx="5" fill="#d7dce3"/></g>`;
+  if (o.nuevo) g += `<g transform="translate(150,-250) rotate(14) scale(${o.nuevo})"><rect x="-70" y="-30" width="140" height="60" rx="10" fill="#e2475f"/><text x="0" y="12" text-anchor="middle" font-family="${F}" font-weight="800" font-size="34" fill="#fff">NUEVO</text></g>`;
+  return g + '</g></g>';
+}
+// tip of the bombilla in mate coordinates (used to bring it to the mouth)
+const STRAW_TIP = [24 + 196 * Math.sin(18 * Math.PI / 180), 66 - 322 - 196 * Math.cos(18 * Math.PI / 180)];
+
+// ================= characters =================
+function hand(x, y, ang, skin, sh, point) {
+  let g = `<g transform="translate(${x},${y}) rotate(${ang})"><ellipse cx="0" cy="0" rx="30" ry="34" fill="${skin}" stroke="${sh}" stroke-width="2.5"/>`;
+  if (point) g += `<rect x="-10" y="-96" width="20" height="70" rx="10" fill="${skin}" stroke="${sh}" stroke-width="2.5"/><ellipse cx="-26" cy="-6" rx="11" ry="18" transform="rotate(-25 -26 -6)" fill="${skin}" stroke="${sh}" stroke-width="2.5"/>`;
+  else g += `<path d="M-12,26 v9 M0,29 v9 M12,26 v9" stroke="${sh}" stroke-width="2.5" stroke-linecap="round"/>`;
+  return g + '</g>';
+}
+function sleeve(sx, sy, ex, ey, hx, hy, col, edge) {
+  return `<path d="M${sx},${sy} L${ex},${ey} L${hx},${hy}" stroke="${edge}" stroke-width="78" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M${sx},${sy} L${ex},${ey} L${hx},${hy}" stroke="${col}" stroke-width="68" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+}
+// arm from a shoulder to a hand point; elbow hangs down and out
+function arm(sx, sy, hx, hy, side, col, edge) {
+  const ex = sx + side * 30, ey = Math.max(sy + 120, Math.min(hy + 70, sy + 200));
+  return sleeve(sx, sy, ex, ey, hx, hy, col, edge);
+}
+function mouth(o, lip) {
+  if (o.puaj) return `<path d="M-30,4 Q0,-8 30,4 Q18,30 0,30 Q-18,30 -30,4Z" fill="#7a2b2e"/><path d="M-14,14 Q0,60 18,40 Q22,22 10,14Z" fill="#e06b78"/>`;
+  if (o.oh) return `<ellipse cx="0" cy="8" rx="15" ry="20" fill="#7a2b2e"/>`;
+  const m = o.talk || 0;
+  if (m > .05) return `<path d="M-34,0 Q0,-6 34,0 Q22,${14 + m * 30} 0,${16 + m * 32} Q-22,${14 + m * 30} -34,0Z" fill="#7a2b2e"/><path d="M-26,1 Q0,-3 26,1 L24,8 Q0,11 -24,8Z" fill="#fff"/><ellipse cx="0" cy="${10 + m * 22}" rx="14" ry="${3 + m * 5}" fill="#e07c7c"/>`;
+  if (o.grin) return `<path d="M-40,-4 Q0,40 40,-4 Q0,8 -40,-4Z" fill="#7a2b2e"/><path d="M-34,-1 Q0,8 34,-1 L30,8 Q0,14 -30,8Z" fill="#fff"/>`;
+  return o.smile ? `<path d="M-30,0 Q0,22 30,0" stroke="${lip}" stroke-width="6" fill="none" stroke-linecap="round"/>`
+                 : `<path d="M-24,6 Q0,0 24,6" stroke="${lip}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+}
+function eye(x, y, o, iris, side) {
+  const mode = o.eyes || 'open';
+  if (mode === 'closed' || (mode === 'wink' && side > 0)) return `<path d="M${x - 26},${y} Q${x},${y + 14} ${x + 26},${y}" stroke="#3a2a22" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  if (mode === 'happy') return `<path d="M${x - 24},${y + 6} Q${x},${y - 16} ${x + 24},${y + 6}" stroke="#3a2a22" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  if (mode === 'squeeze') return `<path d="M${x - 22},${y - 12} L${x + 6 * side},${y} L${x - 22},${y + 12}" transform="${side > 0 ? `scale(-1,1) translate(${-2 * x},0)` : ''}" stroke="#3a2a22" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const op = (o.blink == null ? 1 : o.blink) * (mode === 'wide' ? 1.15 : 1);
+  let g = `<ellipse cx="${x}" cy="${y}" rx="26" ry="${22 * op}" fill="#fff"/>`;
+  g += `<g transform="translate(${x + (o.ex || 0) * 7},${y + (o.ey || 0) * 5}) scale(1,${Math.min(1, op)})"><circle r="${mode === 'wide' ? 12 : 16}" fill="${iris}"/><circle r="${mode === 'wide' ? 6 : 8.5}" fill="#15110f"/><circle cx="5" cy="-6" r="4.5" fill="#fff"/></g>`;
+  if (mode === 'tired') g += `<path d="M${x - 30},${y - 6} Q${x},${y - 16} ${x + 30},${y - 6} L${x + 30},${y - 24} L${x - 30},${y - 24}Z" fill="${o.skin}"/><path d="M${x - 30},${y - 6} Q${x},${y - 14} ${x + 30},${y - 6}" stroke="#3a2a22" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  else g += `<path d="M${x - 28},${y - 16 * op} Q${x},${y - 26 * op} ${x + 28},${y - 16 * op}" stroke="#3a2a22" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  return g;
+}
+function cliente(o) {
+  const skin = '#f0c4a4', b = o.brow || 0;
+  let g = `<g transform="translate(${o.x},${o.y + (o.bob || 0)})">`;
+  g += `<path d="M-200,520 L-188,300 Q-170,212 -70,196 L70,196 Q170,212 188,300 L200,520Z" fill="url(#gHood)"/>
+  <path d="M-96,196 Q0,250 96,196 Q60,170 0,168 Q-60,170 -96,196Z" fill="#5f6f89"/>
+  <rect x="-40" y="120" width="80" height="80" fill="${skin}"/><path d="M-80,200 Q0,236 80,200" stroke="#5a6983" stroke-width="16" fill="none"/>
+  <path d="M-34,224 L-40,330 M34,224 L40,330" stroke="#eef1f6" stroke-width="8" stroke-linecap="round"/><rect x="-46" y="326" width="12" height="20" rx="4" fill="#cfd5df"/><rect x="34" y="326" width="12" height="20" rx="4" fill="#cfd5df"/>`;
+  g += `<g transform="rotate(${o.tilt || 0})">`;
+  g += `<ellipse cx="-122" cy="16" rx="26" ry="36" fill="${skin}"/><ellipse cx="122" cy="16" rx="26" ry="36" fill="${skin}"/>
+  <path d="M-124,-30 Q-128,100 -60,138 Q0,162 60,138 Q128,100 124,-30 Q120,-130 0,-134 Q-120,-130 -124,-30Z" fill="${skin}"/>
+  <ellipse cx="-72" cy="62" rx="30" ry="18" fill="#ee9f9a" opacity="${o.puaj ? .9 : .55}"/><ellipse cx="72" cy="62" rx="30" ry="18" fill="#ee9f9a" opacity="${o.puaj ? .9 : .55}"/>`;
+  g += eye(-48, 22, {...o, skin}, '#4a2e1e', -1) + eye(48, 22, {...o, skin}, '#4a2e1e', 1);
+  g += `<path d="M-74,${-30 - b * 12} Q-48,${-42 - b * 12} -20,${-32 - b * 10}" stroke="#3b2416" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M74,${-30 - b * 12} Q48,${-42 - b * 12} 20,${-32 - b * 10}" stroke="#3b2416" stroke-width="11" fill="none" stroke-linecap="round"/>`;
+  g += `<path d="M4,34 Q-10,66 -2,72 Q8,76 18,70" stroke="#d39878" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  g += `<g transform="translate(0,104)">${mouth(o, '#a5524c')}</g>`;
+  g += `<path d="M-128,6 Q-142,-110 -40,-150 Q40,-170 110,-120 Q140,-90 128,6 Q120,-50 96,-72 Q30,-60 -30,-82 Q-80,-70 -104,-46 Q-118,-26 -128,6Z" fill="#3a2418"/>
+  <path d="M-10,-150 Q10,-200 50,-196 Q30,-176 26,-150Z" fill="#3a2418"/><path d="M-60,-120 Q0,-150 70,-118" stroke="#29180f" stroke-width="6" fill="none"/>`;
+  return g + `</g></g>`;
+}
+function vendedora(o) {   // la señora del video original: pelo gris con rodete, anteojos, saco verde
+  const skin = '#f3cfb3', b = o.brow || 0, hair = '#b8bcc6', hairD = '#9599a5';
+  let g = `<g transform="translate(${o.x},${o.y + (o.bob || 0)})">`;
+  g += `<path d="M-200,520 L-190,300 Q-172,214 -76,198 L76,198 Q172,214 190,300 L200,520Z" fill="#5d7d3c"/>
+  <path d="M-80,198 L80,198 L92,520 L-92,520Z" fill="#f1ead8"/><path d="M-80,198 L-30,250 L0,214 L30,250 L80,198" fill="#e7dfca" stroke="#d2c9b1" stroke-width="3"/>
+  ${[300, 370, 440, 505].map(yy => `<circle cx="0" cy="${yy}" r="9" fill="#1e1e22"/>`).join('')}
+  <path d="M-92,520 L-80,198 M92,520 L80,198" stroke="#46602c" stroke-width="10"/><path d="M-150,330 L-150,520 M150,330 L150,520" stroke="#4f6c32" stroke-width="5" stroke-dasharray="12 9" opacity=".7"/>
+  <rect x="-36" y="120" width="72" height="84" fill="${skin}"/>`;
+  g += `<g transform="rotate(${o.tilt || 0})">`;
+  g += `<ellipse cx="-114" cy="22" rx="22" ry="30" fill="${skin}"/><ellipse cx="114" cy="22" rx="22" ry="30" fill="${skin}"/>
+  <path d="M-116,-20 Q-118,100 -56,138 Q0,158 56,138 Q118,100 116,-20 Q112,-128 0,-132 Q-112,-128 -116,-20Z" fill="${skin}"/>
+  <ellipse cx="-68" cy="70" rx="26" ry="15" fill="#ee9f9a" opacity=".5"/><ellipse cx="68" cy="70" rx="26" ry="15" fill="#ee9f9a" opacity=".5"/>
+  <path d="M-92,96 q10,10 22,10 M92,96 q-10,10 -22,10" stroke="#d9a88c" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  g += eye(-46, 30, {...o, skin}, '#4b3a30', -1) + eye(46, 30, {...o, skin}, '#4b3a30', 1);
+  // round glasses
+  g += `<circle cx="-46" cy="30" r="40" fill="none" stroke="#1f1f24" stroke-width="5"/><circle cx="46" cy="30" r="40" fill="none" stroke="#1f1f24" stroke-width="5"/>
+  <path d="M-6,26 Q0,20 6,26" stroke="#1f1f24" stroke-width="5" fill="none"/><path d="M-86,24 L-112,16 M86,24 L112,16" stroke="#1f1f24" stroke-width="4"/>`;
+  const ang = o.angry ? 1 : 0;
+  g += `<path d="M-80,${-22 - b * 10 - ang * 6} L-18,${-26 - b * 10 + ang * 10}" stroke="${hairD}" stroke-width="9" stroke-linecap="round"/><path d="M80,${-22 - b * 10 - ang * 6} L18,${-26 - b * 10 + ang * 10}" stroke="${hairD}" stroke-width="9" stroke-linecap="round"/>`;
+  g += `<path d="M2,46 Q-8,72 0,78 Q8,82 16,76" stroke="#c99478" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  g += `<g transform="translate(0,108)">${mouth(o, '#a3524c')}</g>`;
+  // grey hair: fringe, sides and bun
+  g += `<path d="M-124,30 Q-140,-100 -40,-136 Q40,-158 110,-112 Q142,-80 124,30 Q118,-20 106,-44 Q60,-66 0,-62 Q-60,-66 -104,-44 Q-118,-20 -124,30Z" fill="${hair}"/>
+  <path d="M-104,-44 Q0,-82 106,-44 Q60,-56 0,-54 Q-60,-56 -104,-44Z" fill="${hairD}" opacity=".6"/>
+  <ellipse cx="0" cy="-160" rx="54" ry="46" fill="${hair}"/><path d="M-36,-176 Q0,-204 36,-176 M-40,-150 Q0,-128 40,-150" stroke="${hairD}" stroke-width="5" fill="none"/>
+  <path d="M-70,-110 Q-20,-130 30,-120 M20,-130 Q70,-120 96,-88" stroke="${hairD}" stroke-width="5" fill="none" opacity=".8"/>`;
+  return g + `</g></g>`;
+}
+const CS = ['#7d8eaa', '#5f6f89', '#f0c4a4', '#d9a07e'];   // customer sleeve, edge, skin, skin shade
+const VS = ['#5d7d3c', '#46602c', '#f3cfb3', '#d9a888'];   // la señora (saco verde)
+
+// ================= graphics =================
+function wrap(words, max, font) {
+  cx.font = font; const rows = []; let cur = [];
+  for (const w of words) { const t = [...cur, w].join(' '); if (cx.measureText(t).width > max && cur.length) { rows.push(cur); cur = [w]; } else cur.push(w); }
+  if (cur.length) rows.push(cur); return rows;
+}
+function speech(text, hl, prog, tail, y, a = 1, fs = 74, think = false) {
+  const font = `800 ${fs}px Inter`, words = text.split(' '), rows = wrap(words, 720, font);
+  cx.font = font; const sp = cx.measureText(' ').width, lh = fs * 1.25;
+  const widths = rows.map(r => cx.measureText(r.join(' ')).width), bw = Math.max(...widths) + 110, bh = rows.length * lh + 70, bx = tail[3] || 540;
+  const s = .8 + .2 * a;
+  let g = `<g opacity="${clamp(a, 0, 1)}" transform="translate(${bx},${y + bh / 2}) scale(${s}) translate(${-bx},${-(y + bh / 2)})"><rect x="${bx - bw / 2 + 6}" y="${y + 12}" width="${bw}" height="${bh}" rx="40" fill="#000" opacity=".25"/>`;
+  if (think) g += `<circle cx="${tail[1]}" cy="${tail[2]}" r="12" fill="#fff"/><circle cx="${(tail[0] + tail[1]) / 2}" cy="${(y + bh + tail[2]) / 2}" r="20" fill="#fff"/>`;
+  else g += `<path d="M${tail[0] - 34},${y + bh - 4} L${tail[1]},${tail[2]} L${tail[0] + 34},${y + bh - 4}Z" fill="#fff"/>`;
+  g += `<rect x="${bx - bw / 2}" y="${y}" width="${bw}" height="${bh}" rx="40" fill="#fff"/>`;
+  let wi = 0;
+  rows.forEach((r, ri) => {
+    let x = bx - widths[ri] / 2; const yy = y + 36 + lh * ri + fs * .95;
+    for (const w of r) {
+      const ww = cx.measureText(w).width, isH = hl.includes(w), said = wi < prog * words.length;
+      if (isH) g += `<rect x="${x - 8}" y="${yy - fs * .86}" width="${ww + 16}" height="${fs * 1.08}" rx="10" fill="#c4d8ff" opacity="${said ? 1 : .5}"/>`;
+      g += `<text x="${x}" y="${yy}" font-family="${F}" font-weight="800" font-size="${fs}" fill="${said ? '#16223f' : '#b3bcca'}">${w}</text>`;
+      x += ww + sp; wi++;
+    }
+  });
+  return g + '</g>';
+}
+// title card in the same white-bubble language: lines = [[text, highlight?], ...]
+function card(lines, y, a, sub) {
+  if (a <= 0) return '';
+  const fs = 92; cx.font = `800 ${fs}px Inter`;
+  const ws = lines.map(([s]) => cx.measureText(s).width + (s ? 40 : 0));
+  const bw = Math.max(...ws) + 100, lh = fs * 1.18, bh = lines.length * lh + 70 + (sub ? 70 : 0);
+  let g = `<g opacity="${clamp(a, 0, 1)}" transform="translate(540,${y + bh / 2}) scale(${.7 + .3 * a}) rotate(${(1 - a) * -6}) translate(-540,${-(y + bh / 2)})">
+  <rect x="${540 - bw / 2 + 8}" y="${y + 14}" width="${bw}" height="${bh}" rx="44" fill="#000" opacity=".3"/><rect x="${540 - bw / 2}" y="${y}" width="${bw}" height="${bh}" rx="44" fill="#fff"/>`;
+  lines.forEach(([s, h], i) => {
+    const yy = y + 40 + lh * i + fs * .9, w = cx.measureText(s).width;
+    if (h) g += `<rect x="${540 - w / 2 - 20}" y="${yy - fs * .86}" width="${w + 40}" height="${fs * 1.1}" rx="14" fill="${h === 'red' ? '#e2475f' : '#c4d8ff'}"/>`;
+    g += `<text x="540" y="${yy}" text-anchor="middle" font-family="${F}" font-weight="900" font-size="${fs}" fill="${h === 'red' ? '#fff' : '#16223f'}">${s}</text>`;
+  });
+  if (sub) g += `<text x="540" y="${y + bh - 38}" text-anchor="middle" font-family="${F}" font-weight="600" font-style="italic" font-size="40" fill="#5b6b8c">${sub}</text>`;
+  return g + '</g>';
+}
+function pill(x, y, text, a, num, w = 0) {
+  if (a <= 0) return '';
+  const fs = 50; cx.font = `700 ${fs}px Inter`; const tw = w || cx.measureText(text).width + (num ? 124 : 70);
+  let g = `<g opacity="${clamp(a, 0, 1)}" transform="translate(${x + (1 - a) * -60},${y})"><rect x="6" y="8" width="${tw}" height="92" rx="46" fill="#000" opacity=".25"/><rect width="${tw}" height="92" rx="46" fill="#fff"/>`;
+  if (num) g += `<circle cx="46" cy="46" r="30" fill="#24376a"/><text x="46" y="60" text-anchor="middle" font-family="${F}" font-weight="900" font-size="38" fill="#fff">${num}</text>`;
+  return g + `<text x="${num ? 92 : 35}" y="62" font-family="${F}" font-weight="700" font-size="${fs}" fill="#16223f">${text}</text></g>`;
+}
+function stamp(x, y, text, col, a, rot) {
+  if (a <= 0) return '';
+  const s = lerp(2.2, 1, ease(clamp(a, 0, 1)));
+  return `<g opacity="${clamp(a * 1.5, 0, 1)}" transform="translate(${x},${y}) rotate(${rot}) scale(${s})"><rect x="-190" y="-70" width="380" height="140" rx="16" fill="none" stroke="${col}" stroke-width="12"/><rect x="-172" y="-52" width="344" height="104" rx="10" fill="none" stroke="${col}" stroke-width="4"/>
+  <text x="0" y="30" text-anchor="middle" font-family="${F}" font-weight="900" font-size="86" letter-spacing="4" fill="${col}">${text}</text></g>`;
+}
+function clock(x, y, t, a) {
+  if (a <= 0) return '';
+  const h = t * 2.2;
+  return `<g opacity="${clamp(a, 0, 1)}" transform="translate(${x},${y}) scale(${.6 + .4 * clamp(a, 0, 1)})"><circle r="96" fill="#fff" stroke="#24376a" stroke-width="14"/>
+  ${Array.from({length: 12}, (_, i) => `<line x1="${Math.sin(i / 6 * Math.PI) * 74}" y1="${-Math.cos(i / 6 * Math.PI) * 74}" x2="${Math.sin(i / 6 * Math.PI) * 84}" y2="${-Math.cos(i / 6 * Math.PI) * 84}" stroke="#24376a" stroke-width="6"/>`).join('')}
+  <line x1="0" y1="0" x2="${Math.sin(h / 12) * 46}" y2="${-Math.cos(h / 12) * 46}" stroke="#16223f" stroke-width="12" stroke-linecap="round"/>
+  <line x1="0" y1="0" x2="${Math.sin(h) * 70}" y2="${-Math.cos(h) * 70}" stroke="#e2475f" stroke-width="7" stroke-linecap="round"/><circle r="10" fill="#16223f"/>
+  <rect x="-90" y="110" width="180" height="64" rx="32" fill="#e2475f"/><text x="0" y="155" text-anchor="middle" font-family="${F}" font-weight="900" font-size="42" fill="#fff">24 HS</text></g>`;
+}
+function kettle(x, y, tilt, pour) {
+  let g = `<g transform="translate(${x},${y}) rotate(${tilt})"><path d="M-110,-60 Q-120,60 -80,90 L80,90 Q120,60 110,-60Z" fill="url(#gKettle)" stroke="#7d8692" stroke-width="4"/>
+  <path d="M-110,-60 Q0,-90 110,-60" fill="#c7cdd5" stroke="#7d8692" stroke-width="4"/><rect x="-24" y="-108" width="48" height="26" rx="10" fill="#24376a"/>
+  <path d="M-80,-70 Q0,-190 80,-70" fill="none" stroke="#24376a" stroke-width="18" stroke-linecap="round"/>
+  <path d="M-110,0 L-200,-60 L-190,-80 L-104,-40Z" fill="url(#gKettle)" stroke="#7d8692" stroke-width="4"/></g>`;
+  return g;
+}
+function calendar(x, y, n, a, check) {
+  if (a <= 0) return '';
+  return `<g opacity="${clamp(a, 0, 1)}" transform="translate(${x},${y}) scale(${.5 + .5 * clamp(a, 0, 1)})"><rect x="-80" y="-90" width="160" height="180" rx="20" fill="#fff"/><rect x="-80" y="-90" width="160" height="54" rx="20" fill="#e2475f"/><rect x="-80" y="-56" width="160" height="20" fill="#e2475f"/>
+  <text x="0" y="-50" text-anchor="middle" font-family="${F}" font-weight="900" font-size="30" fill="#fff">DÍA</text><text x="0" y="62" text-anchor="middle" font-family="${F}" font-weight="900" font-size="96" fill="#16223f">${n}</text>
+  ${check > 0 ? `<path d="M30,40 L58,70 L112,0" stroke="#3fb56b" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="160" stroke-dashoffset="${160 * (1 - clamp(check, 0, 1))}"/>` : ''}</g>`;
+}
+
+// ================= scene helpers =================
+const BOY = [[.3, 3.0], [29.72, 31.2]];   // tramos del audio que dice el chico: "¡Mirá!" y "¡Ahora sí!"
+const talking = (who, t) => {
+  const boy = BOY.some(([a, b]) => t > a && t < b);
+  return who === 'C' ? boy : !boy;
+};
+function people(t, cfg) {
+  // cfg: {C:{...} or null, V:{...} or null, cArms:[[hx,hy,point?],[...]], vArms, mate:{x,y,s,o, front:true}, scale}
+  const sc = cfg.scale || 1.2, SC = `translate(540,${CT}) scale(${sc}) translate(-540,${-CT})`;
+  let back = '', front = '';
+  const C = cfg.C, V = cfg.V;
+  if (V) back += vendedora(V);
+  if (C) back += cliente(C);
+  const armSet = (P, arms, col, sideOff) => {
+    let s = '';
+    if (!P || !arms) return s;
+    const sh = [[P.x - 168, P.y + 290 + (P.bob || 0), -1], [P.x + 168, P.y + 290 + (P.bob || 0), 1]];
+    arms.forEach((h, i) => { if (h) s += arm(sh[i][0], sh[i][1], h[0], h[1], sh[i][2], col[0], col[1]); });
+    return s;
+  };
+  const hands = (arms, col) => (arms || []).map(h => h ? hand(h[0], h[1], h[3] || 0, col[2], col[3], h[2]) : '').join('');
+  let mid = armSet(V, cfg.vArms, VS) + armSet(C, cfg.cArms, CS);
+  let g = `<g transform="${SC}">${back}${cfg.armsBehindCounter ? mid : ''}</g>` + counter() + `<g transform="${SC}">${cfg.armsBehindCounter ? '' : mid}`;
+  if (cfg.mate) g += mate(cfg.mate.x, cfg.mate.y, cfg.mate.s, cfg.mate.o);
+  g += hands(cfg.vArms, VS) + hands(cfg.cArms, CS);
+  if (cfg.fingers) {
+    const [fx, fy, fr] = cfg.fingers;
+    g += `<g transform="translate(${fx},${fy}) rotate(${fr || 0})"><path d="M18,-44 Q48,-30 46,6 Q44,40 14,48 L8,-40Z" fill="${CS[2]}" stroke="${CS[3]}" stroke-width="2.5"/>`;
+    [[-40, 52], [-19, 58], [2, 56], [23, 48]].forEach(([yy, len]) => g += `<path d="M${22},${yy} Q${22 - len * .55},${yy - 4} ${22 - len},${yy + 6}" stroke="${CS[3]}" stroke-width="21" stroke-linecap="round" fill="none"/><path d="M${22},${yy} Q${22 - len * .55},${yy - 4} ${22 - len},${yy + 6}" stroke="${CS[2]}" stroke-width="16" stroke-linecap="round" fill="none"/>`);
+    g += `<path d="M30,-46 Q4,-62 -14,-54" stroke="${CS[3]}" stroke-width="22" stroke-linecap="round" fill="none"/><path d="M30,-46 Q4,-62 -14,-54" stroke="${CS[2]}" stroke-width="17" stroke-linecap="round" fill="none"/></g>`;
+  }
+  return g + `</g>`;
+}
+function holdArms(mx, my, s, rot = 0) {
+  const r = rot * Math.PI / 180, P = (lx, ly) => [mx + s * (lx * Math.cos(r) - ly * Math.sin(r)), my + s * (lx * Math.sin(r) + ly * Math.cos(r))];
+  const palm = P(-30, 6), side = P(104, -109);
+  return {cArms: [[palm[0], palm[1]], [side[0] + 26, side[1] + 6]], fingers: [side[0], side[1], rot]};
+}
+// screen point -> world (people layer scaled around (540,CT))
+const toS = (x, y, sc = 1.2) => [540 + (x - 540) * sc, CT + (y - CT) * sc];
+
+// ================= home office =================
+const DT = 1500;   // desk top
+function bgHome() {
+  let g = `<rect width="${W}" height="${H}" fill="#1c2a4c"/>`;
+  for (let x = 60; x < W; x += 120) g += `<rect x="${x}" y="0" width="5" height="${H}" fill="#223259"/>`;
+  // window with night city
+  g += `<rect x="70" y="330" width="380" height="430" rx="14" fill="#121b33"/><rect x="90" y="350" width="340" height="390" rx="6" fill="#26406e"/>
+  <circle cx="360" cy="420" r="34" fill="#f3e9c6"/><circle cx="374" cy="410" r="30" fill="#26406e"/>`;
+  [[110, 600, 60, 140], [180, 560, 50, 180], [240, 620, 70, 120], [320, 580, 55, 160], [380, 640, 50, 100]].forEach(([x, y, w, h], i) => {
+    g += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#1a2b4f"/>`;
+    for (let k = 0; k < 6; k++) if (rnd(i * 9 + k) > .4) g += `<rect x="${x + 8 + (k % 2) * 22}" y="${y + 12 + Math.floor(k / 2) * 26}" width="12" height="14" fill="#f2d27a" opacity=".85"/>`;
+  });
+  g += `<line x1="260" y1="350" x2="260" y2="740" stroke="#121b33" stroke-width="12"/><line x1="90" y1="545" x2="430" y2="545" stroke="#121b33" stroke-width="12"/>`;
+  // wall shelf with plant and two mates (brand touch)
+  g += `<rect x="600" y="520" width="400" height="18" fill="#eef1f6"/>` + shelfMate(700, 520, 0) + shelfMate(800, 520, 2);
+  g += `<path d="M900,520 L888,450 L952,450 L940,520Z" fill="#e2475f"/><path d="M920,450 Q880,380 900,330 M920,450 Q930,370 960,340 M920,450 Q960,400 990,390" stroke="#3fae6a" stroke-width="12" fill="none" stroke-linecap="round"/>`;
+  g += lamp(540);
+  return g;
+}
+function deskFront() {
+  return `<rect x="0" y="${DT - 16}" width="${W}" height="38" rx="6" fill="#f2f4f8"/><rect x="0" y="${DT + 22}" width="${W}" height="${H - DT}" fill="#1b2848"/><rect x="0" y="${DT + 22}" width="${W}" height="7" fill="#c6cdd8"/>
+  <rect x="140" y="${DT + 120}" width="300" height="110" rx="12" fill="#213157"/><rect x="640" y="${DT + 120}" width="300" height="110" rx="12" fill="#213157"/><rect x="250" y="${DT + 168}" width="80" height="12" rx="6" fill="#5a6c96"/><rect x="750" y="${DT + 168}" width="80" height="12" rx="6" fill="#5a6c96"/>`;
+}
+function chair(x, y) {
+  return `<rect x="${x - 230}" y="${y + 120}" width="460" height="520" rx="70" fill="#0f1830"/><rect x="${x - 200}" y="${y + 150}" width="400" height="480" rx="56" fill="#16233f"/>`;
+}
+function monitor(x, y, t, mode) {
+  let g = `<rect x="${x - 26}" y="${y + 230}" width="52" height="110" fill="#2b3346"/><path d="M${x - 110},${y + 340} L${x + 110},${y + 340} L${x + 90},${y + 318} L${x - 90},${y + 318}Z" fill="#3a4357"/>`;
+  g += `<path d="M${x - 230},${y - 10} L${x + 200},${y - 40} L${x + 200},${y + 250} L${x - 230},${y + 240}Z" fill="#0d1426" stroke="#2b3346" stroke-width="14" stroke-linejoin="round"/>`;
+  g += `<path d="M${x - 214},${y + 6} L${x + 186},${y - 22} L${x + 186},${y + 234} L${x - 214},${y + 226}Z" fill="#1d3f7a"/>`;
+  for (let i = 0; i < 5; i++) { const yy = y + 30 + i * 38, w = 120 + 160 * rnd(i + Math.floor(t * 2) * 0); g += `<rect x="${x - 180}" y="${yy - i * 2}" width="${Math.min(300, w + (mode === 'busy' ? (t * 60 + i * 40) % 140 : 0))}" height="18" rx="9" fill="#8fb3ff" opacity=".55"/>`; }
+  g += `<rect x="${x + 70}" y="${y + 24}" width="96" height="150" rx="10" fill="#e2475f" opacity=".75"/>`;
+  return g;
+}
+function keyboard(x, y) {
+  let g = `<path d="M${x - 170},${y} L${x + 170},${y} L${x + 150},${y - 34} L${x - 150},${y - 34}Z" fill="#2b3346"/>`;
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 10; c++) g += `<rect x="${x - 140 + c * 28 + r * 4}" y="${y - 30 + r * 10}" width="22" height="7" rx="2" fill="#5a6476"/>`;
+  return g;
+}
+function phoneObj(x, y, rot, ring) {
+  const j = ring ? Math.sin(Date.now ? 0 : 0) : 0;
+  return `<g transform="translate(${x},${y}) rotate(${rot})"><rect x="-26" y="-50" width="52" height="100" rx="10" fill="#111"/><rect x="-21" y="-42" width="42" height="80" rx="6" fill="${ring ? '#3fb56b' : '#2b3a5c'}"/></g>`;
+}
+function steam(x, y, amt, t, s = 1) {
+  if (amt <= 0) return '';
+  let g = '';
+  for (let i = 0; i < 3; i++) {
+    const p = (t * .8 + i / 3) % 1, yy = y - p * 120 * s, xx = x + (i - 1) * 22 * s + Math.sin(t * 3 + i) * 10 * s;
+    g += `<path d="M${xx},${yy} q${-14 * s},${-20 * s} 0,${-40 * s} q${14 * s},${-20 * s} 0,${-40 * s}" stroke="#ffffff" stroke-width="${8 * s}" fill="none" stroke-linecap="round" opacity="${amt * (1 - p) * .7}"/>`;
+  }
+  return g;
+}
+function snow(cx0, cy0, a, t) {
+  if (a <= 0) return '';
+  let g = '';
+  for (let i = 0; i < 14; i++) {
+    const x = cx0 + (rnd(i) - .5) * 520, y = cy0 + (rnd(i + 5) - .5) * 360 + ((t * 60 + i * 20) % 80);
+    g += `<g transform="translate(${x},${y}) rotate(${t * 40 + i * 30})" opacity="${a * .9}"><path d="M-12,0 L12,0 M0,-12 L0,12 M-8,-8 L8,8 M-8,8 L8,-8" stroke="#dff1ff" stroke-width="4" stroke-linecap="round"/></g>`;
+  }
+  return g;
+}
+// classic termo (steel body, black cap with spout)
+function termo(x, y, s, rot) {
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})"><rect x="-52" y="-330" width="104" height="330" rx="18" fill="url(#gSteel)"/><rect x="-52" y="-60" width="104" height="14" fill="#8a939f"/>
+  <rect x="-44" y="-372" width="88" height="46" rx="10" fill="#1d1d22"/><path d="M-20,-372 L-20,-396 L36,-410 L40,-396 L20,-386 L20,-372Z" fill="#1d1d22"/></g>`;
+}
+
+// ================= the autocebante (black, steel, faithful to the photos) =================
+// o: capY (lift of the top), filterY (lift of the filter), filterShow, yerba, water (0..1 cutaway), capped, engrave, flow (0..1 arrows), open
+function auto(x, y, s, o = {}) {
+  const capY = o.capY || 0, fY = o.filterY || 0;
+  let g = `<g transform="translate(${x},${y}) rotate(${o.rot || 0}) scale(${s})">`;
+  if (!o.held) g += `<ellipse cx="0" cy="4" rx="110" ry="14" fill="#000" opacity=".3"/>`;
+  // body
+  g += `<path d="M-92,-520 L92,-520 L92,-14 Q92,0 78,0 L-78,0 Q-92,0 -92,-14Z" fill="url(#gMatte)"/>
+  <rect x="-92" y="-40" width="184" height="4" fill="#000" opacity=".5"/>
+  <rect x="-70" y="-500" width="16" height="460" rx="8" fill="#fff" opacity=".07"/>`;
+  if (o.water) g += `<g opacity=".9"><rect x="-74" y="-500" width="148" height="480" rx="10" fill="#0d1426" stroke="#8fb3ff" stroke-width="3" stroke-dasharray="10 8"/>
+    <rect x="-70" y="${-24 - 440 * o.water}" width="140" height="${440 * o.water}" fill="#5aa5e6" opacity=".8"/><path d="M-70,${-24 - 440 * o.water} q35,-10 70,0 t70,0" fill="none" stroke="#bfe3ff" stroke-width="4"/></g>`;
+  if (o.engrave) {
+    const k = clamp(o.engraveA == null ? 1 : o.engraveA, 0, 1);
+    g += `<g opacity="${k}" transform="translate(14,-270) rotate(-90)"><text x="0" y="0" text-anchor="middle" font-family="${F}" font-weight="800" font-size="${o.engrave.length > 9 ? 44 : 52}" letter-spacing="6" fill="#d7dce3">${o.engrave}</text></g>
+      <path d="M-34,-470 L-34,-70" stroke="#d7dce3" stroke-width="2.5" opacity="${.5 * k}"/>`;
+  }
+  // chrome threaded neck + gasket
+  g += `<rect x="-80" y="-574" width="160" height="56" rx="6" fill="url(#gChrome)"/>
+  ${[-562, -548, -534].map(yy => `<path d="M-80,${yy} Q0,${yy + 8} 80,${yy}" stroke="#7d8692" stroke-width="3" fill="none"/>`).join('')}
+  <rect x="-82" y="-584" width="164" height="12" rx="5" fill="#111"/>`;
+  // filter cup (yerba holder) — shown when lifted out
+  if (o.filterShow) {
+    const fy = -584 - fY;
+    g += `<g transform="translate(0,${fy})"><path d="M-72,-120 L72,-120 L56,0 L-56,0Z" fill="url(#gSteel)" stroke="#8a939f" stroke-width="3"/><ellipse cx="0" cy="-120" rx="76" ry="13" fill="#c7cdd5" stroke="#8a939f" stroke-width="3"/>
+      <ellipse cx="0" cy="-120" rx="62" ry="9" fill="#2b2f38"/>`;
+    for (let i = 0; i < 7; i++) g += `<path d="M-14,${-20 - i * 13} Q0,${-28 - i * 13} 14,${-20 - i * 13}" stroke="#c7cdd5" stroke-width="4" fill="none"/>`;
+    if (o.yerba) g += `<path d="M-60,-118 Q-40,${-118 - 30 * o.yerba} 0,${-122 - 40 * o.yerba} Q40,${-118 - 30 * o.yerba} 60,-118Z" fill="#6f8f3a"/>${Array.from({length: 10}, (_, i) => `<circle cx="${(rnd(i + 50) - .5) * 100 * o.yerba}" cy="${-124 - rnd(i + 60) * 30 * o.yerba}" r="${3 + rnd(i) * 3}" fill="${i % 2 ? '#8fae4c' : '#557029'}"/>`).join('')}`;
+    g += `</g>`;
+  }
+  // steel top cap with bent bombilla
+  const cy = -584 - capY;
+  g += `<g transform="translate(0,${cy})"><rect x="-82" y="-70" width="164" height="70" rx="8" fill="url(#gSteel)"/><ellipse cx="0" cy="-70" rx="82" ry="11" fill="#dde2e8" stroke="#9aa3ae" stroke-width="2"/>
+    <path d="M18,-74 L18,-170 Q18,-200 40,-214 L64,-228" stroke="#8a939f" stroke-width="18" fill="none" stroke-linecap="round"/><path d="M18,-74 L18,-170 Q18,-200 40,-214 L64,-228" stroke="url(#gSteel)" stroke-width="13" fill="none" stroke-linecap="round"/>`;
+  if (o.capped) g += `<g transform="translate(64,-228) rotate(-30)"><rect x="-13" y="-34" width="26" height="40" rx="9" fill="#18181c"/></g><path d="M40,-210 q-30,30 -10,60" stroke="#18181c" stroke-width="7" fill="none"/>`;
+  if (o.flow) { const p = (o.flow * 3) % 1; g += `<circle cx="18" cy="${-80 - p * 90}" r="9" fill="#5aa5e6"/><circle cx="18" cy="${-80 - ((p + .5) % 1) * 90}" r="7" fill="#5aa5e6" opacity=".7"/>`; }
+  g += `</g>`;
+  return g + '</g>';
+}
+// bombilla tip of the autocebante in its own coordinates (to put it at a mouth)
+const AUTO_TIP = [64, -584 - 228];
+// black stopper + steel cup (accessories)
+function stopper(x, y, s) {
+  return `<g transform="translate(${x},${y}) scale(${s})"><rect x="-58" y="-110" width="116" height="110" rx="14" fill="#18181c"/>${[-90, -66, -42].map(yy => `<rect x="-62" y="${yy}" width="124" height="8" rx="4" fill="#2c2c33"/>`).join('')}
+  <ellipse cx="0" cy="-110" rx="58" ry="12" fill="#2c2c33"/><ellipse cx="0" cy="-112" rx="34" ry="7" fill="#eef1f6"/></g>`;
+}
+function cupAcc(x, y, s) {
+  return `<g transform="translate(${x},${y}) scale(${s})"><path d="M-66,0 L-70,-80 Q-70,-140 0,-142 Q70,-140 70,-80 L66,0Z" fill="url(#gSteel)"/><rect x="-70" y="-12" width="140" height="12" rx="5" fill="#18181c"/></g>`;
+}
+
+// ================= desk scene helper =================
+function deskScene(t, C, o) {
+  let g = bgHome() + chair(C.x, C.y) + cliente(C) + deskFront() + monitor(820, 1150, t, o.busy ? 'busy' : '') + keyboard(400, DT + 8);
+  g += o.objs || '';
+  const sh = [[C.x - 168, C.y + 290 + (C.bob || 0), -1], [C.x + 168, C.y + 290 + (C.bob || 0), 1]];
+  (o.arms || []).forEach((h, i) => { if (h) g += arm(sh[i][0], sh[i][1], h[0], h[1], sh[i][2], CS[0], CS[1]); });
+  g += o.held || '';
+  (o.arms || []).forEach(h => { if (h && !h[4]) g += hand(h[0], h[1], h[3] || 0, CS[2], CS[3], h[2]); });
+  if (o.fingers) {
+    const [fx, fy, fr] = o.fingers;
+    g += `<g transform="translate(${fx},${fy}) rotate(${fr || 0})"><path d="M18,-44 Q48,-30 46,6 Q44,40 14,48 L8,-40Z" fill="${CS[2]}" stroke="${CS[3]}" stroke-width="2.5"/>`;
+    [[-40, 52], [-19, 58], [2, 56], [23, 48]].forEach(([yy, len]) => g += `<path d="M22,${yy} Q${22 - len * .55},${yy - 4} ${22 - len},${yy + 6}" stroke="${CS[3]}" stroke-width="21" stroke-linecap="round" fill="none"/><path d="M22,${yy} Q${22 - len * .55},${yy - 4} ${22 - len},${yy + 6}" stroke="${CS[2]}" stroke-width="16" stroke-linecap="round" fill="none"/>`);
+    g += `</g>`;
+  }
+  return g + (o.fx || '');
+}
+function pourFront(t, t0, t1, t2, C) {
+  const k = ease(seg(t, t0, t1)), pour = t > t1 && t < t2;
+  const mx = lerp(150, 330, k), my = lerp(DT + 6, 1430, k);          // mate comes up from the desk to his left hand
+  const hR = [lerp(560, 470, k), lerp(DT - 14, 1300, k)];            // right hand brings the termo in front
+  const rT = lerp(0, -70, ease(seg(t, t1 - .2, t1))) * (1 - ease(seg(t, t2, t2 + .2)));
+  const hL = [mx - 15, my + 6];
+  const held = mate(mx, my, .5, {held: true, wood: true, yerba: 1, bombilla: true}) + `<g transform="translate(${hR[0]},${hR[1]}) rotate(${rT})">${termo(0, 150, .7, 0)}</g>`;
+  const r = rT * Math.PI / 180, sx = hR[0] + 28 * Math.cos(r) + 137 * Math.sin(r), sy = hR[1] + 28 * Math.sin(r) - 137 * Math.cos(r);
+  const fx = pour ? `<path d="M${sx},${sy} Q${(sx + mx) / 2},${(sy + my - 123) / 2 + 10} ${mx},${my - 120}" stroke="#bfe3ff" stroke-width="10" fill="none" stroke-dasharray="14 8" stroke-dashoffset="${-t * 160}"/>` : '';
+  return {arms: [hL, hR], held, fx, steam: seg(t, t1 + .3, t1 + .9)};
+}
+const typing = (t, C) => [[C.x - 70 + Math.sin(t * 22) * 8, DT - 14 - Math.abs(Math.sin(t * 22)) * 10], [C.x + 90 - Math.sin(t * 19) * 8, DT - 14 - Math.abs(Math.cos(t * 19)) * 10]];
+function atMouth(C, tip, s, rot) {
+  const r = rot * Math.PI / 180, tx = tip[0] * Math.cos(r) - tip[1] * Math.sin(r), ty = tip[0] * Math.sin(r) + tip[1] * Math.cos(r);
+  return [C.x - 6 - s * tx, C.y + 112 + (C.bob || 0) - s * ty];
+}
+
+// ================= "¿Qué pasaría si nunca más lavaras tu mate?" =================
+const TL = () => window.TL || {lines: [], end: 59, hugo_mouth: []};
+const L = i => TL().lines[i - 1] || {t0: 0, t1: 0, words: []};
+const wordT = (i, k) => { const w = L(i).words; return w.length ? w[Math.min(k, w.length - 1)].t0 : L(i).t0; };
+const HMOUTH = () => (window.FI != null ? (TL().hugo_mouth[window.FI] || 0) : 0);
+
+function rays(c1, c2, t, cx0 = 540, cy0 = 1000) {
+  let g = `<rect width="${W}" height="${H}" fill="${c1}"/>`;
+  const n = 18, a0 = t * 4;
+  for (let i = 0; i < n; i++) {
+    const a = (a0 + i * 360 / n) * Math.PI / 180, b = (a0 + (i + .5) * 360 / n) * Math.PI / 180, R = 2400;
+    g += `<path d="M${cx0},${cy0} L${cx0 + Math.cos(a) * R},${cy0 + Math.sin(a) * R} L${cx0 + Math.cos(b) * R},${cy0 + Math.sin(b) * R}Z" fill="${c2}"/>`;
+  }
+  return g + `<radialGradient id="gVg" cx=".5" cy=".5" r=".75"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient><rect width="${W}" height="${H}" fill="url(#gVg)"/>`;
+}
+// karaoke caption at the top: words light up as they are said; key words get the light-blue box
+function caption(t, i, keys) {
+  const l = L(i); if (!l.words.length || t < l.t0 - .05 || t > l.t1 + .3) return '';
+  const fs = 62, font = `800 ${fs}px Inter`; cx.font = font;
+  const words = l.words, sp = cx.measureText(' ').width, rows = []; let cur = [], cw = 0;
+  words.forEach(w => { const ww = cx.measureText(w.w).width; if (cw + ww > 900 && cur.length) { rows.push(cur); cur = []; cw = 0; } cur.push(w); cw += ww + sp; });
+  if (cur.length) rows.push(cur);
+  let g = `<g opacity="${1 - seg(t, l.t1 + .1, l.t1 + .3)}">`;
+  rows.forEach((r, ri) => {
+    const rw = r.reduce((s, w) => s + cx.measureText(w.w).width, 0) + sp * (r.length - 1);
+    let x = 540 - rw / 2; const y = 190 + ri * 84;
+    r.forEach(w => {
+      const ww = cx.measureText(w.w).width, on = t >= w.t0 - .02, key = keys.includes(w.w);
+      if (key && on) g += `<rect x="${x - 10}" y="${y - fs * .86}" width="${ww + 20}" height="${fs * 1.12}" rx="12" fill="#c4d8ff" transform="rotate(-1.5 ${x + ww / 2} ${y})"/>`;
+      g += `<text x="${x}" y="${y}" font-family="${F}" font-weight="800" font-size="${fs}" fill="${key && on ? '#16223f' : '#fff'}" opacity="${on ? 1 : .35}" stroke="${key && on ? 'none' : '#0b1430'}" stroke-width="${key && on ? 0 : 6}" paint-order="stroke">${w.w}</text>`;
+      x += ww + sp;
+    });
+  });
+  return g + '</g>';
+}
+function badge(t, t0, text, t1) {
+  const a = clamp(pop(t, t0, .3), 0, 1.2) * (1 - seg(t, t1 - .2, t1));
+  if (a <= 0) return '';
+  cx.font = '900 76px Inter'; const w = cx.measureText(text).width + 160;
+  return `<g transform="translate(540,470) scale(${a}) rotate(-3)"><rect x="${-w / 2 + 8}" y="-56" width="${w}" height="112" rx="56" fill="#000" opacity=".3"/><rect x="${-w / 2}" y="-64" width="${w}" height="112" rx="56" fill="#16223f" stroke="#c4d8ff" stroke-width="7"/>
+    <circle cx="${-w / 2 + 62}" cy="-8" r="32" fill="#fff"/><line x1="${-w / 2 + 62}" y1="-8" x2="${-w / 2 + 62}" y2="-30" stroke="#e2475f" stroke-width="6" stroke-linecap="round"/><line x1="${-w / 2 + 62}" y1="-8" x2="${-w / 2 + 78}" y2="-2" stroke="#16223f" stroke-width="6" stroke-linecap="round"/>
+    <text x="${30}" y="18" text-anchor="middle" font-family="${F}" font-weight="900" font-size="76" fill="#fff">${text}</text></g>`;
+}
+// Hugo, the fungus: a fuzzy green blob
+function hugo(x, y, s, o = {}) {
+  const m = o.talk || 0, wave = o.wave ? Math.sin(o.t * 10) * 25 : 0;
+  let d = '';
+  for (let i = 0; i <= 24; i++) { const a = i / 24 * Math.PI * 2, r = 60 + (i % 2 ? 7 : -3) + Math.sin((o.t || 0) * 4 + i) * 2; d += `${i ? 'L' : 'M'}${Math.cos(a) * r * 1.05},${Math.sin(a) * r * .95 - 10} `; }
+  let g = `<g transform="translate(${x},${y + Math.sin((o.t || 0) * 5 + x) * 4}) scale(${s})">`;
+  g += `<path d="M-46,30 Q-80,${10 - wave} -88,${-20 - wave}" stroke="${o.col || '#7cc04b'}" stroke-width="16" stroke-linecap="round" fill="none"/><path d="M46,30 Q80,10 88,-20" stroke="${o.col || '#7cc04b'}" stroke-width="16" stroke-linecap="round" fill="none"/>`;
+  g += `<path d="${d}Z" fill="${o.col || '#7cc04b'}" stroke="#3f7a24" stroke-width="5"/>`;
+  for (let i = 0; i < 6; i++) g += `<circle cx="${(rnd(i + x) - .5) * 80}" cy="${(rnd(i + 7) - .5) * 60 - 10}" r="${4 + rnd(i) * 4}" fill="#a5dd72" opacity=".7"/>`;
+  g += `<ellipse cx="-20" cy="-18" rx="15" ry="18" fill="#fff"/><ellipse cx="20" cy="-18" rx="15" ry="18" fill="#fff"/><circle cx="-17" cy="-15" r="8" fill="#16223f"/><circle cx="23" cy="-15" r="8" fill="#16223f"/>`;
+  g += m > .05 ? `<ellipse cx="0" cy="18" rx="${14 + m * 6}" ry="${4 + m * 14}" fill="#3a1f1f"/>` : `<path d="M-16,14 Q0,28 16,14" stroke="#2c4a18" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  if (o.hat) g += `<path d="M-16,-62 L0,-112 L16,-62Z" fill="${o.hat}"/><circle cx="0" cy="-112" r="8" fill="#fff"/>`;
+  return g + '</g>';
+}
+// the mate seen from above, big (for the close-ups)
+function mateTop(x, y, s, o = {}) {
+  let g = `<g transform="translate(${x},${y}) scale(${s})"><circle r="260" fill="url(#gLeather)"/><circle r="240" fill="url(#gSv)" stroke="#8d96a2" stroke-width="6"/><circle r="200" fill="#3f5a24"/>`;
+  for (let i = 0; i < 70; i++) { const a = rnd(i) * Math.PI * 2, r = Math.sqrt(rnd(i + 3)) * 190; g += `<circle cx="${Math.cos(a) * r}" cy="${Math.sin(a) * r}" r="${5 + rnd(i + 9) * 7}" fill="${i % 3 ? '#557029' : '#7a9a3e'}"/>`; }
+  if (o.mold) for (let i = 0; i < 26; i++) { const a = rnd(i + 40) * Math.PI * 2, r = Math.sqrt(rnd(i + 41)) * 180; g += `<circle cx="${Math.cos(a) * r}" cy="${Math.sin(a) * r}" r="${(10 + rnd(i) * 22) * o.mold}" fill="#b9e08f" opacity=".75"/>`; }
+  g += `<g transform="rotate(-35)"><rect x="-12" y="-420" width="24" height="330" rx="12" fill="url(#gSv)"/></g>`;
+  return g + '</g>';
+}
+function sponge(x, y, r) { return `<g transform="translate(${x},${y}) rotate(${r})"><rect x="-70" y="-40" width="140" height="80" rx="14" fill="#f2c14e"/><rect x="-70" y="-40" width="140" height="26" rx="12" fill="#3fb56b"/>${[0, 1, 2, 3].map(i => `<circle cx="${-40 + i * 26}" cy="10" r="5" fill="#d9a531"/>`).join('')}</g>`; }
+function towel(x, y, r) { return `<g transform="translate(${x},${y}) rotate(${r})"><rect x="-70" y="-90" width="140" height="180" rx="12" fill="#eef1f6"/>${[-50, -20].map(yy => `<rect x="-70" y="${yy}" width="140" height="12" fill="#e2475f"/>`).join('')}</g>`; }
+function crossX(x, y, a) { return a > 0 ? `<g opacity="${clamp(a, 0, 1)}" transform="translate(${x},${y}) scale(${clamp(a, 0, 1.2)})"><path d="M-80,-80 L80,80 M80,-80 L-80,80" stroke="#e2475f" stroke-width="26" stroke-linecap="round"/></g>` : ''; }
+function stink(x, y, t, a) { if (a <= 0) return ''; let g = ''; for (let i = 0; i < 3; i++) { const p = (t * .7 + i / 3) % 1; g += `<path d="M${x + (i - 1) * 40},${y - p * 160} q-18,-22 0,-44 q18,-22 0,-44" stroke="#b6d36a" stroke-width="10" fill="none" stroke-linecap="round" opacity="${a * (1 - p)}"/>`; } return g; }
+function trash(x, y, open) {
+  return `<g transform="translate(${x},${y})"><path d="M-110,0 L-130,-280 L130,-280 L110,0Z" fill="#4a5568"/>${[-70, 0, 70].map(xx => `<line x1="${xx}" y1="-250" x2="${xx * .9}" y2="-30" stroke="#2d3748" stroke-width="8"/>`).join('')}
+  <g transform="translate(-140,-290) rotate(${-open * 70})"><rect x="0" y="-24" width="280" height="30" rx="10" fill="#2d3748"/><rect x="110" y="-48" width="60" height="26" rx="10" fill="#2d3748"/></g></g>`;
+}
+function leaf(x, y, s, r, c = '#3fae6a') { return `<path transform="translate(${x},${y}) rotate(${r}) scale(${s})" d="M0,0 Q60,-100 0,-220 Q-60,-100 0,0Z" fill="${c}"/><path transform="translate(${x},${y}) rotate(${r}) scale(${s})" d="M0,0 L0,-210" stroke="#2c7a49" stroke-width="5"/>`; }
+function explorerHat(x, y) { return `<g transform="translate(${x},${y})"><ellipse cx="0" cy="0" rx="190" ry="34" fill="#c9a26b"/><path d="M-110,0 Q-110,-120 0,-124 Q110,-120 110,0Z" fill="#d8b47a"/><rect x="-110" y="-30" width="220" height="24" fill="#7a5530"/></g>`; }
+
+// one figure: the hoodie guy, big and centred, holding the mate
+function guy(t, o) {
+  const C = Object.assign({x: 540, y: 1150, bob: Math.sin(t * 2.2) * 3, eyes: 'open', smile: true, talk: 0, blink: blinkF(t, 0)}, o.C || {});
+  const SC = `translate(540,1920) scale(${o.sc || 1.25}) translate(-540,-1920)`;
+  let g = `<g transform="${SC}">` + cliente(C);
+  const sh = [[C.x - 168, C.y + 290 + C.bob, -1], [C.x + 168, C.y + 290 + C.bob, 1]];
+  let arms = o.arms, held = o.held || '', fingers = o.fingers;
+  if (o.mate) { const ha = holdArms(o.mate.x, o.mate.y, o.mate.s, o.mate.rot || 0); arms = arms || ha.cArms; fingers = fingers || ha.fingers; held = mate(o.mate.x, o.mate.y, o.mate.s, Object.assign({held: true, yerba: 1, bombilla: true}, o.mate.o || {})) + held; }
+  (arms || []).forEach((h, i) => { if (h) g += arm(sh[i][0], sh[i][1], h[0], h[1], sh[i][2], CS[0], CS[1]); });
+  g += held;
+  (arms || []).forEach(h => { if (h && !h[4]) g += hand(h[0], h[1], h[3] || 0, CS[2], CS[3], h[2]); });
+  if (fingers) {
+    const [fx, fy, fr] = fingers;
+    g += `<g transform="translate(${fx},${fy}) rotate(${fr || 0})"><path d="M18,-44 Q48,-30 46,6 Q44,40 14,48 L8,-40Z" fill="${CS[2]}" stroke="${CS[3]}" stroke-width="2.5"/>`;
+    [[-40, 52], [-19, 58], [2, 56], [23, 48]].forEach(([yy, len]) => g += `<path d="M22,${yy} Q${22 - len * .55},${yy - 4} ${22 - len},${yy + 6}" stroke="${CS[3]}" stroke-width="21" stroke-linecap="round" fill="none"/><path d="M22,${yy} Q${22 - len * .55},${yy - 4} ${22 - len},${yy + 6}" stroke="${CS[2]}" stroke-width="16" stroke-linecap="round" fill="none"/>`);
+    g += `</g>`;
+  }
+  return g + (o.extra || '') + `</g>`;
+}
+
+// ================= "¿Qué pasaría si solo te alimentaras a base de mate?" =================
+const GM = () => (window.FI != null ? (TL().guy_mouth[window.FI] || 0) : 0);
+const TM = () => (window.FI != null ? (TL().hugo_mouth[window.FI] || 0) : 0);
+
+function medialuna(x, y, s, r = 0) { return `<g transform="translate(${x},${y}) rotate(${r}) scale(${s})"><path d="M-70,10 Q-60,-50 0,-56 Q60,-50 70,10 Q40,-10 0,-14 Q-40,-10 -70,10Z" fill="#e0a24a" stroke="#b87a2a" stroke-width="4"/><path d="M-30,-40 L-20,-6 M0,-52 L0,-14 M30,-40 L20,-6" stroke="#b87a2a" stroke-width="4"/></g>`; }
+function empanada(x, y, s, r = 0) { return `<g transform="translate(${x},${y}) rotate(${r}) scale(${s})"><path d="M-80,20 Q0,-90 80,20Z" fill="#e8b25a" stroke="#b87a2a" stroke-width="4"/>${[-56, -34, -12, 10, 32, 54].map(xx => `<circle cx="${xx}" cy="16" r="7" fill="#d0943c"/>`).join('')}</g>`; }
+function bizcocho(x, y, s) { return `<g transform="translate(${x},${y}) scale(${s})"><circle r="38" fill="#e6b871" stroke="#b9873f" stroke-width="4"/><circle r="16" fill="#d29e55"/></g>`; }
+function plate(x, y, s, mila) {
+  let g = `<g transform="translate(${x},${y}) scale(${s})"><ellipse rx="220" ry="58" fill="#e9edf3"/><ellipse rx="170" ry="40" fill="#fff"/>`;
+  if (mila) g += `<ellipse cx="-30" cy="-12" rx="120" ry="40" fill="#d1913d" stroke="#a96d24" stroke-width="5"/>${Array.from({length: 10}, (_, i) => `<circle cx="${-120 + rnd(i) * 180}" cy="${-30 + rnd(i + 4) * 34}" r="4" fill="#b87a2a"/>`).join('')}<path d="M80,-20 a30,30 0 0 1 60,0Z" fill="#f2e06a"/><circle cx="120" cy="10" r="14" fill="#e2475f"/><path d="M90,20 q20,-20 40,0" stroke="#3fae6a" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+  return g + '</g>';
+}
+function closet(x, y, t, done) {
+  let g = `<g transform="translate(${x},${y})"><rect x="-230" y="-560" width="460" height="560" rx="16" fill="#7a5530"/><rect x="-210" y="-540" width="420" height="520" fill="#3a2a1c"/>
+  <line x1="-200" y1="-500" x2="200" y2="-500" stroke="#c7cdd5" stroke-width="8"/>`;
+  const cols = ['#e2475f', '#f2c14e', '#5aa5e6', '#3fb56b', '#c4d8ff', '#ee9f9a', '#8495b0'];
+  for (let i = 0; i < 7; i++) { const xx = -170 + i * 56 + (done ? 0 : (rnd(i) - .5) * 40), rr = done ? 0 : (rnd(i + 3) - .5) * 40; g += `<g transform="translate(${xx},-500) rotate(${rr})"><path d="M-22,0 L22,0 L28,150 L-28,150Z" fill="${cols[i]}"/></g>`; }
+  for (let r = 0; r < 3; r++) { g += `<rect x="-200" y="${-250 + r * 80}" width="400" height="10" fill="#7a5530"/>`; for (let i = 0; i < 6; i++) g += `<rect x="${-180 + i * 62 + (done ? 0 : (rnd(i + r * 9) - .5) * 30)}" y="${-290 + r * 80 + (done ? 0 : (rnd(i + r) - .5) * 14)}" width="54" height="${done ? 40 : 30}" rx="6" fill="${cols[(i + r) % 7]}" transform="rotate(${done ? 0 : (rnd(i * 3 + r) - .5) * 40} ${-153 + i * 62} ${-270 + r * 80})"/>`; }
+  if (done) for (let i = 0; i < 6; i++) { const a = t * 3 + i; g += `<path transform="translate(${Math.cos(a) * 200},${-300 + Math.sin(a * 1.3) * 200})" d="M0,-16 L4,-4 L16,0 L4,4 L0,16 L-4,4 L-16,0 L-4,-4Z" fill="#fff"/>`; }
+  return g + '</g>';
+}
+function brain(x, y, s, t, awake, mask) {
+  let g = `<g transform="translate(${x},${y}) scale(${s})"><path d="M-220,40 Q-260,-80 -170,-150 Q-120,-230 -20,-210 Q60,-250 140,-190 Q250,-150 230,-30 Q260,80 160,120 Q60,170 -40,140 Q-180,160 -220,40Z" fill="#f3a3b8" stroke="#c76a86" stroke-width="8"/>`;
+  g += `<path d="M-140,-100 q40,-40 80,0 t80,0 M-160,10 q40,-30 80,0 t80,0 t80,0 M-60,90 q30,-30 60,0 t60,0" stroke="#c76a86" stroke-width="8" fill="none" stroke-linecap="round"/>`;
+  if (awake) g += `<ellipse cx="-60" cy="-30" rx="40" ry="${46 * awake}" fill="#fff"/><ellipse cx="60" cy="-30" rx="40" ry="${46 * awake}" fill="#fff"/><circle cx="-56" cy="-24" r="${18 * awake}" fill="#16223f"/><circle cx="64" cy="-24" r="${18 * awake}" fill="#16223f"/><ellipse cx="0" cy="60" rx="30" ry="${10 + 14 * awake}" fill="#7a2b2e"/>`;
+  else g += `<path d="M-100,-30 q40,20 80,0 M20,-30 q40,20 80,0" stroke="#7a2b4a" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M-20,60 q20,10 40,0" stroke="#7a2b4a" stroke-width="7" fill="none"/>`;
+  if (mask > 0) g += `<g transform="translate(0,${-30 - (1 - mask) * 300}) rotate(${(1 - mask) * 40})" opacity="${mask}"><rect x="-150" y="-40" width="300" height="80" rx="40" fill="#5aa5e6"/><path d="M-110,0 q30,14 60,0 M50,0 q30,14 60,0" stroke="#16223f" stroke-width="7" fill="none"/></g>`;
+  if (!awake) g += `<text x="200" y="-200" font-family="${F}" font-weight="900" font-size="70" fill="#fff" opacity="${.6 + .4 * Math.sin(t * 4)}">z</text><text x="250" y="-260" font-family="${F}" font-weight="900" font-size="50" fill="#fff" opacity="${.6 + .4 * Math.sin(t * 4 + 1)}">z</text>`;
+  return g + '</g>';
+}
+function bean(x, y, s, t) { return `<g transform="translate(${x},${y + Math.sin(t * 9 + x) * 10}) scale(${s}) rotate(${Math.sin(t * 6 + y) * 15})"><ellipse rx="34" ry="46" fill="#6b3f1f"/><path d="M0,-40 Q-14,0 0,40" stroke="#3b200e" stroke-width="5" fill="none"/><circle cx="-12" cy="-8" r="6" fill="#fff"/><circle cx="12" cy="-8" r="6" fill="#fff"/><circle cx="-11" cy="-7" r="3" fill="#000"/><circle cx="13" cy="-7" r="3" fill="#000"/><path d="M-10,14 q10,10 20,0" stroke="#fff" stroke-width="4" fill="none"/></g>`; }
+function stomach(x, y, s, mood, fill, t) {
+  let g = `<g transform="translate(${x},${y}) scale(${s})"><path d="M-40,-420 L40,-420 L40,-250" stroke="#e98aa0" stroke-width="70" fill="none" stroke-linecap="round"/>
+  <path d="M-160,-160 Q-200,60 -60,150 Q80,230 200,120 Q260,40 180,-10 Q100,-60 60,-180 Q40,-280 -60,-260 Q-140,-240 -160,-160Z" fill="#f08aa2" stroke="#c4607a" stroke-width="8"/>`;
+  if (fill > 0) g += `<clipPath id="cSt"><path d="M-160,-160 Q-200,60 -60,150 Q80,230 200,120 Q260,40 180,-10 Q100,-60 60,-180 Q40,-280 -60,-260 Q-140,-240 -160,-160Z"/></clipPath><g clip-path="url(#cSt)"><rect x="-260" y="${200 - 260 * fill}" width="520" height="400" fill="#7fae3c"/><path d="M-260,${200 - 260 * fill} q60,-14 120,0 t120,0 t120,0 t120,0" stroke="#a5d35b" stroke-width="8" fill="none"/></g>`;
+  const ang = mood === 'angry';
+  g += `<ellipse cx="-50" cy="-60" rx="30" ry="34" fill="#fff"/><ellipse cx="50" cy="-60" rx="30" ry="34" fill="#fff"/><circle cx="-46" cy="-54" r="15" fill="#16223f"/><circle cx="54" cy="-54" r="15" fill="#16223f"/>
+  <path d="M-86,${ang ? -114 : -104} L-20,${ang ? -94 : -104} M86,${ang ? -114 : -104} L20,${ang ? -94 : -104}" stroke="#7a2b4a" stroke-width="10" stroke-linecap="round"/>
+  <path d="M-36,40 Q0,${mood === 'sick' ? 20 : 14} 36,40" stroke="#7a2b4a" stroke-width="8" fill="none" stroke-linecap="round" transform="${mood === 'angry' ? 'scale(1,-1) translate(0,-80)' : ''}"/>`;
+  return g + '</g>';
+}
+function bathroom(x, y, n, a) {
+  let g = `<g transform="translate(${x},${y})"><rect x="-170" y="-520" width="340" height="520" rx="10" fill="#c99a62" stroke="#8a6a3e" stroke-width="10"/><rect x="-130" y="-470" width="260" height="190" rx="8" fill="#b88a52"/><rect x="-130" y="-250" width="260" height="210" rx="8" fill="#b88a52"/><circle cx="120" cy="-260" r="14" fill="#f2c14e"/>
+  <rect x="-90" y="-610" width="180" height="70" rx="14" fill="#16223f"/><text x="0" y="-562" text-anchor="middle" font-family="${F}" font-weight="900" font-size="44" fill="#fff">BAÑO</text></g>`;
+  if (n) g += `<g transform="translate(${x + 230},${y - 520}) scale(${clamp(a, 0, 1.3)}) rotate(10)"><circle r="78" fill="#e2475f" stroke="#fff" stroke-width="8"/><text x="0" y="24" text-anchor="middle" font-family="${F}" font-weight="900" font-size="66" fill="#fff">×${n}</text></g>`;
+  return g;
+}
+function termoFace(x, y, s, talk, mood) {
+  let g = `<g transform="translate(${x},${y}) scale(${s})"><rect x="-90" y="-560" width="180" height="560" rx="30" fill="#2f6b44"/><rect x="-90" y="-80" width="180" height="20" fill="#255a38"/>
+  <rect x="-76" y="-630" width="152" height="80" rx="16" fill="#c7cdd5"/><rect x="-30" y="-672" width="60" height="48" rx="12" fill="#e2475f"/><path d="M90,-480 Q170,-480 170,-380 Q170,-280 90,-280" stroke="#255a38" stroke-width="30" fill="none"/>`;
+  g += `<ellipse cx="-38" cy="-380" rx="30" ry="${mood === 'shock' ? 40 : 34}" fill="#fff"/><ellipse cx="38" cy="-380" rx="30" ry="${mood === 'shock' ? 40 : 34}" fill="#fff"/><circle cx="-34" cy="-374" r="14" fill="#16223f"/><circle cx="42" cy="-374" r="14" fill="#16223f"/>
+  <path d="M-70,-440 L-14,-430 M70,-440 L14,-430" stroke="#163a26" stroke-width="9" stroke-linecap="round"/>`;
+  g += talk > .05 ? `<ellipse cx="0" cy="-300" rx="${26 + talk * 8}" ry="${6 + talk * 22}" fill="#3a1f1f"/>` : `<path d="M-30,-300 L30,-300" stroke="#163a26" stroke-width="8" stroke-linecap="round"/>`;
+  return g + '</g>';
+}
+function cosmos(t) {
+  let g = `<rect width="${W}" height="${H}" fill="#120f2e"/><radialGradient id="gNeb" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#4b3a8a" stop-opacity=".9"/><stop offset="1" stop-color="#120f2e" stop-opacity="0"/></radialGradient><rect width="${W}" height="${H}" fill="url(#gNeb)"/>`;
+  for (let i = 0; i < 90; i++) g += `<circle cx="${rnd(i) * W}" cy="${rnd(i + 5) * H}" r="${1 + rnd(i + 2) * 2.5}" fill="#fff" opacity="${.4 + .6 * Math.abs(Math.sin(t * 2 + i))}"/>`;
+  [['#e2475f', 160, 520, 46], ['#f2c14e', 900, 700, 60], ['#5aa5e6', 860, 1250, 40], ['#3fb56b', 200, 1350, 54]].forEach(([c, x, y, r], i) => g += `<g transform="translate(${x + Math.sin(t + i) * 20},${y + Math.cos(t * 1.2 + i) * 16})"><circle r="${r}" fill="${c}"/><ellipse rx="${r * 1.7}" ry="${r * .35}" fill="none" stroke="#fff" stroke-width="5" opacity=".7"/></g>`);
+  return g;
+}
+function emperor(x, y) {   // crown of bombillas + green cape (drawn behind/over the guy)
+  let crown = `<g transform="translate(${x},${y})"><path d="M-130,0 L130,0 L120,-40 L-120,-40Z" fill="#f2c14e"/>`;
+  for (let i = 0; i < 7; i++) { const xx = -110 + i * 36.6; crown += `<rect x="${xx - 7}" y="-150" width="14" height="120" rx="7" fill="url(#gSv)"/><ellipse cx="${xx}" cy="-152" rx="12" ry="8" fill="#d7dce3"/>`; }
+  return crown + `<circle cx="0" cy="-20" r="16" fill="#3fb56b"/></g>`;
+}
+
+function kitchen() {
+  let g = `<rect width="${W}" height="${H}" fill="#24325a"/>`;
+  for (let x = 60; x < W; x += 120) g += `<rect x="${x}" y="0" width="5" height="${H}" fill="#2a3a66"/>`;
+  g += `<rect x="640" y="380" width="340" height="380" rx="12" fill="#121b33"/><rect x="660" y="400" width="300" height="340" fill="#7fb7e8"/><circle cx="880" cy="470" r="40" fill="#f3e9c6"/><line x1="810" y1="400" x2="810" y2="740" stroke="#121b33" stroke-width="10"/>`;
+  g += `<rect x="80" y="520" width="360" height="16" fill="#eef1f6"/>` + shelfMate(160, 520, 0) + shelfMate(260, 520, 1) + shelfMate(360, 520, 2);
+  return g;
+}
+function table() { return `<rect x="0" y="1530" width="${W}" height="40" rx="6" fill="#c99a62"/><rect x="0" y="1570" width="${W}" height="350" fill="#8a6a3e"/>`; }
+
+function frame(t) {
+  let g = DEFS, over = '';
+  const T = i => L(i).t0, E = i => L(i).t1;
+  const caps = [[1, ['solo', 'mate?']], [2, ['mate.']], [3, ['full.', 'vecino.']], [4, ['cerebro,', 'siesta.']], [5, ['comida?', 'mate.']], [6, ['once', 'Doce.', 'Trece.']], [7, ['gracioso.', 'termo.']], [8, ['algo,']], [9, ['Emperador', 'Mate.', 'bombillas.']], [10, ['Mentira.', 'milanesa.']], [11, ['acompaña,', 'reemplaza.']], [12, ['acompañás?', 'comentarios.']], [13, ['Argentimate.']]];
+  const cur = caps.find(([i], k) => t >= T(i) - .1 && t < (caps[k + 1] ? T(caps[k + 1][0]) - .1 : 999)) || caps[0];
+  const talking = !!TL().lines.find(l => l.who === 'N' && t >= l.t0 && t <= l.t1);
+  const gm = talking ? GM() : 0;
+  const holdM = {x: 640, y: 1640, s: .62, o: {}};
+  if (t < T(3) - .1) {                                  // hook + "nada de comida"
+    g += rays('#1c2a4c', '#223a6e', t);
+    g += guy(t, {mate: holdM, C: {talk: gm, eyes: 'open', brow: .3, smile: true}});
+    if (t > T(2)) {
+      const foods = [[medialuna, 230, 900, 1.3], [empanada, 850, 950, 1.2], [bizcocho, 220, 1250, 1.6], [medialuna, 870, 1300, 1.1]];
+      foods.forEach(([f, x, y, s], k) => { const a = clamp(pop(t, T(2) + k * .12, .3), 0, 1.2), out = seg(t, wordT(2, 3) - .1, wordT(2, 3) + .4); if (a > 0) g += `<g opacity="${1 - out}">${f(x + (x < 540 ? -1 : 1) * 400 * out, y, s * a, out * 200)}</g>` + crossX(x, y, pop(t, wordT(2, 1) + k * .08) * (1 - out)); });
+    }
+  } else if (t < T(4) - .1) {                           // 2 HORAS: full energy, neighbour's wardrobe
+    const ward = t > wordT(3, 6) - .1;
+    if (!ward) {
+      g += rays('#3a2a12', '#5a4218', t);
+      g += guy(t, {mate: holdM, C: {talk: gm, eyes: 'wide', brow: .8, grin: !gm, tilt: Math.sin(t * 40) * 1.5}});
+      for (let i = 0; i < 4; i++) g += `<path transform="translate(${[220, 860, 200, 880][i]},${[900, 860, 1250, 1300][i]}) rotate(${15 * Math.sin(t * 8 + i)})" d="M0,-70 L-26,6 L4,6 L-12,70 L34,-16 L4,-16 L22,-70Z" fill="#f2c14e"/>`;
+    } else {
+      g += `<rect width="${W}" height="${H}" fill="#1f3a58"/>`; for (let x = 60; x < W; x += 120) g += `<rect x="${x}" y="0" width="5" height="${H}" fill="#24456a"/>`;
+      g += `<rect x="0" y="1650" width="${W}" height="270" fill="#7a5530"/>`;
+      const vec = t > wordT(3, 10) - .2;
+      g += closet(780, 1650, t, t > wordT(3, 7) + .6);
+      const C = {x: 330, y: 1250, eyes: 'wide', grin: !gm, talk: gm, brow: .6};
+      g += `<g transform="translate(0,0)">${cliente(Object.assign({bob: Math.sin(t * 2.2) * 3}, C))}</g>`;
+      const sh = [[C.x - 168, C.y + 290], [C.x + 168, C.y + 290]], hz = Math.sin(t * 14) * 30;
+      g += arm(sh[0][0], sh[0][1], 300 + hz, 1500, -1, CS[0], CS[1]) + arm(sh[1][0], sh[1][1], 520 - hz, 1480, 1, CS[0], CS[1]);
+      g += `<g transform="translate(${410},${1492}) rotate(${hz * .3})"><path d="M-80,-44 L-40,-60 L40,-60 L80,-44 L66,54 L-66,54Z" fill="#5aa5e6"/></g>` + hand(300 + hz, 1500, 0, CS[2], CS[3]) + hand(520 - hz, 1480, 0, CS[2], CS[3]);
+      if (vec) { const k = ease(seg(t, wordT(3, 10) - .2, wordT(3, 10) + .3)); g += `<g transform="translate(${lerp(600, 0, k)},0)">${vendedora({x: 1000, y: 1230, eyes: 'wide', oh: true, brow: .8, blink: 1})}</g>`; over += speech('?', [], 1, [880, 860, 1080, 900], 860, pop(t, wordT(3, 10) + .2), 90); }
+    }
+    over += badge(t, T(3), '2 HORAS', T(4));
+  } else if (t < T(5) - .1) {                           // brain + caffeine
+    g += rays('#5a1f4c', '#7a2a66', t);
+    const awake = ease(seg(t, wordT(4, 3) - .1, wordT(4, 3) + .4));
+    g += brain(540, 1150, 1.6, t, awake, 1 - ease(seg(t, wordT(4, 2), wordT(4, 3))));
+    for (let i = 0; i < 6; i++) { const a = clamp(pop(t, T(4) + i * .15, .3), 0, 1.2); if (a > 0) g += bean(540 + Math.cos(i * 1.05 + t) * 420, 1150 + Math.sin(i * 1.05 + t) * 360, .9 * a, t + i); }
+  } else if (t < T(6) - .1) {                           // stomach: "¿y la comida?"
+    g += rays('#5a1f2a', '#7a2a3a', t);
+    const pourT = wordT(5, 7) - .1, fill = ease(seg(t, pourT, pourT + 1.4));
+    g += stomach(540, 1350, 1.5, fill > .2 ? 'sick' : 'angry', fill * .55, t);
+    if (t > pourT && fill < 1) g += `<path d="M540,560 L540,780" stroke="#7fae3c" stroke-width="40" stroke-linecap="round" opacity=".9"/>`;
+    if (t > wordT(5, 3) - .1 && t < pourT + .3) over += speech('¿Y la comida?', ['comida?'], 1, [760, 720, 960, 640], 640, pop(t, wordT(5, 3)), 72);
+  } else if (t < T(7) - .1) {                           // bathroom counter
+    g += `<rect width="${W}" height="${H}" fill="#d8e6f2"/>`; for (let x = 0; x < W; x += 90) for (let y = 0; y < 1650; y += 90) g += `<rect x="${x + 4}" y="${y + 4}" width="82" height="82" fill="#e9f2f9"/>`;
+    g += `<rect x="0" y="1650" width="${W}" height="270" fill="#9aa9b8"/>`;
+    const ns = [[wordT(6, 4), 11], [wordT(6, 6), 12], [wordT(6, 7), 13]], cur2 = ns.filter(([w]) => t >= w - .05).pop();
+    g += bathroom(560, 1650, cur2 ? cur2[1] : 0, cur2 ? pop(t, cur2[0] - .05) : 0);
+    const run = cur2 ? Math.sin((t - cur2[0]) * 5) : 0;
+    g += guy(t, {sc: .9, C: {x: 300, y: 1260, talk: gm, eyes: 'wide', oh: !gm, brow: .7, tilt: run * 3}, mate: {x: 380, y: 1640, s: .55, o: {}}});
+  } else if (t < T(9) - .1) {                           // 3 DÍAS: tired, the termo talks
+    g += rays('#262a36', '#323848', t);
+    const tired = {talk: gm, eyes: 'tired', smile: false, brow: -.2, ey: .4};
+    if (t < T(8) - .3) {
+      g += guy(t, {mate: holdM, C: Object.assign(tired, {tilt: Math.sin(t * 2) * 4})});
+      for (let i = 0; i < 5; i++) { const a = t * 3 + i * 1.25; g += `<path transform="translate(${540 + Math.cos(a) * 200},${830 + Math.sin(a) * 40})" d="M0,-18 L5,-5 L18,0 L5,5 L0,18 L-5,5 L-18,0 L-5,-5Z" fill="#f2c14e"/>`; }
+    } else {
+      g += table();
+      g += guy(t, {sc: 1.0, C: {x: 330, y: 1160, eyes: t > T(8) ? 'wide' : 'tired', oh: t > T(8), brow: t > T(8) ? 1 : 0, ex: .9}, arms: [[230, 1530], [430, 1530]]});
+      g += termoFace(780, 1540, 1.0, t > T(8) ? TM() : 0, 'talk');
+      if (t > T(8)) over += speech('Che… comé algo, ¿querés?', ['algo,'], seg(t, T(8), E(8)), [800, 800, 830, 660], 600, pop(t, T(8) + .02) * (1 - seg(t, E(8) + .1, E(8) + .3)), 62);
+    }
+    over += badge(t, T(7), '3 DÍAS', T(9) - .2);
+  } else if (t < T(10) - .1) {                          // 10 AÑOS: the Emperor of Mate
+    g += cosmos(t);
+    g += `<path d="M190,1920 L220,860 Q540,700 860,860 L890,1920Z" fill="#2f7a4a"/>`;
+    for (let i = 0; i < 14; i++) g += leaf(200 + (i % 7) * 115, 900 + Math.floor(i / 7) * 60, 1.0, -40 + rnd(i) * 80, i % 2 ? '#3fae6a' : '#2f9a5a');
+    g += `<path d="M300,1500 Q540,1400 780,1500 L800,1920 L280,1920Z" fill="#2f9a5a"/><path d="M240,1920 L300,1330 Q540,1250 780,1330 L840,1920Z" fill="#1f7a45"/><path d="M300,1330 Q540,1250 780,1330" stroke="#f2c14e" stroke-width="16" fill="none"/>`;
+    const C = {talk: gm, eyes: 'happy', grin: !gm, smile: true, brow: .3};
+    g += guy(t, {mate: holdM, C, arms: [[300, 1560], null], held: `<rect x="290" y="1180" width="22" height="520" rx="11" fill="url(#gSv)" transform="rotate(-6 300 1560)"/><circle cx="270" cy="1180" r="34" fill="#f2c14e"/>`, extra: emperor(540, 1010)});
+    over += badge(t, T(9), '10 AÑOS', wordT(9, 5) - .1);
+    if (t > wordT(9, 5) - .1) over += card([['EL EMPERADOR'], ['DEL MATE', 'blue']], 430, pop(t, wordT(9, 5) - .1, .35));
+  } else if (t < T(11) - .1) {                          // "Mentira": a milanesa
+    g += kitchen() + table();
+    const k = clamp(pop(t, wordT(10, 7) - .2, .35), 0, 1.2);
+    g += guy(t, {sc: 1.0, C: {x: 540, y: 1150, talk: gm, eyes: k > 0 ? 'happy' : 'open', grin: k > 0 && !gm, smile: true}, arms: [[400, 1525], [690, 1525]]});
+    if (k > 0) g += plate(540, 1560, 1.1 * k, true) + `<g opacity="${seg(t, wordT(10, 7), wordT(10, 7) + .3)}">${[0, 1, 2].map(i => `<path d="M${470 + i * 70},${1480 - ((t * 60 + i * 30) % 100)} q-12,-16 0,-32 q12,-16 0,-32" stroke="#fff" stroke-width="6" fill="none" opacity=".7"/>`).join('')}</g>`;
+    if (t < T(10) + .25) g += `<rect width="${W}" height="${H}" fill="#fff" opacity="${1 - seg(t, T(10) - .1, T(10) + .25)}"/>`;
+  } else if (t < T(12) - .1) {                          // moral
+    g += kitchen() + table();
+    g += guy(t, {sc: 1.0, C: {x: 540, y: 1150, talk: gm, eyes: 'open', smile: true}, arms: [[400, 1525], [690, 1525]]});
+    g += plate(420, 1560, .9, true) + mate(820, 1560, .55, {yerba: 1, bombilla: true});
+    over += card([['EL MATE ACOMPAÑA,'], ['NO REEMPLAZA', 'red']], 620, pop(t, T(11) + .1, .35));
+  } else if (t < T(13) - .1) {                          // question to the audience
+    g += rays('#1c2a4c', '#223a6e', t);
+    g += guy(t, {C: {talk: gm, eyes: 'open', smile: true, brow: .4}, arms: [[300, 1500], [780, 1500]]});
+    const fs = [[medialuna, 1.1], [bizcocho, 1.5], [empanada, 1.0], [medialuna, .9], [bizcocho, 1.2]];
+    fs.forEach(([f, s], i) => { const a = clamp(pop(t, T(12) + i * .15, .3), 0, 1.2), ang = t * .8 + i * 1.256, x = 540 + Math.cos(ang) * 400, y = 1050 + Math.sin(ang) * 330; if (a > 0) g += `<circle cx="${x}" cy="${y}" r="${90 * a}" fill="#fff" opacity=".95"/>` + f(x, y + 10, s * a * .8); });
+  } else if (t < TL().end - 3.2) {                      // CTA in the shop
+    g += bg(false);
+    g += guy(t, {sc: 1.15, mate: {x: 660, y: 1660, s: .6, o: {}}, C: {talk: gm, eyes: 'open', smile: true}, arms: [[300, 1080, true, -10], null]});
+    cx.font = '700 50px Inter'; const s = '@argentimate', w = cx.measureText(s).width + 70; over += pill(540 - w / 2, 660, s, pop(t, T(13) + 1.0, .3));
+  } else {                                              // end card
+    g += `<rect width="${W}" height="${H}" fill="#1c2a4c"/>`; for (let x = 60; x < W; x += 120) g += `<rect x="${x}" y="0" width="5" height="${H}" fill="#223259"/>`;
+    const k = clamp(pop(t, TL().end - 3.15, .4), 0, 1.2);
+    g += `<image href="${window.LOGO || ''}" x="${540 - 220 * k}" y="560" width="${440 * k}" height="${462 * k}"/>`;
+    over += `<text x="540" y="1180" text-anchor="middle" font-family="${F}" font-weight="800" font-size="56" fill="#c9d3ea" opacity="${seg(t, TL().end - 2.7, TL().end - 2.4)}">Seguinos para más contenido matero</text>`;
+    over += `<rect width="${W}" height="${H}" fill="#000" opacity="${seg(t, TL().end - .5, TL().end)}"/>`;
+    return g + over;
+  }
+  return g + caption(t, cur[0], cur[1]) + over;
+}
+window.renderAt = (t, fi) => { window.FI = fi; svg.innerHTML = frame(t); };
+window.END = 56.1;
+
+
+
+
+}
+</script>
+</body></html>
