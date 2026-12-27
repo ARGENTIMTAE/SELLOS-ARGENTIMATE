@@ -698,6 +698,7 @@ function frame(t) {
   } else if (t < T(7) - .1) {                           // bathroom counter
     g += `<rect width="${W}" height="${H}" fill="#d8e6f2"/>`; for (let x = 0; x < W; x += 90) for (let y = 0; y < 1650; y += 90) g += `<rect x="${x + 4}" y="${y + 4}" width="82" height="82" fill="#e9f2f9"/>`;
     g += `<rect x="0" y="1650" width="${W}" height="270" fill="#9aa9b8"/>`;
+    g += `<rect x="0" y="100" width="${W}" height="240" fill="#1c2a4c" opacity=".88"/>`;
     const ns = [[wordT(6, 4), 11], [wordT(6, 6), 12], [wordT(6, 7), 13]], cur2 = ns.filter(([w]) => t >= w - .05).pop();
     g += bathroom(560, 1650, cur2 ? cur2[1] : 0, cur2 ? pop(t, cur2[0] - .05) : 0);
     const run = cur2 ? Math.sin((t - cur2[0]) * 5) : 0;
@@ -755,7 +756,7 @@ function frame(t) {
   return g + caption(t, cur[0], cur[1]) + over;
 }
 window.renderAt = (t, fi) => { window.FI = fi; svg.innerHTML = frame(t); };
-window.END = 56.1;
+window.END = (window.TL && window.TL.end) || 56.1;
 
 
 
